@@ -264,6 +264,39 @@ tip:"Au dernier tour, une frimée ou un joker qui ne sert à rien ? Défausse-le
 
 ];
 
+// « Maxence, tranche ça » : les questions qui causent des disputes à la table, avec la réponse préparée d'avance.
+// Chaque réponse a été vérifiée dans le livret officiel de l'éditeur (ou, pour les jeux traditionnels, dans la règle classique).
+// q = question, r = la règle, source = d'où vient la règle, variante = ce que beaucoup de tables jouent quand même (facultatif).
+window.TRANCHE={
+'uno':[
+{q:'Peut-on empiler un +2 sur un +2 ?',r:'Non. Le joueur qui reçoit un +2 pige 2 cartes et passe son tour : il ne peut pas se défendre en remettant un +2.',source:'Livret officiel de Mattel',variante:'Beaucoup de familles empilent les +2 (et même les +4) : le premier qui ne peut pas répondre pige tout. Entendez-vous avant de commencer.'},
+{q:'Si je pige, est-ce que je pige jusqu\'à pouvoir jouer ?',r:'Non : une seule carte. Si elle se joue, tu peux la poser tout de suite; sinon, c\'est au suivant.',source:'Livret officiel de Mattel',variante:'Beaucoup de tables pigent jusqu\'à trouver une carte jouable. C\'est plus long et plus cruel.'},
+{q:'Ai-je le droit de piger même si j\'ai une carte qui se joue ?',r:'Oui. Tu peux garder tes cartes et piger à la place. Si la carte pigée se joue, tu peux la poser, mais pas une carte de ta main.',source:'Livret officiel de Mattel'},
+{q:'Quand ai-je le droit de jouer un Joker +4 ?',r:'Seulement si tu n\'as aucune carte de la couleur demandée. Avoir le même chiffre ou le même symbole dans une autre couleur, ça ne t\'empêche pas.',source:'Livret officiel de Mattel'},
+{q:'Qu\'arrive-t-il si on conteste un +4 ?',r:'Le joueur qui a posé le +4 montre sa main à celui qui conteste. S\'il avait la couleur demandée, c\'est lui qui pige les 4 cartes. Sinon, celui qui a contesté pige 6 cartes : les 4, plus 2 de pénalité.',source:'Livret officiel de Mattel'},
+{q:'À deux joueurs, que fait la carte Inversion ?',r:'Elle agit comme une carte Passe : ton adversaire passe son tour et tu rejoues tout de suite.',source:'Livret officiel de Mattel'}],
+'dame-de-pique':[
+{q:'Peut-on entamer avec un cœur avant qu\'ils soient « cassés » ?',r:'Non, sauf si tu n\'as plus que des cœurs en main. Une fois qu\'un cœur a été jeté sur un pli, tout le monde peut entamer avec du cœur.',source:'Règle classique du jeu (pagat.com)'},
+{q:'La dame de pique « casse »-t-elle les cœurs ?',r:'Pas dans la règle classique : seul un cœur joué casse les cœurs.',source:'Règle classique du jeu (pagat.com)',variante:'Beaucoup de tables comptent la dame de pique comme un cœur pour ça : une fois jouée, on peut entamer avec du cœur.'},
+{q:'Peut-on jeter un cœur ou la dame au premier pli ?',r:'La règle de base ne l\'interdit pas, mais l\'interdiction est très répandue et c\'est celle de notre fiche : pas de cœur ni de dame au premier pli, sauf si tu n\'as que ça en main.',source:'Règle classique du jeu (pagat.com), section variantes'},
+{q:'Quand je fais la lune, est-ce que j\'enlève 26 points ou les autres en prennent 26 ?',r:'Les deux se jouent : tu retires 26 points à ton score, ou chacun des autres en prend 26. Choisis ce qui t\'avantage, ou fixez-le avant la partie.',source:'Règle classique du jeu (pagat.com)',variante:'La plupart des familles donnent simplement 26 points à chacun des autres.'},
+{q:'Dans quel ordre passe-t-on les cartes ?',r:'À 4 joueurs : 3 cartes à gauche, puis à droite, puis en face, puis on n\'en passe pas. Et on recommence.',source:'Règle classique du jeu (pagat.com)'}],
+'yahtzee':[
+{q:'Peut-on relancer un dé qu\'on avait mis de côté ?',r:'Oui. Au 2e et au 3e lancer, tu relances les dés que tu veux, même ceux que tu avais gardés au lancer d\'avant.',source:'Livret officiel de Hasbro (Milton Bradley)'},
+{q:'Est-on obligé de faire les trois lancers ?',r:'Non. Tu peux t\'arrêter et inscrire ton résultat après le 1er ou le 2e lancer.',source:'Livret officiel de Hasbro (Milton Bradley)'},
+{q:'Peut-on mettre un zéro dans une case même si on a mieux ?',r:'Oui. Tu dois remplir une case à chaque tour; si tu ne peux pas, ou ne veux pas, inscrire de points, tu mets un zéro dans la case de ton choix.',source:'Livret officiel de Hasbro (Milton Bradley)'},
+{q:'J\'ai un 2e Yahtzee : combien ça vaut ?',r:'Si ta case Yahtzee contient déjà 50, tu gagnes un bonus de 100 points, et tu remplis aussi une case avec la règle du joker. Si ta case Yahtzee contient un zéro, pas de bonus, mais tu suis quand même la règle du joker.',source:'Livret officiel de Hasbro (Milton Bradley)'},
+{q:'C\'est quoi, la règle du joker ?',r:'Après un Yahtzee de plus, tu dois d\'abord remplir la case du haut de ce chiffre (cinq 4 : la case des 4). Si elle est prise, n\'importe quelle case du bas, et le full, la petite et la grande suite valent alors 25, 30 et 40. Si tout est pris, mets un zéro dans une case du haut.',source:'Livret officiel de Hasbro (Milton Bradley)'},
+{q:'Une petite suite avec un dé de trop (1-2-3-4-6), ça compte ?',r:'Oui. Il faut quatre chiffres qui se suivent; le cinquième dé peut être n\'importe quoi.',source:'Livret officiel de Hasbro (Milton Bradley)'}],
+'azul':[
+{q:'Peut-on mettre des tuiles directement sur le plancher, exprès ?',r:'Oui. Tu peux choisir de poser une partie ou toutes tes tuiles sur ton plancher, même si une ligne pouvait les accueillir. Elles te coûtent leurs points en fin de manche.',source:'Livret officiel d\'Azul (Plan B Games)'},
+{q:'Mon plancher est plein : que deviennent les tuiles en trop ?',r:'Elles retournent dans le couvercle de la boîte, sans pénalité de plus. Ton plancher ne te coûte jamais plus que ses 7 cases.',source:'Livret officiel d\'Azul (Plan B Games)'},
+{q:'Le jeton premier joueur coûte-t-il des points ?',r:'Oui. Il va sur ton plancher et compte comme une tuile tombée. Mais c\'est toi qui commences la manche suivante.',source:'Livret officiel d\'Azul (Plan B Games)'},
+{q:'Peut-on avoir un score négatif ?',r:'Non. Ton score ne descend jamais sous 0, même si ton plancher te coûte plus que ce que tu as.',source:'Livret officiel d\'Azul (Plan B Games)'},
+{q:'Égalité à la fin : qui gagne ?',r:'Celui qui a le plus de rangées complètes (à l\'horizontale) sur son mur. Si c\'est encore égal, vous partagez la victoire.',source:'Livret officiel d\'Azul (Plan B Games)'}]
+};
+G.forEach((g)=>{ if(TRANCHE[g.id]) g.tranche=TRANCHE[g.id]; });
+
 window.SCN={
 rami:[
 ["Tu as 7 cartes. Au centre : la pige, face cachée, et la défausse.","n:c:6♦@12,40~ p:c:A♠@12,40~ d:c:9♥@24,40 t1:t:Pige@12,15 t2:t:Défausse@26,15 a:c:7♥@22,80 b:c:7♣@31,80 e:c:7♠@40,80 f:c:4♦@49,80 g:c:5♦@58,80 h:c:K♣@67,80 i:c:2♠@76,80"],

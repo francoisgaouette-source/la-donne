@@ -239,13 +239,18 @@ function pad(g) { if (!g.score) return ""; const d = store.get("rj-" + g.id, { p
   <tfoot><tr><td>Total</td>${tot.map((t) => `<td class="${t === best ? "lead" : ""}">${t}</td>`).join("")}</tr></tfoot></table></div>
   ${lead ? `<p class="leader">En tête : ${lead.map(esc).join(" et ")}</p>` : ""}
   <div class="row" style="margin:12px 0 14px"><button class="go" id="addr">Ajouter la manche</button>${d.r.length ? `<button id="undo">Annuler la dernière</button>` : ""}<button id="clr">${confirmClear ? "Vraiment tout effacer ?" : "Nouvelle partie"}</button></div>` : '<p class="soft" style="margin-top:10px">Ajoutez au moins deux joueurs.</p>'}</div>`; }
+// « Maxence, tranche ça » : les questions qui causent des disputes, avec la réponse préparée dans jeux.js (TRANCHE).
+function tranche(g) { if (!g.tranche || g.user) return "";
+  return `<section class="sec tranche" id="tranche" hidden><h2>Maxence tranche</h2><p class="soft">Touchez la question qui fait débat à la table.</p>
+  ${g.tranche.map((t) => `<details class="qr"><summary>${esc(t.q)}</summary><div class="bulle"><span class="ini maxence" aria-hidden="true">M<img src="https://compte.letabli.ai/personnages/maxence.webp" alt="" loading="lazy" onerror="this.remove()"></span><div><b class="qui">Maxence</b><p>${esc(t.r)}</p>${t.variante ? `<p class="var">${esc(t.variante)}</p>` : ""}<p class="src">Source : ${esc(t.source)}</p></div></div></details>`).join("")}</section>`; }
 function fiche(g) { const secs = g.s.map(([t]) => t);
   app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="#">← Tous les jeux</a><h1 style="margin-top:6px">${esc(g.name)}</h1>
   <div class="facts"><div><span>Joueurs</span>${g.min === g.max ? g.min : g.min + " à " + g.max}</div><div><span>Durée</span>${g.time}</div><div><span>Matériel</span>${esc(g.gear)}</div></div>
-  <p class="quick">${esc(g.quick)}</p>${g.user ? `<p class="by">Ajouté par ${esc(g.author || "un joueur")}</p>` : ""}</div></div>
+  <p class="quick">${esc(g.quick)}</p>${g.tranche && !g.user ? `<button class="tranche-btn" data-act="tranche" aria-expanded="false" aria-controls="tranche">Maxence, tranche ça</button>` : ""}${g.user ? `<p class="by">Ajouté par ${esc(g.author || "un joueur")}</p>` : ""}</div></div>
   <nav class="nav scroll" aria-label="Sections">${SCN[g.id] ? `<a href="#${g.id}" data-go="animation">Animation</a>` : ""}${secs.map((t) => `<a href="#${g.id}" data-go="${slug(t)}">${esc(t)}</a>`).join("")}${g.score ? `<a href="#${g.id}" data-go="points">Points</a>` : ""}</nav>
   <div class="band"><div class="in">${mine(g) ? `<div class="row" style="margin-bottom:14px"><a class="btnl" href="#modifier-${g.id}">Modifier</a><button id="delg">${editConfirm ? "Vraiment supprimer ?" : "Supprimer"}</button></div>` : ""}
   ${S.lien ? `<div class="row" style="margin-bottom:14px"><a class="btn go" href="#nouvelle-soiree?jeu=${encodeURIComponent(g.id)}">Organiser une soirée de ${esc(g.name)}</a></div>` : ""}
+  ${tranche(g)}
   ${SCN[g.id] ? `<section class="sec anim" id="animation"><h2>En animation</h2><div class="stage" id="stg" role="img" aria-label="Démonstration animée"></div><p class="cap" id="cap" aria-live="polite"></p><div class="ctrl"><button id="prv">Précédent</button><button id="ply" class="go">Lecture</button><button id="nxt">Suivant</button><span id="cnt"></span></div></section>` : ""}
   ${g.s.map(([t, b]) => `<section class="sec" id="${slug(t)}"><h2>${esc(t)}</h2>${corps(b)}</section>`).join("")}
   ${g.tip ? `<div class="tip"><h2>Astuce</h2><p>${esc(g.tip)}</p></div>` : ""}
@@ -530,6 +535,7 @@ app.addEventListener("click", (e) => {
     if (["retirer", "orga", "relier", "nouveau-groupe"].includes(act)) { e.preventDefault(); groupeAction(act, actEl); return; }
     if (act === "ajout-date") { const w = $("#dates"); if (w.children.length < 5) w.insertAdjacentHTML("beforeend", `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" aria-label="Autre date"><button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button></div>`); w.lastElementChild.querySelector("input").focus(); return; }
     if (act === "retirer-date") { actEl.parentElement.remove(); return; }
+    if (act === "tranche") { const p = $("#tranche"); if (!p) return; const ouvrir = p.hidden; p.hidden = !ouvrir; actEl.setAttribute("aria-expanded", ouvrir); if (ouvrir) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
     if (act === "pad-groupe") { const g = courant(); if (!g) return; const d = store.get("rj-" + g.id, { p: [], r: [] }); d.p = S.joueurs.map((j) => (j.data.nom || "").slice(0, 16)).filter(Boolean).slice(0, 8); store.set("rj-" + g.id, d); repad(g); return; }
   }
   const k = e.target.closest("[data-k]"), n = e.target.closest("[data-n]"), go = e.target.closest("[data-go]");

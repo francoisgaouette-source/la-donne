@@ -7,6 +7,7 @@ App installable (iPhone, Android, ordinateur), en français. Une app de la famil
 ## Ce que fait l'app
 
 - **Les règles** : 27 jeux (Rami, Petit train, Dame de pique, Five Crowns, Azul, Heat…), chacun avec une animation pas à pas, les sections de règles, une astuce et un **carnet de points** (gardé sur l'appareil). Ouvert à tous, sans compte.
+- **Maxence, tranche ça** : sur les fiches d'Uno, de Dame de pique, de Yahtzee et d'Azul, un bouton ouvre les questions qui causent des disputes à la table (« Peut-on empiler deux +2 ? »). Maxence répond en une ou deux phrases : la règle officielle, sa source (livret de l'éditeur, ou règle classique pour les jeux traditionnels) et la variante courante s'il y en a une. Réponses préparées d'avance dans `jeux.js` (`TRANCHE`) : pas d'IA, pas de réseau, marche hors ligne.
 - **Ajouter un jeu** : toute personne connectée peut partager les règles d'un jeu. Elles sont visibles par tous; seul l'auteur peut les modifier ou les supprimer.
 - **Le groupe** : on crée son groupe, on ajoute ses amis par prénom et cellulaire, puis on leur envoie l'invitation par texto (lien `?joueur=…`). L'ami se connecte avec ce même cellulaire et arrive directement dans le groupe. Le propriétaire peut nommer des organisateurs.
 - **Les soirées** : on propose une ou plusieurs dates, un lieu, un nombre de places et les jeux au programme. Chacun répond oui, peut-être ou non pour chaque date; l'organisateur choisit la date. Relance par texto de ceux qui n'ont pas répondu, partage de l'invitation, ajout au calendrier (.ics), jeux possibles selon le nombre de « oui ». Les réponses arrivent en direct.
@@ -32,4 +33,4 @@ Un joueur est reconnu par le cellulaire de son compte HoldingAI : `mes_groupes()
 ## À faire ensuite
 
 - Notifications quand une soirée est proposée ou qu'une date est choisie.
-- Maxence qui répond aux questions de règles pendant la partie.
+- « Maxence, tranche ça » : ajouter des questions pour d'autres jeux (Rami, 5 Crowns, Skip-Bo…).

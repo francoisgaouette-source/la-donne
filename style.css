@@ -161,3 +161,22 @@ a.item:hover{border-color:var(--felt)}
 .places.full{color:#1f9d55}
 .addrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
 @media(max-width:520px){.addrow{grid-template-columns:1fr}}
+
+/* ---------- « Maxence, tranche ça » : questions de dispute et réponses en bulle ---------- */
+.tranche-btn{margin-top:16px;background:#ffcf33;color:#18201c;border-radius:999px;padding:10px 20px;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.tranche-btn[aria-expanded=true]{background:#fff}
+.tranche{scroll-margin-top:72px}
+.qr{border-top:1px solid var(--line)}
+.qr summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 0;font-weight:700}
+.qr summary::-webkit-details-marker{display:none}
+.qr summary::after{content:"+";margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);color:var(--soft)}
+.qr[open] summary::after{content:"−"}
+.qr summary:focus-visible{outline:3px solid #ffcf33;outline-offset:2px;border-radius:8px}
+.bulle{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}
+.bulle>div{position:relative;background:light-dark(#eef7f1,#14251c);border:2px solid light-dark(#cfe6d8,#24402f);border-radius:4px 16px 16px 16px;padding:12px 14px 2px}
+.bulle p{margin:0 0 10px}
+.bulle .var{padding-top:8px;border-top:1px dashed light-dark(#cfe6d8,#24402f)}
+.bulle .src{font-size:14px;color:var(--soft)}
+.bulle .maxence{position:relative;width:44px;height:44px;border:2px solid #ffcf33;overflow:hidden}
+.bulle .maxence img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bulle .qui{display:block;font-size:13px;color:var(--soft);margin-bottom:2px}
