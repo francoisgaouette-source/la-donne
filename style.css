@@ -1,7 +1,7 @@
 /* VOICE: friendly, sure of itself, readable at arm's length across a table
    IDEA: the rule card slipped inside a game box, laid on a felt card table
    PICTURE: a fan of playing cards and a domino on felt, then each game's own felt header
-   COLOUR and TYPE: card-table felt green, card white, card red accent; Rubik 800/500
+   COLOUR and TYPE: card-table felt green, card white, card red accent; titres en Fraunces 800 (lettrage commun de L'Établi), texte en Rubik 500
    LAYOUT: felt band on top, one calm column of rule cards, score pad at the bottom */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f4ef,#101412);--ink:light-dark(#18201c,#eef2ee);--soft:light-dark(#5d6862,#a7b3ad);
@@ -15,6 +15,7 @@ a{color:inherit}
 .felt{background:radial-gradient(120% 90% at 30% 0%,#167a52,var(--felt) 55%,var(--feltD));color:#fff}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
 .in{max-width:760px;margin:0 auto}
+h1,h2,h3,.top .logo{font-family:Fraunces,Georgia,serif}
 h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
 h2{font-size:22px;line-height:1.2;margin:0 0 10px;font-weight:800}
 p{margin:0 0 12px}ol,ul{margin:0 0 12px;padding-left:22px}li{margin-bottom:8px}
