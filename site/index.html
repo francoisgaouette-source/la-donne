@@ -7,69 +7,104 @@
 <meta name="description" content="Les règles des jeux de cartes, de dominos, de dés et de société, expliquées en deux minutes et en animation. Puis on invite les amis et on fixe la soirée de jeux.">
 <meta property="og:title" content="La Donne · les règles en deux minutes, la soirée en prime">
 <meta property="og:description" content="27 jeux expliqués en animation, et les soirées de jeux entre amis.">
+<meta name="theme-color" content="#38010B">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* La Donne : jetons du livre de marque de L’Établi (bleu roi, rouge cœur, fond crème) */
+/* La Donne : maquettes de L’Établi (29 novembre 2026). Nuit #38010B en haut, marque rouge cœur #89111E,
+   douce #EBD6CC, orange commun #D9662F pour les détails, bouton #C4511B (texte blanc), crème #FAF3E6. Titres en Fraunces. */
 :root {
-  --fond: #FAF6EF; --carte: #FFFFFF; --filet: #E6DED2; --encre: #1D1B18; --encre-douce: #6B665E;
-  --marque: #2A48A0; --marque-fonce: #203A84; --accent: #C8343A; --douce: #E1E5F2; --sur-marque: #FFFFFF;
+  --fond: #FAF3E6; --carte: #FFFDF8; --filet: #E6DED2; --encre: #1D1B18; --encre-douce: #6B665E;
+  --marque: #89111E; --nuit: #38010B; --douce: #EBD6CC; --orange: #D9662F; --bouton: #C4511B; --bouton-fonce: #A8440F;
+  --creme: #FAF3E6; --sur-marque: #FFFFFF;
   --titre: Fraunces, Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --mono: 'DM Mono', ui-monospace, Menlo, monospace;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--fond); color: var(--encre); font: 17px/1.55 var(--sans); }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 17px/1.55 var(--sans); overflow-x: clip; }
 a { color: var(--marque); }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 section { padding: 88px 0; }
-h1, h2, h3 { font-family: var(--titre); font-weight: 700; margin: 0; }
+h1, h2, h3 { font-family: var(--titre); font-weight: 800; margin: 0; text-wrap: balance; }
 h2 { font-size: clamp(34px, 5vw, 52px); line-height: 1.04; letter-spacing: -.01em; margin-bottom: 16px; }
 .intro { font-size: 20px; color: var(--encre-douce); max-width: 36em; margin: 0 0 40px; }
-.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 18px; text-decoration: none; }
-.btn.main { background: var(--marque); color: var(--sur-marque); }
-.btn.main:hover { background: var(--marque-fonce); }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 12px; font: 700 19px var(--titre); text-decoration: none; }
+.btn.main { background: var(--bouton); color: var(--sur-marque); }
+.btn.main:hover { background: var(--bouton-fonce); }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 
-/* 1. Menu */
-.entete { background: var(--carte); border-bottom: 1px solid var(--filet); position: sticky; top: 0; z-index: 5; }
-.entete .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
-.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; color: var(--encre); font: 700 24px var(--titre); }
-.marque img { width: 34px; height: 34px; }
-.nav { display: flex; align-items: center; gap: 24px; }
-.nav a { color: var(--encre); text-decoration: none; font-weight: 500; white-space: nowrap; }
-.nav a:hover { color: var(--marque); }
-.nav .login { color: var(--encre-douce); }
-.nav .try { background: var(--marque); color: var(--sur-marque); padding: 8px 18px; border-radius: 999px; font-weight: 600; }
-.nav .try:hover { color: var(--sur-marque); background: var(--marque-fonce); }
-@media (max-width: 820px) { .nav a.lien { display: none; } .nav { gap: 14px; } }
-@media (max-width: 480px) { .entete .wrap { padding: 0 16px; gap: 10px; } .marque { font-size: 20px; gap: 8px; } .marque img { width: 28px; height: 28px; } .nav { gap: 10px; } .nav a { font-size: 15px; } .nav .try { padding: 7px 12px; } }
+/* 1 et 2. Haut de site (maquette) : en-tête et accueil sur le même fond de nuit */
+.nuit { background: radial-gradient(120% 90% at 20% 15%, #6A0A1A 0%, #38010B 55%, #2A0108 100%); color: var(--creme); }
+.entete .in { display: flex; align-items: center; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 22px max(5vw, 16px) 0; }
+.logo { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; color: var(--creme); flex: none; margin-right: auto; }
+.logo b { display: flex; align-items: center; gap: 10px; font: 800 32px/1 var(--titre); white-space: nowrap; }
+.logo b img { width: 36px; height: 36px; border-radius: 9px; background: var(--douce); padding: 2px; }
+.logo i { font: italic 500 15px var(--titre); opacity: .85; margin: 4px 0 0 46px; }
+.liens-haut { display: flex; gap: 22px; font: 600 16px var(--titre); }
+.liens-haut a { color: var(--creme); text-decoration: none; padding: 10px 0; opacity: .92; white-space: nowrap; }
+.liens-haut a:hover { opacity: 1; }
+.login { flex: none; color: var(--creme); border: 1.5px solid var(--orange); border-radius: 10px; padding: 8px 16px; font: 600 16px var(--titre); text-decoration: none; white-space: nowrap; }
+.login:hover { background: rgb(217 102 47 / .15); }
+.entete .btn { min-height: 42px; padding: 0 16px; font-size: 16px; }
+@media (max-width: 980px) { .liens-haut { display: none; } }
+@media (max-width: 560px) { .entete .in { gap: 10px; padding-top: 16px; } .logo b { font-size: 24px; gap: 8px; } .logo b img { width: 30px; height: 30px; } .logo i { font-size: 13px; margin-left: 38px; } .login { padding: 7px 12px; font-size: 15px; } .entete .btn { display: none; } }
 
-/* 2. Accueil */
-.accueil { padding: 64px 0 72px; }
-.accueil .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
-.accueil h1 { font-size: clamp(44px, 6.6vw, 80px); line-height: .98; letter-spacing: -.02em; margin-bottom: 20px; }
-.accueil h1 em { font-style: normal; color: var(--marque); }
-.accueil .lead { font-size: 21px; color: var(--encre-douce); margin: 0 0 28px; max-width: 32em; }
-.accueil .petit { font-size: 15px; color: var(--encre-douce); margin: 18px 0 0; }
-@media (max-width: 860px) { .accueil .wrap { grid-template-columns: 1fr; } }
+.accueil { padding: clamp(32px, 5vw, 64px) 0 clamp(48px, 6vw, 88px); }
+.accueil .in { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr); gap: clamp(28px, 4vw, 48px); align-items: center; max-width: 1240px; margin: 0 auto; padding: 0 max(5vw, 16px); }
+.accueil h1 { font-size: clamp(46px, 6.4vw, 88px); line-height: .98; letter-spacing: -.02em; margin: 0 0 20px; color: var(--creme); }
+.accueil .lead { font-size: 20px; color: var(--creme); opacity: .88; margin: 0 0 28px; max-width: 30em; }
+.cta { display: inline-flex; align-items: center; min-height: 58px; padding: 0 28px; border-radius: 12px; background: var(--bouton); color: #fff; font: 700 22px var(--titre); text-decoration: none; box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+.cta:hover { background: var(--bouton-fonce); }
+.accueil .petit { font-size: 15px; color: var(--creme); opacity: .8; margin: 18px 0 0; max-width: 32em; }
+@media (max-width: 860px) { .accueil .in { grid-template-columns: minmax(0, 1fr); } }
 
-/* Maquettes de l’app */
-.tel { width: 320px; max-width: 100%; margin: 0 auto; background: var(--fond); color: var(--encre); border: 10px solid #1D1B18; border-radius: 36px; padding: 18px 16px; display: grid; gap: 12px; box-shadow: 0 24px 48px rgba(0,0,0,.14); }
-.tel .t-nom { font: 700 22px var(--titre); color: var(--marque); }
+/* L’écran de l’app et la carte penchée de Maxence */
+.ecran { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 14px; align-items: center; }
+.ecran .app-carte { background: var(--creme); color: var(--encre); border-radius: 14px; padding: 16px 18px 18px; box-shadow: 0 18px 40px rgb(0 0 0 / .4); }
+.e-haut { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--filet); padding-bottom: 10px; }
+.e-haut b { font: 800 19px var(--titre); color: var(--marque); }
+.e-haut span { font-size: 13px; color: var(--encre-douce); }
+.e-titre { font: 800 26px/1.1 var(--titre); color: var(--marque); margin: 12px 0 10px; }
+.tapis { position: relative; height: 112px; border-radius: 10px; background: radial-gradient(120% 120% at 30% 20%, #A01526, #6A0A18); overflow: hidden; }
+.tapis .c { position: absolute; bottom: -18px; width: 64px; height: 92px; border-radius: 7px; background: #FFFDF8; box-shadow: -2px 3px 8px rgb(0 0 0 / .3); font: 700 20px/1 Georgia, serif; padding: 7px 8px; }
+.tapis .c small { display: block; font-size: 16px; margin-top: 2px; }
+.tapis .rouge { color: #B3121F; } .tapis .noir { color: #1D1B18; }
+.tapis .dos { left: 14px; bottom: 10px; transform: rotate(-8deg); background: repeating-linear-gradient(45deg, #B3121F 0 4px, #FAF3E6 4px 8px); border: 4px solid #FAF3E6; }
+.e-bas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.e-bloc { border: 1px solid var(--filet); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.35; }
+.e-bloc h4 { font: 800 15px var(--titre); color: var(--marque); margin: 0 0 6px; }
+.e-bloc .ok { display: flex; gap: 8px; padding: 3px 0; }
+.e-bloc .ok::before { content: ""; flex: none; width: 10px; height: 5px; margin-top: 5px; border: solid var(--orange); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.e-bloc table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.e-bloc th { font-weight: 600; color: var(--encre-douce); text-align: left; }
+.e-bloc th, .e-bloc td { padding: 3px 4px; border-bottom: 1px solid var(--filet); }
+.e-bloc td + td, .e-bloc th + th { text-align: right; }
+.carte-perso { background: var(--creme); color: var(--encre); border-radius: 14px; padding: 12px; text-align: center; transform: rotate(3deg); box-shadow: 0 14px 30px rgb(0 0 0 / .4); }
+.carte-perso img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: var(--douce); display: block; }
+.carte-perso b { display: block; font: 800 16px/1.2 var(--titre); margin-top: 8px; color: var(--marque); }
+.carte-perso i { display: block; width: 60%; height: 3px; background: var(--orange); border-radius: 2px; margin: 6px auto 0; }
+@media (max-width: 520px) {
+  .ecran { grid-template-columns: minmax(0, 1fr) 96px; gap: 10px; }
+  .ecran .app-carte { padding: 12px; } .e-titre { font-size: 21px; } .tapis { height: 88px; } .tapis .c { width: 50px; height: 72px; font-size: 16px; }
+  .e-bas { grid-template-columns: minmax(0, 1fr); } .e-bloc.points { display: none; }
+  .carte-perso { padding: 7px; } .carte-perso b { font-size: 12px; }
+  .cta { font-size: 20px; padding: 0 22px; }
+}
+
+/* Écrans de l’app plus bas dans la page */
+.tel { width: 320px; max-width: 100%; margin: 0 auto; background: var(--creme); color: var(--encre); border: 10px solid #1D1B18; border-radius: 36px; padding: 18px 16px; display: grid; gap: 12px; box-shadow: 0 24px 48px rgba(0,0,0,.25); }
 .tel .t-carte { background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; padding: 12px; }
-.tel .t-douce { background: var(--douce); border: 0; }
 .tel .t-lbl { font-size: 12px; color: var(--encre-douce); }
-.tel .t-titre { font: 700 20px var(--titre); margin: 2px 0 6px; }
-.tel .t-etape { display: flex; gap: 8px; font-size: 14px; padding: 5px 0; border-top: 1px solid var(--filet); }
-.tel .t-etape:first-of-type { border-top: 0; }
-.tel .t-etape b { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--marque); color: var(--sur-marque); font: 600 12px var(--sans); }
 .tel .t-ligne { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-top: 1px solid var(--filet); }
 .tel .t-ligne:first-of-type { border-top: 0; }
-.tel .t-pastille { border: 1.5px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 600; }
+.tel .t-pastille { border: 1.5px solid var(--orange); color: var(--bouton); border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 600; }
 .tel .t-bulle { background: var(--douce); border-radius: 16px 16px 4px 16px; padding: 10px 12px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.14); }
 .tel .t-bulle b { display: block; font-size: 12px; }
 
@@ -78,68 +113,70 @@ h2 { font-size: clamp(34px, 5vw, 52px); line-height: 1.04; letter-spacing: -.01e
 
 /* 4. Comment ça marche */
 .trois { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.trois li { background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; padding: 24px; }
-.trois b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--marque); color: var(--sur-marque); font: 700 20px var(--titre); margin-bottom: 14px; }
-.trois h3 { font-size: 24px; margin-bottom: 6px; }
+.trois li { background: var(--carte); border: 1px solid var(--filet); border-top: 3px solid var(--orange); border-radius: 12px; padding: 24px; }
+.trois b { display: block; font: 800 40px/1 var(--titre); color: var(--orange); margin-bottom: 12px; }
+.trois h3 { font-size: 24px; margin-bottom: 6px; color: var(--marque); }
 .trois p { margin: 0; color: var(--encre-douce); }
 @media (max-width: 760px) { .trois { grid-template-columns: 1fr; } }
 
 /* 5. L’app */
-.app { background: var(--marque); color: #E6EBF8; }
-.app h2 { color: var(--sur-marque); }
-.app .intro { color: #C9D3F0; }
+.app { background: var(--marque); color: #F6E6DF; }
+.app h2 { color: var(--creme); }
+.app .intro { color: #EBCFC6; }
 .app .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: center; }
 .app ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
 .app li { padding-left: 34px; position: relative; }
-.app li::before { content: '♥'; position: absolute; left: 0; top: 0; color: #F2A3A6; font-size: 18px; }
-.app li b { display: block; color: var(--sur-marque); font-size: 19px; }
+.app li::before { content: '♥'; position: absolute; left: 0; top: 0; color: #F0A27C; font-size: 18px; }
+.app li b { display: block; color: var(--creme); font: 700 20px var(--titre); }
 @media (max-width: 860px) { .app .wrap { grid-template-columns: 1fr; } }
 
 /* Section propre à La Donne : les jeux */
 .familles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .famille { background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; padding: 22px; }
-.famille h3 { font-size: 24px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.famille h3 { font-size: 24px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--marque); }
 .famille h3 span { font: 500 15px var(--mono); color: var(--encre-douce); }
 .famille p { margin: 0; color: var(--encre-douce); }
 @media (max-width: 700px) { .familles { grid-template-columns: 1fr; } }
 
 /* 6. Le personnage */
 .personnage { background: var(--carte); }
-.personnage .wrap { display: grid; grid-template-columns: 96px 1fr; gap: 32px; align-items: start; }
-.portrait { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--douce); background: var(--douce); }
-.bulle { display: inline-block; background: var(--douce); border-radius: 16px 16px 16px 4px; padding: 12px 18px; box-shadow: 0 6px 24px rgba(0,0,0,.14); }
-.bulle .qui { font-size: 13px; font-weight: 600; }
-.bulle p { margin: 2px 0 0; }
-@media (max-width: 600px) { .personnage .wrap { grid-template-columns: 1fr; gap: 16px; } }
+.personnage .wrap { display: grid; grid-template-columns: 120px 1fr; gap: 32px; align-items: start; }
+.portrait { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--douce); background: var(--douce); }
+.bulle { display: inline-block; background: var(--douce); border-radius: 16px 16px 16px 4px; padding: 12px 18px; box-shadow: 0 6px 24px rgba(0,0,0,.10); }
+.bulle .qui { font-size: 13px; font-weight: 600; color: var(--marque); }
+.bulle p { margin: 2px 0 0; font: 600 19px/1.35 var(--titre); }
+@media (max-width: 600px) { .personnage .wrap { grid-template-columns: 1fr; gap: 16px; } .portrait { width: 96px; height: 96px; } }
 
 /* 7. Confiance */
 .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 46em; }
 .checks li { padding-left: 32px; position: relative; }
-.checks li::before { content: '✓'; position: absolute; left: 0; color: var(--marque); font-weight: 700; }
+.checks li::before { content: ""; position: absolute; left: 4px; top: 8px; width: 12px; height: 6px; border: solid var(--orange); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
 
 /* 8. Prix */
 .prix { background: var(--carte); }
 .gratuit { font: 800 clamp(40px, 6vw, 64px)/1 var(--titre); color: var(--marque); margin: 0 0 12px; }
 .prix ul { margin: 0 0 28px; padding-left: 20px; }
+.prix li::marker { color: var(--orange); }
 
 /* 9. Questions */
 .faq details { border-bottom: 1px solid var(--filet); padding: 16px 0; max-width: 820px; }
-.faq summary { cursor: pointer; font-weight: 600; font-size: 19px; }
+.faq summary { cursor: pointer; font: 600 20px var(--titre); }
+.faq summary::marker { color: var(--orange); }
 .faq details p { margin: 10px 0 0; color: var(--encre-douce); }
 
 /* 10. Dernier appel */
-.appel { background: var(--douce); padding: 72px 0; }
+.appel { background: radial-gradient(120% 120% at 50% 0%, #6A0A1A 0%, #38010B 60%); color: var(--creme); padding: 72px 0; }
 .appel .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-.appel h2 { margin: 0; }
-.appel-qui { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: 18px; }
-.appel-qui img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.appel h2 { margin: 0; color: var(--creme); }
+.appel-qui { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: 18px; opacity: .92; }
+.appel-qui img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--creme); }
 
 /* 11. Pied de page commun */
 .pied { background: var(--carte); border-top: 1px solid var(--filet); padding: 40px 0; font-size: 16px; }
 .pied .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
 .signature { display: flex; align-items: center; gap: 12px; }
-.signature img { width: 36px; height: 36px; }
-.sig-nom { font: 700 22px var(--titre); line-height: 1.1; }
+.signature img { width: 40px; height: 40px; border-radius: 10px; background: var(--douce); padding: 2px; }
+.sig-nom { font: 800 22px var(--titre); line-height: 1.1; color: var(--marque); }
 .sig-etabli { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--encre-douce); }
 .liens { display: flex; gap: 24px; flex-wrap: wrap; }
 .liens a { color: var(--encre); }
@@ -148,46 +185,62 @@ h2 { font-size: clamp(34px, 5vw, 52px); line-height: 1.04; letter-spacing: -.01e
 </head>
 <body>
 
+<div class="nuit">
 <header id="entete" class="entete">
-  <div class="wrap">
-    <a class="marque" href="#"><img src="symbole.svg" alt="">La Donne</a>
-    <nav class="nav" aria-label="Sections">
-      <a class="lien" href="#comment">Comment ça marche</a>
-      <a class="lien" href="#personnage">Maxence</a>
-      <a class="lien" href="#prix">Prix</a>
-      <a class="lien" href="#questions">Questions</a>
-      <a class="login" href="https://app.ladonne.ai/">Se connecter</a>
-      <a class="try" href="https://app.ladonne.ai/">Commencer</a>
+  <div class="in">
+    <a class="logo" href="#"><b><img src="symbole.svg" alt="">La Donne</b><i>Fait à L’Établi</i></a>
+    <nav class="liens-haut" aria-label="Sections">
+      <a href="#comment">Comment ça marche</a>
+      <a href="#personnage">Maxence</a>
+      <a href="#prix">Prix</a>
+      <a href="#questions">Questions</a>
     </nav>
+    <a class="login" href="https://app.ladonne.ai/">Se connecter</a>
+    <a class="btn main" href="https://app.ladonne.ai/">Commencer</a>
   </div>
 </header>
 
 <section id="accueil" class="accueil">
-  <div class="wrap">
+  <div class="in">
     <div>
-      <h1>Les règles en deux minutes, <em>la soirée en prime.</em></h1>
-      <p class="lead">Les règles des jeux de cartes, de dominos, de dés et de société, expliquées en animation, étape par étape. Puis tu invites tes amis et vous fixez la soirée de jeux.</p>
-      <a class="btn main" href="https://app.ladonne.ai/">Commencer</a>
-      <p class="petit">Les règles sont ouvertes à tous, sans compte. Sur téléphone et ordinateur. Fait au Québec, en français.</p>
+      <h1>C’est à qui la donne&nbsp;?</h1>
+      <p class="lead">Les règles des jeux de cartes, de dominos, de dés et de société, expliquées en deux minutes et en animation. Puis tu invites tes amis et vous fixez la soirée de jeux.</p>
+      <a class="cta" href="https://app.ladonne.ai/">Choisir un jeu</a>
+      <p class="petit">Sur ton téléphone, La Donne s’ouvre depuis son icône sur l’écran d’accueil ; sur ordinateur, dans le navigateur. Fait au Québec, en français.</p>
     </div>
-    <div class="tel" role="img" aria-label="La fiche du Uno dans La Donne : l’animation des règles, étape par étape, et une bulle de Maxence.">
-      <div class="t-nom" aria-hidden="true">Uno</div>
-      <div class="t-carte t-douce" aria-hidden="true">
-        <div class="t-lbl">Cartes · 2 à 10 joueurs</div>
-        <div class="t-titre">À ton tour</div>
-        <div class="t-etape"><b>1</b><span>Pose une carte de même couleur, de même chiffre ou de même symbole.</span></div>
-        <div class="t-etape"><b>2</b><span>Rien à jouer ? Pige une carte.</span></div>
+    <div class="ecran" role="img" aria-label="La fiche d’un jeu de cartes dans La Donne : les règles rapides et le carnet de pointage, avec Maxence, ton guide.">
+      <div class="app-carte" aria-hidden="true">
+        <div class="e-haut"><b>La Donne</b><span>← Tous les jeux</span></div>
+        <div class="e-titre">Le Rami</div>
+        <div class="tapis">
+          <div class="c dos"></div>
+          <div class="c rouge" style="left:30%;transform:rotate(-12deg)">10<small>♥</small></div>
+          <div class="c noir" style="left:44%;transform:rotate(-4deg)">V<small>♣</small></div>
+          <div class="c rouge" style="left:58%;transform:rotate(4deg)">D<small>♦</small></div>
+          <div class="c noir" style="left:72%;transform:rotate(12deg)">R<small>♠</small></div>
+        </div>
+        <div class="e-bas">
+          <div class="e-bloc">
+            <h4>Ses règles rapides</h4>
+            <div class="ok">Le but du jeu</div>
+            <div class="ok">La valeur des cartes</div>
+            <div class="ok">Le déroulement d’une partie</div>
+            <div class="ok">Comment compter les points</div>
+          </div>
+          <div class="e-bloc points">
+            <h4>Le carnet de points</h4>
+            <table><tr><th>Joueur</th><th>1</th><th>2</th><th>Total</th></tr>
+              <tr><td>Alex</td><td>40</td><td>30</td><td>70</td></tr>
+              <tr><td>Mélanie</td><td>35</td><td>40</td><td>75</td></tr>
+              <tr><td>Gabriel</td><td>25</td><td>20</td><td>45</td></tr></table>
+          </div>
+        </div>
       </div>
-      <div class="t-carte" aria-hidden="true">
-        <div class="t-lbl">Les cartes spéciales</div>
-        <div class="t-ligne"><span>+2</span><span>Le suivant pige 2 cartes</span></div>
-        <div class="t-ligne"><span>Inversion</span><span>On change de sens</span></div>
-        <div class="t-ligne"><span>Joker</span><span>Tu choisis la couleur</span></div>
-      </div>
-      <div class="t-bulle" aria-hidden="true"><b>Maxence · La Donne</b>Au Uno, quand il te reste une carte, tu dois dire « Uno ».</div>
+      <div class="carte-perso" aria-hidden="true"><img src="https://compte.letabli.ai/personnages/maxence.webp" alt="" width="136" height="136"><b>Maxence · Ton guide</b><i></i></div>
     </div>
   </div>
 </section>
+</div>
 
 <section id="probleme" class="probleme">
   <div class="wrap">
@@ -253,7 +306,7 @@ h2 { font-size: clamp(34px, 5vw, 52px); line-height: 1.04; letter-spacing: -.01e
 
 <section id="personnage" class="personnage">
   <div class="wrap">
-    <img class="portrait" src="https://compte.letabli.ai/personnages/maxence.webp" alt="Maxence" width="96" height="96" loading="lazy">
+    <img class="portrait" src="https://compte.letabli.ai/personnages/maxence.webp" alt="Maxence" width="120" height="120" loading="lazy">
     <div>
       <h2>Maxence, l’oncle qui connaît tous les jeux</h2>
       <p class="intro">Joueur, taquin et bon perdant, Maxence connaît les règles de tous les jeux et rassemble tout le monde autour de la table. Dans La Donne, il t’explique chaque jeu sans jargon, une étape à la fois. Et quand la table se dispute sur une règle, c’est lui qui tranche.</p>
@@ -295,7 +348,7 @@ h2 { font-size: clamp(34px, 5vw, 52px); line-height: 1.04; letter-spacing: -.01e
     <h2>Questions</h2>
     <details><summary>Faut-il un compte ?</summary><p>Pas pour lire les règles : elles sont ouvertes à tous. Le compte sert à créer ton groupe, inviter tes amis, organiser les soirées et partager des règles.</p></details>
     <details><summary>Combien de temps dure l’essai ?</summary><p>30 jours, avec toutes les fonctions et sans carte de crédit. Le prix sera annoncé avant la fin de ton essai ; rien n’est facturé sans ton accord.</p></details>
-    <details><summary>Faut-il télécharger une app ?</summary><p>Non. Ouvre <a href="https://app.ladonne.ai/">app.ladonne.ai</a> sur ton téléphone, puis ajoute La Donne à ton écran d’accueil (sur iPhone : Safari, bouton Partager, puis « Sur l’écran d’accueil » ; sur Android : Chrome, menu ⋮, puis « Installer l’application »).</p></details>
+    <details id="ecran-accueil"><summary>Faut-il télécharger une app ?</summary><p>Rien à télécharger dans un magasin d’apps. Sur ton téléphone, ouvre <a href="https://app.ladonne.ai/">app.ladonne.ai</a> et mets La Donne sur ton écran d’accueil : c’est depuis cette icône qu’elle s’utilise. Sur iPhone : Safari, bouton Partager, puis « Sur l’écran d’accueil ». Sur Android : Chrome, menu ⋮, puis « Installer l’application ». Sur ordinateur, elle s’ouvre directement dans le navigateur.</p></details>
     <details><summary>Comment mes amis rejoignent-ils le groupe ?</summary><p>Tu les ajoutes par prénom et cellulaire, puis tu leur envoies l’invitation par texto. Ils se connectent avec ce même cellulaire et arrivent directement dans le groupe.</p></details>
     <details><summary>On n’est pas d’accord sur une règle : qui a raison ?</summary><p>Sur la fiche du jeu, touche « Maxence, tranche ça ». Maxence répond aux questions qui causent le plus de disputes, avec la règle officielle et sa source, et te dit quelle variante beaucoup de tables jouent. C’est offert pour l’instant au Uno, à la Dame de pique, au Yahtzee et à Azul, et d’autres jeux suivront.</p></details>
     <details><summary>Mon jeu n’est pas dans la liste.</summary><p>Connecte-toi et partage ses règles : elles seront visibles par tous. Toi seul peux les modifier ou les supprimer.</p></details>
@@ -308,7 +361,7 @@ h2 { font-size: clamp(34px, 5vw, 52px); line-height: 1.04; letter-spacing: -.01e
   <div class="wrap">
     <div>
       <h2>C’est à qui la donne ?</h2>
-      <p class="appel-qui"><img src="https://compte.letabli.ai/personnages/maxence.webp" alt="" width="40" height="40" loading="lazy">« Vendredi chez Julie : 5 joueurs. » Maxence</p>
+      <p class="appel-qui"><img src="https://compte.letabli.ai/personnages/maxence.webp" alt="" width="44" height="44" loading="lazy">« Vendredi chez Julie : 5 joueurs. » Maxence</p>
     </div>
     <a class="btn main" href="https://app.ladonne.ai/">Commencer</a>
   </div>
