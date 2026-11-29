@@ -575,7 +575,11 @@ addEventListener("hashchange", () => route());
   if (q.get("joueur")) { try { sessionStorage.setItem("tapis.invite", q.get("joueur")); } catch (e) { /* rien */ }
     history.replaceState(null, "", location.pathname + (location.hash || "#soirees")); if (!location.hash) location.hash = "soirees"; }
   let invite = null; try { invite = sessionStorage.getItem("tapis.invite"); } catch (e) { /* rien */ }
-  S.sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { accessToken: async () => (await HoldingAI.jeton()) || null });
+  // Sur téléphone : l'app s'utilise depuis l'écran d'accueil (règle commune de L'Établi).
+  // L'ami invité par texto (?joueur=) et le retour de connexion passent toujours.
+  if (!Installer.verifier({ nom: "La Donne", personnage: "Maxence", portrait: "https://compte.letabli.ai/personnages/maxence.webp",
+    marque: "#2A48A0", douce: "#E1E5F2", tu: true, exception: !!invite || (HoldingAI.estRetour && HoldingAI.estRetour()) })) { app.innerHTML = ""; return; }
+  S.sb =window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { accessToken: async () => (await HoldingAI.jeton()) || null });
   route();
   const jeuxP = chargerJeux().then(() => { const h = location.hash.slice(1); if (!h || h.startsWith("u-")) route(true); });
   let r = { session: null };
