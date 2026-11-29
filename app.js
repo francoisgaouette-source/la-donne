@@ -191,11 +191,13 @@ function majOnglets() {
 }
 
 /* ---------- Écran : connexion requise ---------- */
+// Réglages de l'écran « Mets La Donne sur ton écran d'accueil » (installer.js, commun à L'Établi).
+const INSTALLER = { nom: "La Donne", personnage: "Maxence", portrait: "https://compte.letabli.ai/personnages/maxence.webp", marque: "#89111E", douce: "#EBD6CC", tu: true };
 function ecranConnexion(titre, texte) {
   app.innerHTML = `<div class="felt band"><div class="in"><h1>${esc(titre)}</h1><p class="lede">${esc(texte)}</p></div></div>
   <div class="band"><div class="in"><div class="sec"><h2>Un seul compte pour toutes les apps de L’Établi</h2>
   <p>On se connecte avec son cellulaire. Si un ami vous a ajouté à son groupe, utilisez le même numéro : vous arriverez directement dans son groupe.</p>
-  <button class="btn go wide" data-act="connecter" style="margin:6px 0 14px">Continuer avec L’Établi</button></div>
+  <button class="btn go wide" data-act="connecter" style="margin:6px 0 14px">Continuer</button></div>
   <p class="note">Les règles des jeux restent ouvertes à tous, sans compte.</p></div></div>`;
 }
 const attendre = () => { app.innerHTML = `<div class="spin">Chargement…</div>`; };
@@ -530,7 +532,10 @@ app.addEventListener("click", (e) => {
   const actEl = e.target.closest("[data-act]");
   if (actEl) {
     const act = actEl.dataset.act;
-    if (act === "connecter") { e.preventDefault(); HoldingAI.connecter(); return; }
+    if (act === "connecter") { e.preventDefault();
+      // Sur téléphone : d'abord l'écran d'accueil, puis le compte depuis l'icône (l'iPhone ne partage pas la connexion de Safari).
+      if (!Installer.demander({ ...INSTALLER, raison: "Pour garder ton groupe et tes soirées, mets d’abord La Donne sur ton écran d’accueil ; tu créeras ton compte en l’ouvrant." })) return;
+      HoldingAI.connecter(); return; }
     if (["repondre", "fixer", "annuler", "reprendre", "effacer-soiree", "partager", "ics"].includes(act)) { e.preventDefault(); soireeAction(act, actEl); return; }
     if (["retirer", "orga", "relier", "nouveau-groupe"].includes(act)) { e.preventDefault(); groupeAction(act, actEl); return; }
     if (act === "ajout-date") { const w = $("#dates"); if (w.children.length < 5) w.insertAdjacentHTML("beforeend", `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" aria-label="Autre date"><button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button></div>`); w.lastElementChild.querySelector("input").focus(); return; }
@@ -575,24 +580,24 @@ addEventListener("hashchange", () => route());
   if (q.get("joueur")) { try { sessionStorage.setItem("tapis.invite", q.get("joueur")); } catch (e) { /* rien */ }
     history.replaceState(null, "", location.pathname + (location.hash || "#soirees")); if (!location.hash) location.hash = "soirees"; }
   let invite = null; try { invite = sessionStorage.getItem("tapis.invite"); } catch (e) { /* rien */ }
-  // Sur téléphone : l'app s'utilise depuis l'écran d'accueil (règle commune de L'Établi).
-  // L'ami invité par texto (?joueur=) et le retour de connexion passent toujours.
-  if (!Installer.verifier({ nom: "La Donne", personnage: "Maxence", portrait: "https://compte.letabli.ai/personnages/maxence.webp",
-    marque: "#89111E", douce: "#EBD6CC", tu: true, exception: !!invite || (HoldingAI.estRetour && HoldingAI.estRetour()) })) { app.innerHTML = ""; return; }
+  const retour = !!(HoldingAI.estRetour && HoldingAI.estRetour());
   S.sb =window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { accessToken: async () => (await HoldingAI.jeton()) || null });
   route();
   const jeuxP = chargerJeux().then(() => { const h = location.hash.slice(1); if (!h || h.startsWith("u-")) route(true); });
   let r = { session: null };
-  // Norme commune HoldingAI : compte obligatoire dans toutes les apps; sans session, la barrière de Philippe (porte.js)
-  try { r = await HoldingAI.demarrer({ obligatoire: true }); } catch (e) { r = { session: null, erreur: e }; }
+  // « Résultat d'abord » (règle commune de L'Établi) : les règles et « Maxence, tranche ça » s'ouvrent sans compte ni installation.
+  // Le compte se demande quand on veut garder quelque chose (groupe, soirées, règles partagées). L'ami invité par texto
+  // (?joueur=) va droit à la connexion, comme avant. Si la personne s'est déjà connectée ici, le compte suit tout seul.
+  try { r = await HoldingAI.demarrer({ obligatoire: !!invite }); } catch (e) { r = { session: null, erreur: e }; }
   if (r.redirection) return;
   S.session = r.session;
+  // Avec un compte, sur téléphone, l'app s'utilise depuis l'écran d'accueil. L'invité et le retour de connexion passent toujours.
+  if (S.session && !Installer.verifier({ ...INSTALLER, exception: !!invite || retour })) { app.innerHTML = ""; return; }
   window.HOLDINGAI_PORTE = Object.assign(window.HOLDINGAI_PORTE || {}, {
     app: "la-donne", nomApp: "La Donne", personnage: "Maxence",
     connecte: !!r.session, prenom: r.session ? r.session.nom : "",
     surDeconnexion: () => { HoldingAI.deconnexion(); location.reload(); },
   });
-  if (!r.session) { window.HOLDINGAI_PORTE.barriere = true; if (window.HoldingAIPorte) HoldingAIPorte.barriere(); }
   if (r.erreur) toast(erreurTexte(r.erreur));
   await chargerGroupe();
   await jeuxP;
