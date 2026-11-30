@@ -102,18 +102,18 @@ input{font-size:16px;min-height:46px;padding:8px 14px;border-radius:12px;border:
 /* ---------- Le Tapis : coquille de l'app (barre du haut, onglets du bas, écrans Soirées et Groupe) ---------- */
 html{-webkit-text-size-adjust:100%}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px;background:var(--feltD);color:#fff}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px;background:var(--felt);color:#fff}
 .top .logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.01em;margin-right:auto}
 .top .logo svg{width:32px;height:32px;flex:none}
 .top .grp{font-size:14px;opacity:.85;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hai-porte-btn{width:40px;height:40px;border-radius:50%;border:2px solid #D9662F;background:#89111E;padding:0;overflow:hidden;cursor:pointer;display:inline-grid;place-items:center;flex:none;min-height:0}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;text-decoration:none;font-size:13px;font-weight:500;color:var(--soft)}
 .tabs a svg{width:24px;height:24px}
 .tabs a.on{color:var(--ink);font-weight:700}
 .tabs a.on svg{color:var(--felt)}
 :root[data-theme=dark] .tabs a.on svg{color:#F0A9A0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs a.on svg{color:#F0A9A0}}
-.tabs a .pt{position:relative}.tabs a .pt i{position:absolute;top:-3px;right:-8px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.pt{position:relative;display:inline-flex}.pt i{position:absolute;top:-3px;right:-8px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;font-weight:700;text-decoration:none;border:0;background:var(--line);color:var(--ink);cursor:pointer}
 .btn.go{background:var(--bouton);color:#fff}.btn.wide{width:100%}.btn.sm{min-height:38px;padding:6px 12px;font-size:15px}
 .btn.ghost{background:transparent;border:2px solid var(--line)}
@@ -181,3 +181,103 @@ a.item:hover{border-color:var(--felt)}
 .bulle .maxence{position:relative;width:44px;height:44px;border:2px solid #D9662F;overflow:hidden}
 .bulle .maxence img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bulle .qui{display:block;font-size:13px;color:var(--soft);margin-bottom:2px}
+
+/* ================================================================ L'app selon l'appareil (gabarit commun de L'Établi)
+   Ordinateur >= 1100 px : menu latéral rouge cœur, espace de travail, détail de la partie à droite.
+   iPad paysage 900-1099 : liste des parties à gauche, la partie à droite. iPad portrait 700-899 : une colonne.
+   Les deux tailles d'iPad : les entrées dans l'en-tête. Téléphone < 700 : une colonne, onglets en bas, gros bouton au pouce. */
+.nav-entete,.menu-lateral,.liste-parties,.detail{display:none}
+.cadre{min-width:0}
+#app{min-width:0}
+.nav-entete a,.menu-lateral a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.nav-entete a svg,.menu-lateral a svg{width:20px;height:20px;flex:none}
+.nav-entete a.on,.menu-lateral a.on{background:rgb(250 243 230 / .18)}
+.nav-entete a:hover,.menu-lateral a:hover{background:rgb(250 243 230 / .1)}
+.retour{display:inline-flex;align-items:center;min-height:44px;color:var(--felt);font-weight:700;text-decoration:none}
+:root[data-theme=dark] .retour{color:#F0A9A0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .retour{color:#F0A9A0}}
+
+/* Première visite : Maxence, la promesse, le bouton orange et l'exemple de partie */
+.essai{background:var(--card);border-bottom:2px solid var(--line)}
+.essai-haut{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);grid-template-areas:"portrait texte" "portrait resultat";gap:18px 36px;align-items:center;max-width:1000px}
+.essai-portrait{grid-area:portrait;width:100%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:6px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:var(--douce)}
+.essai-texte{grid-area:texte;align-self:end}
+.essai-nom{display:inline-block;background:var(--douce);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.essai-texte h1{font-size:clamp(32px,4.4vw,50px);line-height:1.04;color:var(--felt);margin:10px 0 12px}
+:root[data-theme=dark] .essai-texte h1{color:#F0A9A0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .essai-texte h1{color:#F0A9A0}}
+.essai-texte p{margin:0 0 18px;max-width:34em;font-size:18px}
+.btn-essai{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:420px;min-height:56px;padding:0 20px;border:0;border-radius:12px;background:var(--bouton);color:#fff;font:700 20px Fraunces,Georgia,serif;cursor:pointer}
+.btn-essai:hover{background:#A8441A}
+.carte-resultat{grid-area:resultat;align-self:start;background:var(--douce);border-radius:16px;padding:14px 18px;max-width:560px}
+.carte-resultat .etiq,.carte-score .etiq{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--felt)}
+.carte-resultat .quoi{font:800 22px/1.2 Fraunces,Georgia,serif;margin:4px 0 8px}
+.carte-resultat .meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
+.haut-retour{padding-bottom:0}
+
+/* Parties : liste, pointage en grand, historique */
+.liste-cartes{display:grid;gap:10px;margin:12px 0}
+a.ld{display:block;min-height:52px;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);text-decoration:none;color:var(--ink)}
+a.ld b{display:block;font-family:Fraunces,Georgia,serif;font-size:18px}
+a.ld small{color:var(--soft);font-size:14px}
+a.ld.choisi{background:var(--douce);border-color:var(--douce);box-shadow:inset 4px 0 0 var(--orange)}
+a.ld:not(.choisi):hover{border-color:var(--felt)}
+.carte-score{background:var(--douce);border-radius:16px;padding:16px 18px 8px;margin:12px 0 16px}
+.totaux{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.totaux th,.totaux td{padding:9px 0;border-bottom:1px solid var(--douceL);text-align:left;font-weight:500}
+.totaux td{text-align:right;font-weight:700;color:var(--felt)}
+:root[data-theme=dark] .totaux td{color:#F0A9A0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .totaux td{color:#F0A9A0}}
+.totaux tr.mene th{font-weight:800}
+.totaux tr.prec th,.totaux tr.prec td{color:var(--soft);font-weight:500;font-size:15px}
+.carte-score .soft{margin:10px 0 6px;font-size:15px}
+.ecran-partie #addr{display:none}
+.ecran-partie .pad>h2{font-size:18px}
+.barre-action{margin:8px 0 18px}
+.btn-manche{width:100%;max-width:420px;min-height:56px;border-radius:12px;background:var(--felt);color:#fff;font:700 19px Fraunces,Georgia,serif}
+.manches{list-style:none;margin:0 0 12px;padding:0}
+.manches li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.manches li span{color:var(--soft)}
+.detail h2,.hist-main h2{margin:0 0 6px}
+.liste-parties h2{margin:0 0 12px}
+.liste-parties a.ld{margin-bottom:8px}
+.liste-parties .btn{margin-top:8px;width:100%}
+
+@media (max-width:699px){
+  .barre-action{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:4;margin:0 -2px 12px}
+  .btn-manche{max-width:none;box-shadow:0 8px 20px rgb(0 0 0 / .18)}
+  .essai-haut{grid-template-columns:76px minmax(0,1fr);grid-template-areas:"texte texte" "portrait resultat";gap:16px 14px}
+  .essai-portrait{border-width:3px}
+  .essai-texte h1{font-size:32px}
+  .btn-essai{max-width:none}
+  .carte-resultat{padding:12px 14px}.carte-resultat .quoi{font-size:18px}
+}
+@media (min-width:700px){
+  body{padding-bottom:0}
+  .tabs{display:none}
+  .toast{bottom:24px}
+  .nav-entete{display:flex;gap:2px;margin-left:8px}
+  .top .logo{margin-right:0}
+  .top .grp{margin-left:auto}
+}
+@media (min-width:700px) and (max-width:899px){
+  .essai-haut{grid-template-columns:200px minmax(0,1fr)}
+}
+@media (min-width:900px) and (max-width:1099px){
+  body.avec-liste .cadre{display:grid;grid-template-columns:300px minmax(0,1fr)}
+  body.avec-liste .liste-parties{display:block;padding:24px 16px;border-right:2px solid var(--line);min-height:calc(100vh - 60px)}
+  body.avec-liste .ecran-partie .retour{display:none}
+}
+@media (min-width:1100px){
+  .nav-entete{display:none}
+  .cadre{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 60px)}
+  body.avec-detail .cadre{grid-template-columns:232px minmax(0,1fr) 340px}
+  .menu-lateral{display:flex;flex-direction:column;gap:4px;position:sticky;top:60px;height:calc(100vh - 60px);padding:20px 14px;background:var(--felt);color:#fff}
+  .menu-lateral a{font-size:16px;min-height:46px;padding:0 14px}
+  .menu-lateral a[data-tab="compte"]{margin-top:auto}
+  .ml-etabli{font:italic 500 13px Fraunces,Georgia,serif;opacity:.85;margin:10px 14px 0}
+  body.avec-detail .detail{display:block;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;padding:28px 22px;background:var(--card);border-left:2px solid var(--line)}
+  body.avec-detail .hist-main{display:none}
+  body.avec-detail .ecran-partie .retour{display:none}
+}
+.top .logo{white-space:nowrap;flex:none}
+.top .logo{min-height:44px}
+.top .hai-porte-btn{width:44px;height:44px}
+@media(min-width:900px){.nav{top:60px}}
