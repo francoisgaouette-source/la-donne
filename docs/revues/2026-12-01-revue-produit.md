@@ -4,6 +4,12 @@ Faite avec la compétence `etabli-revue-produit`, en local (app servie telle que
 http://127.0.0.1:8808), à l’ordinateur (1280 px) et au téléphone (375 px). Rien n’a été modifié dans l’application.
 Version revue : `main` (`9a69cfb`).
 
+> **Mise à jour (1er décembre 2026)** : le P0 et les constats 3 à 5 sont déjà réglés sur la branche
+> `claude/site-ladonne-ad749f` (9 commits, pas encore fusionnée dans `main` ni publiée) : règles et « Maxence, tranche ça »
+> sans compte, maquettes (rouge `#89111E`, haut de site couleur nuit, carte de Maxence), app selon l’appareil (onglets Parties,
+> Jeux, Soirées, Compte), phrase sur l’écran d’accueil. Vérifié dans le navigateur au téléphone. La fusion dans `main` se fait
+> sans conflit; elle publiera l’app en ligne (GitHub Pages) au prochain envoi.
+
 ## En bref
 
 Le cœur de La Donne est très réussi : une fiche par jeu, une animation pas à pas, des sections courtes, et « Maxence, tranche ça »
