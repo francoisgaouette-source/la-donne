@@ -3,7 +3,7 @@
   "deNom": "de La Donne",
   "leNom": "La Donne",
   "courriel": "bonjour@letabli.ai",
-  "app": "https://app.ladonne.ai/",
+  "app": "https://app.ladonne.ai/?connexion=1",
   "accueil": "./",
   "symbole": "symbole.svg",
   "marque": "#89111E",

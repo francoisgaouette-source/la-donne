@@ -663,6 +663,16 @@ addEventListener("hashchange", () => route());
   try { r = await HoldingAI.demarrer({ obligatoire: !!invite }); } catch (e) { r = { session: null, erreur: e }; }
   if (r.redirection) return;
   S.session = r.session;
+  // « Se connecter » sur le site (app.ladonne.ai/?connexion=1) : sans compte, droit à la connexion, sans l'essai
+  // (sur téléphone, d'abord l'écran d'accueil).
+  const qc = new URLSearchParams(location.search);
+  if (qc.has("connexion")) {
+    qc.delete("connexion");
+    history.replaceState(null, "", location.pathname + (qc.toString() ? "?" + qc : "") + location.hash);
+    if (!S.session && Installer.demander({ ...INSTALLER, raison: "Pour te connecter, mets d’abord La Donne sur ton écran d’accueil ; tu retrouveras ton compte en l’ouvrant." })) {
+      try { await HoldingAI.connecter(); return; } catch (e) { toast(erreurTexte(e)); }
+    }
+  }
   // Avec un compte, sur téléphone, l'app s'utilise depuis l'écran d'accueil. L'invité et le retour de connexion passent toujours.
   if (S.session && !Installer.verifier({ ...INSTALLER, exception: !!invite || retour })) { app.innerHTML = ""; return; }
   window.HOLDINGAI_PORTE = Object.assign(window.HOLDINGAI_PORTE || {}, {
