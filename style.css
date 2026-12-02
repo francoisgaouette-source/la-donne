@@ -107,7 +107,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .top .logo svg{width:32px;height:32px;flex:none}
 .top .grp{font-size:14px;opacity:.85;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hai-porte-btn{width:40px;height:40px;border-radius:50%;border:2px solid #D9662F;background:#89111E;padding:0;overflow:hidden;cursor:pointer;display:inline-grid;place-items:center;flex:none;min-height:0}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;text-decoration:none;font-size:13px;font-weight:500;color:var(--soft)}
 .tabs a svg{width:24px;height:24px}
 .tabs a.on{color:var(--ink);font-weight:700}
@@ -330,3 +330,24 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
   .ml-marque i{font:italic 500 13px Fraunces,Georgia,serif;opacity:.85;margin-top:3px}
   .menu-lateral a.on{box-shadow:inset 3px 0 0 var(--orange)}
 }
+
+/* Menu de gauche comme Le Fanion (2 décembre 2026) : Accueil, la Banque en accordéon (Joueurs, Jeux), Parties, Soirées.
+   « Mon compte », l'ampoule et le point d'interrogation restent en haut à droite. */
+.ml-section,.ml-items{display:none}
+@media (min-width:1100px){
+  .top .aides-haut{display:flex}
+  .menu-lateral .ml-marque{display:flex;flex-direction:column;align-items:flex-start;min-height:52px;padding:4px 14px;margin:0 0 14px;border-radius:10px;background:none;box-shadow:none}
+  .menu-lateral .ml-marque:hover{background:rgb(250 243 230 / .08)}
+  .ml-section{display:grid;gap:2px}
+  .ml-section.ouvert{background:rgb(250 243 230 / .06);border-radius:10px;padding-bottom:4px}
+  .ml-section.ouvert .ml-items{display:grid;gap:2px}
+  .ml-rubrique{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 14px;border:0;border-radius:10px;background:none;color:#fff;font:600 16px Rubik,system-ui,sans-serif;text-align:left;cursor:pointer}
+  .ml-rubrique svg:first-child{width:20px;height:20px;flex:none}
+  .ml-rubrique:hover{background:rgb(250 243 230 / .1)}
+  .ml-fleche{margin-left:auto;opacity:.7;transition:transform .2s}
+  .ml-section.ouvert .ml-fleche{transform:rotate(90deg)}
+  .menu-lateral a.ml-item{min-height:44px;padding-left:42px;font-weight:500;font-size:15px}
+  .ml-etabli{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ml-fleche{transition:none}}
+@media (min-width:700px) and (max-width:899px){.mon-compte span{display:none}.mon-compte{padding:0 11px}.top{gap:6px}}

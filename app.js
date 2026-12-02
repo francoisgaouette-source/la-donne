@@ -178,23 +178,32 @@ const ICO = {
   groupe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.1 4.3 1.8 5 4.8"/></svg>`,
   parties: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
   compte: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5"/></svg>`,
+  accueil: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg>`,
+  banque: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/></svg>`,
 };
-// « L'app selon l'appareil » (gabarit commun de L'Établi) : les quatre entrées, dans l'ordre. Compte toujours en dernier.
-const ENTREES = [["parties", "#parties", "Parties"], ["jeux", "#", "Jeux"], ["soirees", "#soirees", "Soirées"], ["compte", "#groupe", "Compte"]];
+// « L'app selon l'appareil » (gabarit commun de L'Établi) : les onglets du téléphone et de l'iPad, dans l'ordre. Compte toujours en dernier.
+const ENTREES = [["accueil", "#", "Accueil"], ["parties", "#parties", "Parties"], ["jeux", "#jeux", "Jeux"], ["soirees", "#soirees", "Soirées"], ["compte", "#groupe", "Compte"]];
+// Ordinateur : le menu de gauche comme celui du Fanion : Accueil, la Banque (Joueurs, Jeux) qui s'ouvre d'un clic, puis Groupes, Soirées et Parties.
+const FLECHE = `<svg class="ml-fleche" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const MENU_GAUCHE = () => `${lienEntree(ENTREES[0])}<div class="ml-section" id="mlBanque"><button type="button" class="ml-rubrique" data-banque aria-expanded="false" aria-controls="mlBanqueItems">${ICO.banque}<span>Banque</span>${FLECHE}</button><div class="ml-items" id="mlBanqueItems"><a class="ml-item" href="#joueurs" data-tab="joueurs">Joueurs</a><a class="ml-item" href="#jeux" data-tab="jeux">Jeux</a></div></div><a href="#groupe" data-tab="compte">${ICO.groupe}<span>Groupes</span></a>${lienEntree(ENTREES[3])}${lienEntree(ENTREES[1])}`;
 // Les deux icônes communes de L'Établi, sans texte : l'ampoule (Une idée?) et le point d'interrogation (Questions et pépins).
 const AIDES = `<a class="aide-ico" href="https://letabli.ai/#idee" target="_blank" rel="noopener" aria-label="Une idée?" title="Une idée?"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="aide-ico" href="https://letabli.ai/#contact" target="_blank" rel="noopener" aria-label="Questions et pépins" title="Questions et pépins"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg></a>`;
 const lienEntree = ([k, h, t]) => `<a href="${h}" data-tab="${k}">${k === "soirees" ? `<span class="pt">${ICO[k]}<i class="badge" hidden></i></span>` : ICO[k]}<span>${t}</span></a>`;
 function coquille() {
-  document.body.insertAdjacentHTML("afterbegin", `<header class="top"><a class="logo" href="#" aria-label="La Donne, accueil"><svg viewBox="0 0 64 64" aria-hidden="true"><g><g transform="rotate(14 44 34)"><rect x="30" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><path d="M43 26c-3 4-6 6-6 9a3 3 0 0 0 5 2l-1 4h4l-1-4a3 3 0 0 0 5-2c0-3-3-5-6-9z" fill="#89111E"/></g><g transform="rotate(-10 22 32)"><rect x="8" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><text x="12" y="23" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#89111E">A</text><path d="M21 42c-4-3-8-6-8-10a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 4-4 7-8 10z" fill="#89111E"/></g></g></svg><span class="ent-id"><span class="ent-nom">La Donne</span><span class="ent-promesse">Les règles en deux minutes, la soirée en prime.</span></span></a><nav class="nav-entete" aria-label="Sections">${ENTREES.map(lienEntree).join("")}</nav><span class="grp" id="grpNom"></span><span class="aides aides-haut">${AIDES}</span><button type="button" class="mon-compte" data-hai-porte aria-label="Mon compte" title="Mon compte"><img src="icons/etabli.svg" alt="" width="20" height="20"><span>Mon compte</span></button></header>`);
+  document.body.insertAdjacentHTML("afterbegin", `<header class="top"><a class="logo" href="#" aria-label="La Donne, accueil"><svg viewBox="0 0 64 64" aria-hidden="true"><g><g transform="rotate(14 44 34)"><rect x="30" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><path d="M43 26c-3 4-6 6-6 9a3 3 0 0 0 5 2l-1 4h4l-1-4a3 3 0 0 0 5-2c0-3-3-5-6-9z" fill="#89111E"/></g><g transform="rotate(-10 22 32)"><rect x="8" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><text x="12" y="23" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#89111E">A</text><path d="M21 42c-4-3-8-6-8-10a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 4-4 7-8 10z" fill="#89111E"/></g></g></svg><span class="ent-id"><span class="ent-nom">La Donne</span><span class="ent-promesse">Les règles en deux minutes, la soirée en prime.</span></span></a><nav class="nav-entete" aria-label="Sections">${ENTREES.map((e) => lienEntree(e[0] === "compte" ? ["compte", "#groupe", "Groupes"] : e)).join("")}</nav><span class="grp" id="grpNom"></span><span class="aides aides-haut">${AIDES}</span><button type="button" class="mon-compte" data-hai-porte aria-label="Mon compte" title="Mon compte"><img src="icons/etabli.svg" alt="" width="20" height="20"><span>Mon compte</span></button></header>`);
   // Ordinateur : menu latéral à gauche, espace de travail au centre, détail à droite. iPad paysage : liste des parties à gauche.
-  app.insertAdjacentHTML("beforebegin", `<div class="cadre"><nav class="menu-lateral" aria-label="Sections"><p class="ml-marque"><b>La Donne</b><i>avec Maxence</i></p>${ENTREES.slice(0, -1).map(lienEntree).join("")}<span class="aides aides-menu">${AIDES}</span>${lienEntree(ENTREES[ENTREES.length - 1])}<p class="ml-etabli">Fait à L’Établi</p></nav><nav class="liste-parties" id="listeParties" aria-label="Parties en cours"></nav></div>`);
+  app.insertAdjacentHTML("beforebegin", `<div class="cadre"><nav class="menu-lateral" aria-label="Sections"><a class="ml-marque" href="#"><b>La Donne</b><i>Fait à L’Établi</i></a>${MENU_GAUCHE()}</nav><nav class="liste-parties" id="listeParties" aria-label="Parties en cours"></nav></div>`);
   $(".cadre").append(app);
   $(".cadre").insertAdjacentHTML("beforeend", `<aside class="detail" id="detail" aria-label="Détail"></aside>`);
   document.body.insertAdjacentHTML("beforeend", `<nav class="tabs" aria-label="Sections">${ENTREES.map(lienEntree).join("")}</nav>`);
+  // La Banque s'ouvre et se referme d'un clic (une rubrique en accordéon, comme dans Le Fanion)
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-banque]"); if (b) ouvrirBanque(b.getAttribute("aria-expanded") !== "true"); });
 }
+const ouvrirBanque = (o) => { const s = $("#mlBanque"); if (!s) return; s.classList.toggle("ouvert", o); s.querySelector("[data-banque]").setAttribute("aria-expanded", o); };
 function majOnglets() {
   const h = location.hash.slice(1);
-  const tab = /^(soiree|nouvelle-soiree)/.test(h) ? "soirees" : h === "groupe" ? "compte" : /^partie/.test(h) ? "parties" : "jeux";
+  const tab = !h ? "accueil" : /^(soiree|nouvelle-soiree)/.test(h) ? "soirees" : h === "groupe" ? "compte" : /^partie/.test(h) ? "parties" : h === "joueurs" ? "joueurs" : "jeux";
+  ouvrirBanque(tab === "jeux" || tab === "joueurs");   // la Banque s'ouvre sur ses écrans, se referme ailleurs
   document.querySelectorAll("[data-tab]").forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   const n = S.soirees.filter(sansReponse).length;
   document.querySelectorAll(".badge").forEach((b) => { b.hidden = !n; b.textContent = n; });
@@ -265,21 +274,30 @@ function historique(g, d) {
   ${d.r.length ? `<ol class="manches">${d.r.map((r, i) => `<li><b>Manche ${i + 1}</b><span>${r.map((v, j) => `${esc(d.p[j] || "")} ${+v || 0}`).join(" · ")}</span></li>`).join("")}</ol>` : ""}
   <p><a href="#${g.id}">Consulter les règles du ${esc(g.name)}</a></p>`;
 }
+function ecranJoueurs() {
+  // La banque de joueurs : le groupe (avec un compte) et les prénoms des carnets de points (gardés sur l'appareil)
+  const locaux = [...new Set(parties().flatMap((x) => x.d.p))].sort((x, y) => x.localeCompare(y, "fr"));
+  app.innerHTML = `<div class="band"><div class="in"><h1>Banque de joueurs</h1><p class="soft">Les joueurs de ton groupe et ceux de tes carnets de points.</p>
+  ${S.session && S.groupe ? `<section class="sec"><h2>${esc(S.groupe.data.nom || "Ton groupe")}</h2><div class="people">${S.joueurs.map((j) => `<div class="person"><span class="ini">${esc(initiales(j.data.nom))}</span><div class="nm"><b>${esc(j.data.nom || "")}</b></div></div>`).join("")}</div><p><a class="btn ghost" href="#groupe">Gérer le groupe</a></p></section>`
+    : `<section class="sec"><h2>Ton groupe</h2><p>Ajoute tes amis par prénom et cellulaire : ils reçoivent l’invitation par texto et arrivent dans ton groupe.</p><p><a class="btn go" href="#groupe">${S.session ? "Créer mon groupe" : "Continuer"}</a></p></section>`}
+  <section class="sec"><h2>Dans tes carnets de points</h2>${locaux.length ? `<div class="names">${locaux.map((p) => `<span style="padding-right:12px">${esc(p)}</span>`).join("")}</div>` : `<p class="soft">Aucun joueur pour l’instant. Commence une partie : les prénoms apparaîtront ici.</p>`}</section></div></div>`;
+}
 function accueil() {
+  const banque = location.hash.slice(1) === "jeux";   // « Banque › Jeux » : le catalogue seul
   const prochaine = S.soirees.filter(aVenir).sort((a, b) => prochaineDate(a).localeCompare(prochaineDate(b)))[0];
   const enCours = parties();
   // Première visite (sans compte, sans partie) : la promesse, Maxence et le bouton d'essai d'abord, puis les jeux (règles ouvertes à tous).
-  const haut = premiereVisite() ? `<section class="essai band"><div class="in essai-haut">
+  const haut = banque ? `<div class="band haut-retour"><div class="in"><h1>Banque de jeux</h1><p class="soft">Les 27 jeux de La Donne et ceux que les joueurs ont partagés. Les règles sont ouvertes à tous.</p></div></div>` : premiereVisite() ? `<section class="essai band"><div class="in essai-haut">
     <img class="essai-portrait" src="${MAXENCE}" alt="Maxence" width="260" height="260">
     <div class="essai-texte"><span class="essai-nom">Maxence</span><h1>Les règles en deux minutes, la soirée en prime.</h1>
       <p>Retrouve les règles de 27 jeux et garde le pointage de la partie au même endroit. Sans compte, sans rien installer.</p>
       <button class="btn-essai" data-act="essai">Essayer le pointage <span aria-hidden="true">→</span></button></div>
     <div class="carte-resultat"><img class="cr-icone" src="icons/icon.svg" alt="" width="40" height="40"><div><div class="etiq">Résultat (exemple)</div><div class="quoi">Partie de Rami prête</div><div class="meta"><span>3 joueurs · Manche 3</span><span>Règles et pointage au même endroit</span></div></div></div>
-  </div></section>` : `<div class="band haut-retour"><div class="in"><h1>Les jeux</h1>
+  </div></section>` : `<div class="band haut-retour"><div class="in"><h1>C’est à qui la donne&nbsp;?</h1>
     ${enCours.length ? `<div class="liste-cartes">${enCours.slice(0, 2).map((x) => lignePartie(x)).join("")}</div>` : ""}</div></div>`;
   app.innerHTML = `${haut}
   <div class="band"><div class="in">
-  ${prochaine ? `<a class="item" href="#soiree-${prochaine.id}" style="margin-bottom:18px"><span class="when">Prochaine soirée</span><h3>${esc(prochaine.data.titre || "Soirée de jeux")}</h3><div class="meta">${esc(fmtDate(prochaineDate(prochaine)))}${prochaine.data.lieu ? " · " + esc(prochaine.data.lieu) : ""}</div></a>` : ""}
+  ${prochaine && !banque ? `<a class="item" href="#soiree-${prochaine.id}" style="margin-bottom:18px"><span class="when">Prochaine soirée</span><h3>${esc(prochaine.data.titre || "Soirée de jeux")}</h3><div class="meta">${esc(fmtDate(prochaineDate(prochaine)))}${prochaine.data.lieu ? " · " + esc(prochaine.data.lieu) : ""}</div></a>` : ""}
   <div class="tools"><input id="q" type="search" placeholder="Chercher un jeu" value="${esc(F.q)}" aria-label="Chercher un jeu">
   ${["Tous", ...KINDS].map((k) => `<button class="chip${F.kind === k ? " on" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
   <div class="tools"><span class="soft">Joueurs :</span>${[0, 1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip${F.n === n ? " on" : ""}" data-n="${n}">${n ? n + (n === 7 ? "+" : "") : "Peu importe"}</button>`).join("")}</div>
@@ -583,6 +601,8 @@ function route(garder) {
   if (!pg) { $("#detail").innerHTML = ""; $("#listeParties").innerHTML = ""; }
   if (pg && pg.score) ecranPartie(pg);
   else if (base === "parties" || base.startsWith("partie-")) ecranParties();
+  else if (base === "jeux") accueil();
+  else if (base === "joueurs") ecranJoueurs();
   else if (base === "soirees") ecranSoirees();
   else if (base === "nouvelle-soiree") formSoiree(null);
   else if (base.startsWith("modifier-soiree-")) { const s = S.soirees.find((x) => x.id === base.slice(16)); s ? formSoiree(s) : ecranSoirees(); }
