@@ -398,3 +398,25 @@ body.barre-salut .ent-promesse{display:block!important;opacity:.92}
 @media (max-width:699px){body.barre-salut .ent-promesse{font-size:12px}}
 @media (min-width:700px) and (max-width:1099px){body.barre-salut .ent-promesse{display:none!important}}
 @media (max-width:699px){body[data-vue="partie"] .top .logo .ent-symbole{display:none}}
+
+/* Banque de joueurs (comme Le Fanion) : statut, doublons, sélection en lot, importation Excel */
+.pl-st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 8px;vertical-align:1px}
+.pl-st.ok{background:light-dark(#E3F1E8,#16301f);color:light-dark(#1f7a45,#7fd3a8)}
+.pl-st.wait{background:light-dark(#FBE6D9,#3a2214);color:var(--redT)}
+.pl-st.none{background:var(--line);color:var(--soft)}
+.pl-st.dup{background:light-dark(#FDE8EB,#2c1519);color:light-dark(#b3261e,#ff8a8a);margin-left:4px}
+.person.doublon{background:light-dark(#FFF7F2,#24140f);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:10px}
+.pl-head{justify-content:space-between;margin-bottom:6px}
+.sel-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border-radius:12px;background:var(--douce)}
+.sel-j{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--felt)}
+.sel-lock{width:24px;text-align:center;color:var(--soft);flex:none}
+.import-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 4px}
+.import-row label.btn{margin:0;font-weight:700}
+.imp-list{display:grid;gap:6px;max-height:50vh;overflow:auto;margin:8px 0}
+.imp-row{display:flex;align-items:center;gap:10px;margin:0;padding:8px 10px;border:2px solid var(--line);border-radius:12px;font-weight:500;cursor:pointer}
+.imp-row input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--felt)}
+.imp-row b{display:block}.imp-row small{color:var(--soft)}
+.imp-row.warnrow{border-color:light-dark(#F4B6BF,#5a2730);opacity:.85}
+.person .act{flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:520px){.person{flex-wrap:wrap}.person .act{width:100%;justify-content:flex-start;padding-left:52px}}
+.person .act .btn,.sel-bar .btn,.pl-head .btn,.import-row .btn,.imp-row{min-height:44px}

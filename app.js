@@ -136,11 +136,12 @@ async function chargerGroupe() {
 }
 async function chargerDonneesGroupe() {
   const sb = S.sb, g = S.lien.group_id;
-  const [gr, js, ts, ss] = await Promise.all([
+  const [gr, js, ts, ss, dg] = await Promise.all([
     sb.from("groupes").select("id,owner,organizers,data,deleted").eq("id", g).maybeSingle(),
     sb.from("joueurs").select("id,acct,data").eq("group_id", g),
     sb.from("telephones").select("player_id,phone").eq("group_id", g),
     sb.from("soirees").select("id,data,created_at").eq("group_id", g).order("created_at", { ascending: false }).limit(200),
+    sb.from("donnees_groupe").select("data").eq("group_id", g).maybeSingle(),
   ]);
   if (gr.error) throw gr.error;
   if (!gr.data || gr.data.deleted) { S.lien = null; S.groupe = null; return; }
@@ -148,6 +149,7 @@ async function chargerDonneesGroupe() {
   S.joueurs = (js.data || []).sort((a, b) => (a.data.nom || "").localeCompare(b.data.nom || "", "fr"));
   S.tels = {}; (ts.data || []).forEach((t) => { S.tels[t.player_id] = t.phone; });
   S.soirees = ss.data || [];
+  S.donnees = (dg && dg.data && dg.data.data) || {};
   ecouter();
 }
 function ecouter() {
@@ -274,13 +276,133 @@ function historique(g, d) {
   ${d.r.length ? `<ol class="manches">${d.r.map((r, i) => `<li><b>Manche ${i + 1}</b><span>${r.map((v, j) => `${esc(d.p[j] || "")} ${+v || 0}`).join(" · ")}</span></li>`).join("")}</ol>` : ""}
   <p><a href="#${g.id}">Consulter les règles du ${esc(g.name)}</a></p>`;
 }
+/* ---------- Banque de joueurs (comme Le Fanion, 2 décembre 2026) ----------
+   Le groupe : ajouter par prénom et cellulaire (texto d'invitation), importer un fichier Excel, statut de chacun
+   (« Confirmé » quand son compte est créé, « En attente » sinon), doublons signalés, retrait en lot.
+   Les anciens joueurs (retirés) gardent leur nom et leur cellulaire dans les données du groupe (table donnees_groupe) :
+   on peut les remettre ou les oublier. Plus bas, les prénoms des carnets de points gardés sur l'appareil. */
+const sansAccents = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+const chiffresTel = (v) => { let d = String(v == null ? "" : v).replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return d; };
+const anciens = () => (S.donnees && Array.isArray(S.donnees.anciens) ? S.donnees.anciens : []);
+async function enregistrerAnciens(liste) {
+  const data = { ...(S.donnees || {}), anciens: liste.slice(-64) };
+  const { error } = await S.sb.from("donnees_groupe").upsert({ group_id: S.lien.group_id, data, updated_at: new Date().toISOString() });
+  if (error) throw error;
+  S.donnees = data;
+}
+const doublons = () => { const vus = {}, d = new Set(); S.joueurs.forEach((j) => { const k = sansAccents(j.data.nom); if (!k) return; if (vus[k]) { d.add(j.id); d.add(vus[k]); } else vus[k] = j.id; }); return d; };
 function ecranJoueurs() {
-  // La banque de joueurs : le groupe (avec un compte) et les prénoms des carnets de points (gardés sur l'appareil)
   const locaux = [...new Set(parties().flatMap((x) => x.d.p))].sort((x, y) => x.localeCompare(y, "fr"));
-  app.innerHTML = `<div class="band"><div class="in"><h1>Banque de joueurs</h1><p class="soft">Les joueurs de ton groupe et ceux de tes carnets de points.</p>
-  ${S.session && S.groupe ? `<section class="sec"><h2>${esc(S.groupe.data.nom || "Ton groupe")}</h2><div class="people">${S.joueurs.map((j) => `<div class="person"><span class="ini">${esc(initiales(j.data.nom))}</span><div class="nm"><b>${esc(j.data.nom || "")}</b></div></div>`).join("")}</div><p><a class="btn ghost" href="#groupe">Gérer le groupe</a></p></section>`
-    : `<section class="sec"><h2>Ton groupe</h2><p>Ajoute tes amis par prénom et cellulaire : ils reçoivent l’invitation par texto et arrivent dans ton groupe.</p><p><a class="btn go" href="#groupe">${S.session ? "Créer mon groupe" : "Continuer"}</a></p></section>`}
-  <section class="sec"><h2>Dans tes carnets de points</h2>${locaux.length ? `<div class="names">${locaux.map((p) => `<span style="padding-right:12px">${esc(p)}</span>`).join("")}</div>` : `<p class="soft">Aucun joueur pour l’instant. Commence une partie : les prénoms apparaîtront ici.</p>`}</section></div></div>`;
+  const carnets = `<section class="sec"><h2>Dans tes carnets de points</h2>${locaux.length ? `<div class="names">${locaux.map((p) => `<span style="padding-right:12px">${esc(p)}</span>`).join("")}</div>` : `<p class="soft">Aucun joueur pour l’instant. Commence une partie : les prénoms apparaîtront ici.</p>`}</section>`;
+  if (S.session && !S.pret) return attendre();
+  if (!S.session || !S.lien || !S.groupe) {
+    app.innerHTML = `<div class="band"><div class="in"><h1>Banque de joueurs</h1><p class="soft">Les joueurs de ton groupe et ceux de tes carnets de points.</p>
+    <section class="sec"><h2>Ton groupe</h2><p>Ajoute tes amis par prénom et cellulaire : ils reçoivent l’invitation par texto et arrivent dans ton groupe.</p><p><a class="btn go" href="#groupe">${S.session ? "Créer mon groupe" : "Continuer"}</a></p></section>${carnets}</div></div>`;
+    return;
+  }
+  const moi = S.lien.player_id, orga = estOrga(), proprio = estProprio(), d = doublons();
+  const role = (j) => j.id === S.groupe.owner ? "Organisateur principal" : (S.groupe.organizers || []).includes(j.id) ? "Organisateur" : "";
+  const statut = (j) => j.acct ? '<span class="pl-st ok">✓ Confirmé</span>' : S.tels[j.id] ? '<span class="pl-st wait">En attente de confirmation</span>' : '<span class="pl-st none">Pas de numéro</span>';
+  const retirable = (j) => orga && j.id !== moi && j.id !== S.groupe.owner;
+  const nouveau = S.nouveauJoueur && S.joueurs.find((j) => j.id === S.nouveauJoueur);
+  const sel = S.sel, nConf = S.joueurs.filter((j) => j.acct).length;
+  const ligne = (j) => `<div class="person${d.has(j.id) ? " doublon" : ""}">${sel ? (retirable(j) ? `<input type="checkbox" class="sel-j" data-selj="${esc(j.id)}" ${sel.has(j.id) ? "checked" : ""} aria-label="Choisir ${esc(j.data.nom)}">` : '<span class="sel-lock" title="Ne peut pas être retiré">—</span>') : ""}<span class="ini">${esc(initiales(j.data.nom))}</span>
+    <span class="nm"><b>${esc(j.data.nom || "Sans nom")}${j.id === moi ? " (vous)" : ""}${d.has(j.id) ? ' <span class="pl-st dup">Doublon ?</span>' : ""}</b><small>${statut(j)}${[role(j), S.tels[j.id] ? "☎ " + telAffiche(S.tels[j.id]) : ""].filter(Boolean).map((x) => " · " + esc(x)).join("")}</small></span>
+    ${sel ? "" : `<span class="act">${j.id !== moi && !j.acct && S.tels[j.id] ? `<a class="btn sm ghost" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationGroupe(j)))}">Texto</a>` : ""}
+    ${proprio && j.id !== moi ? `<button class="btn sm ghost" data-act="orga" data-id="${esc(j.id)}" title="Peut ajouter des joueurs et gérer les soirées">${(S.groupe.organizers || []).includes(j.id) ? "Retirer orga" : "Orga"}</button>` : ""}
+    ${retirable(j) ? `<button class="btn sm danger" data-act="retirer" data-id="${esc(j.id)}" aria-label="Retirer ${esc(j.data.nom)}">Retirer</button>` : ""}</span>`}</div>`;
+  const imp = S.importJ;
+  app.innerHTML = `<div class="band"><div class="in"><h1>Banque de joueurs</h1>
+  <p class="soft"><b>${S.joueurs.length}</b> joueur${S.joueurs.length > 1 ? "s" : ""} dans « ${esc(S.groupe.data.nom || "ton groupe")} » · ${nConf} confirmé${nConf > 1 ? "s" : ""}. Un joueur est confirmé quand il a créé son compte avec le texto d’invitation.</p>
+  ${nouveau ? `<div class="msg"><b>${esc(nouveau.data.nom)}</b> est ajouté. Envoie-lui l’invitation : il se connectera avec son numéro et arrivera dans le groupe.<div class="row" style="margin-top:10px"><a class="btn sm go" href="${esc(smsLien("+1" + S.tels[nouveau.id], texteInvitationGroupe(nouveau)))}">Envoyer le texto</a></div></div>` : ""}
+  ${orga ? (imp ? importHtml(imp) : `<form class="sec form edit" id="fjoueur"><h2>Ajouter un joueur</h2><p class="soft" style="margin-top:0">Entre le nom et le cellulaire : un texto d’invitation est prêt à envoyer. Une fois son compte créé, le joueur est confirmé.</p><div class="addrow">
+    <div><label for="jn" style="margin-top:0">Prénom et nom *</label><input id="jn" required maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Ex. : Julie Tremblay"></div>
+    <div><label for="jt" style="margin-top:0">Cellulaire *</label><input id="jt" type="tel" required inputmode="tel" autocomplete="off" placeholder="514 555-1234"></div>
+    <button class="go" style="min-height:46px">Ajouter</button></div><p class="soft" id="jmsg" style="margin:10px 0 6px">Le numéro sert à reconnaître ton ami quand il se connecte. Il n’est visible que par le groupe.</p>
+    <div class="import-row"><label class="btn sm ghost" for="xlsFichier">Importer un fichier Excel</label><input id="xlsFichier" type="file" accept=".xlsx,.xls,.csv,.ods" hidden><span class="soft">Deux colonnes : le nom et le cellulaire.</span></div></form>`) : `<p class="note">Seuls les organisateurs du groupe ajoutent des joueurs.</p>`}
+  ${d.size ? `<div class="msg">${d.size} joueurs semblent en double. Vérifie les noms marqués « Doublon ? » et retire celui de trop.</div>` : ""}
+  <section class="sec"><div class="row pl-head"><h2 style="margin:0">Les joueurs du groupe</h2>${orga && S.joueurs.some(retirable) ? `<button class="btn sm ghost" data-act="sel-mode">${sel ? "Terminer" : "Sélectionner"}</button>` : ""}</div>
+  ${sel ? `<div class="sel-bar"><button class="btn sm ghost" data-act="sel-tout">${sel.size && sel.size === S.joueurs.filter(retirable).length ? "Tout désélectionner" : "Tout sélectionner"}</button><span class="soft">${sel.size} sélectionné${sel.size > 1 ? "s" : ""}</span>${sel.size ? `<button class="btn sm danger" data-act="sel-retirer">${confirmer === "sel-retirer" ? `Vraiment retirer ${sel.size} ?` : `Retirer (${sel.size})`}</button>` : ""}</div>` : ""}
+  <div class="people">${S.joueurs.map(ligne).join("")}</div></section>
+  ${proprio && anciens().length ? `<section class="sec"><h2>Anciens joueurs (${anciens().length})</h2><p class="soft" style="margin-top:0">Ils ne font plus partie du groupe : plus d’accès aux soirées. Leur nom et leur cellulaire restent ici pour les remettre facilement.</p>
+    <div class="people">${anciens().map((x, i) => `<div class="person"><span class="ini">${esc(initiales(x.nom))}</span><span class="nm"><b>${esc(x.nom)}</b><small>${x.tel ? "☎ " + esc(telAffiche(x.tel)) + " · " : ""}retiré le ${esc(new Date(x.le).toLocaleDateString("fr-CA", { day: "numeric", month: "long" }))}</small></span>
+    <span class="act"><button class="btn sm go" data-act="remettre" data-id="${i}">Remettre</button><button class="btn sm ghost" data-act="oublier" data-id="${i}" aria-label="Oublier ${esc(x.nom)}">${confirmer === "oublier" + i ? "Oublier ?" : "✕"}</button></span></div>`).join("")}</div></section>` : ""}
+  ${carnets}
+  <p><a class="btn ghost" href="#groupe">Réglages du groupe</a></p></div></div>`;
+  S.nouveauJoueur = null;
+}
+function importHtml(imp) {
+  const n = imp.items.filter((x) => x.on).length, place = 64 - S.joueurs.length;
+  return `<section class="sec"><h2>Importer des joueurs</h2><p class="soft" style="margin-top:0">${imp.items.length} ligne${imp.items.length > 1 ? "s" : ""} lue${imp.items.length > 1 ? "s" : ""} dans « ${esc(imp.fichier)} ». Décoche ceux à ne pas ajouter.</p>
+  <div class="imp-list">${imp.items.map((x, i) => `<label class="imp-row${x.dup || x.bad ? " warnrow" : ""}"><input type="checkbox" data-imp="${i}" ${x.on ? "checked" : ""} ${x.dup || x.bad ? "disabled" : ""}><span><b>${esc(x.nom)}</b><small>${x.tel ? esc(telAffiche(x.tel)) : "Pas de numéro"}${x.dup ? " · déjà dans le groupe" : x.bad ? " · numéro à vérifier (10 chiffres)" : ""}</small></span></label>`).join("")}</div>
+  ${n > place ? `<div class="msg err">Le groupe peut compter 64 joueurs : il reste ${Math.max(0, place)} place${place > 1 ? "s" : ""}. Décoches-en ${n - Math.max(0, place)}.</div>` : ""}
+  <p class="soft">Les invitations par texto s’envoient ensuite depuis la liste, avec le bouton « Texto » de chaque joueur.</p>
+  <div class="row"><button class="btn go" data-act="imp-go" ${n && n <= place ? "" : "disabled"}>Importer (${n})</button><button class="btn ghost" data-act="imp-annuler">Annuler</button></div></section>`;
+}
+// Fichier Excel ou CSV → [{ nom, tel }] : on trouve les colonnes par leur titre (Nom, Prénom, Cellulaire…), sinon les deux premières
+function lignesVersJoueurs(lignes) {
+  lignes = lignes.filter((r) => r && r.some((c) => String(c ?? "").trim() !== ""));
+  if (!lignes.length) return [];
+  let t = -1, cNom = -1, cPre = -1, cFam = -1, cTel = -1;
+  for (let i = 0; i < Math.min(5, lignes.length) && t < 0; i++) {
+    const h = lignes[i].map(sansAccents);
+    const ph = h.findIndex((x) => /cell|tel|phone|mobile|portable|numero/.test(x));
+    const pr = h.findIndex((x) => /prenom|first/.test(x));
+    const fa = h.findIndex((x, j) => j !== pr && /(^| )nom( |$)|famille|last|surname/.test(x));
+    const nm = h.findIndex((x, j) => j !== pr && /nom|name|joueur/.test(x));
+    if (ph >= 0 || nm >= 0 || pr >= 0) { t = i; cTel = ph; cPre = pr; cFam = pr >= 0 ? fa : -1; cNom = pr >= 0 ? -1 : nm; }
+  }
+  const data = t >= 0 ? lignes.slice(t + 1) : lignes;
+  if (t < 0 || (cNom < 0 && cPre < 0)) { const r0 = data[0] || []; cTel = cTel >= 0 ? cTel : r0.findIndex((c) => chiffresTel(c).length >= 7); cNom = r0.findIndex((c, j) => j !== cTel && String(c ?? "").trim() && chiffresTel(c).length < 7); }
+  return data.map((r) => ({ nom: (cPre >= 0 ? [r[cPre], cFam >= 0 ? r[cFam] : ""] : [r[cNom]]).map((x) => String(x ?? "").trim()).filter(Boolean).join(" ").replace(/\s+/g, " ").slice(0, 40), tel: cTel >= 0 ? chiffresTel(r[cTel]) : "" })).filter((x) => x.nom);
+}
+const chargerXLSX = () => window.XLSX ? Promise.resolve(window.XLSX) : new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = () => ok(window.XLSX); s.onerror = () => ko(new Error("Lecture Excel indisponible (réseau).")); document.head.appendChild(s); });
+async function lireFichierJoueurs(f) {
+  let lignes;
+  try {
+    if (/\.csv$/i.test(f.name)) { const t = await f.text(); const l0 = t.split("\n")[0]; const sep = (l0.match(/;/g) || []).length > (l0.match(/,/g) || []).length ? ";" : ","; lignes = t.split(/\r?\n/).map((l) => l.split(sep).map((c) => c.replace(/^"|"$/g, ""))); }
+    else { const X = await chargerXLSX(); const wb = X.read(await f.arrayBuffer(), { type: "array" }); lignes = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" }); }
+  } catch (e) { toast("Fichier illisible : " + e.message); return; }
+  const liste = lignesVersJoueurs(lignes);
+  if (!liste.length) { toast("Aucun nom trouvé dans le fichier."); return; }
+  const vus = new Set(S.joueurs.map((j) => sansAccents(j.data.nom))), tels = new Set(Object.values(S.tels));
+  S.importJ = { fichier: f.name, items: liste.map((x) => { const dup = vus.has(sansAccents(x.nom)) || (x.tel && tels.has(x.tel)); vus.add(sansAccents(x.nom)); if (x.tel) tels.add(x.tel); const bad = x.tel.length !== 10; return { ...x, dup, bad, on: !dup && !bad }; }) };
+  route(true);
+}
+async function insererJoueur(nom, tel) {
+  const id = nouvelId("p"), g = S.lien.group_id;
+  let r = await S.sb.from("joueurs").insert({ id, group_id: g, data: { nom, ajoute_par: S.lien.player_id } }); if (r.error) throw r.error;
+  r = await S.sb.from("telephones").insert({ player_id: id, group_id: g, phone: tel, e164: "+1" + tel });
+  if (r.error) { await S.sb.from("joueurs").delete().eq("id", id); throw r.error; }
+  return id;
+}
+async function retirerJoueur(id) {
+  const j = S.joueurs.find((x) => x.id === id);
+  // On garde son nom et son cellulaire dans les anciens joueurs, pour pouvoir le remettre
+  if (j) await enregistrerAnciens([...anciens().filter((x) => !(S.tels[id] && x.tel === S.tels[id])), { nom: j.data.nom || "Sans nom", tel: S.tels[id] || "", le: Date.now() }]);
+  let r = await S.sb.from("telephones").delete().eq("player_id", id); if (r.error) throw r.error;
+  r = await S.sb.from("joueurs").delete().eq("id", id); if (r.error) throw r.error;
+}
+async function banqueAction(act, el) {
+  const i = +el.dataset.id;
+  try {
+    if (act === "sel-mode") { S.sel = S.sel ? null : new Set(); confirmer = null; route(true); return; }
+    if (act === "sel-tout") { const tous = S.joueurs.filter((j) => estOrga() && j.id !== S.lien.player_id && j.id !== S.groupe.owner).map((j) => j.id); S.sel = S.sel.size === tous.length ? new Set() : new Set(tous); route(true); return; }
+    if (act === "sel-retirer") { if (confirmer !== "sel-retirer") { confirmer = "sel-retirer"; ecranJoueurs(); return; } confirmer = null;
+      el.disabled = true; const ids = [...S.sel]; for (const id of ids) await retirerJoueur(id);
+      S.sel = null; await chargerDonneesGroupe(); toast(`${ids.length} joueur${ids.length > 1 ? "s retirés" : " retiré"}.`); route(true); return; }
+    if (act === "remettre") { const x = anciens()[i]; if (!x) return;
+      if (!x.tel || x.tel.length !== 10) { toast("Il manque le cellulaire : ajoute ce joueur avec le formulaire."); return; }
+      if (Object.values(S.tels).includes(x.tel)) { toast("Ce numéro est déjà dans le groupe."); return; }
+      el.disabled = true; const id = await insererJoueur(x.nom, x.tel); await enregistrerAnciens(anciens().filter((_, k) => k !== i));
+      await chargerDonneesGroupe(); S.nouveauJoueur = id; route(true); return; }
+    if (act === "oublier") { if (confirmer !== "oublier" + i) { confirmer = "oublier" + i; ecranJoueurs(); return; } confirmer = null;
+      await enregistrerAnciens(anciens().filter((_, k) => k !== i)); route(true); return; }
+    if (act === "imp-annuler") { S.importJ = null; route(true); return; }
+    if (act === "imp-go") { const items = S.importJ.items.filter((x) => x.on); let ok = 0, err = 0; el.disabled = true;
+      for (const x of items) { el.textContent = `Ajout… ${ok + err + 1}/${items.length}`; try { await insererJoueur(x.nom, x.tel); ok++; } catch (e) { err++; } }
+      S.importJ = null; await chargerDonneesGroupe(); toast(`${ok} joueur${ok > 1 ? "s ajoutés" : " ajouté"}${err ? ` · ${err} non ajouté${err > 1 ? "s" : ""}` : ""}.`); route(true); return; }
+  } catch (e) { toast(erreurTexte(e)); route(true); }
 }
 function accueil() {
   const banque = location.hash.slice(1) === "jeux";   // « Banque › Jeux » : le catalogue seul
@@ -528,15 +650,7 @@ function ecranGroupe() {
   app.innerHTML = `<div class="felt band"><div class="in"><h1>${esc(S.groupe.data.nom || "Mon groupe")}</h1><p class="lede">${S.joueurs.length} joueur${S.joueurs.length > 1 ? "s" : ""}. Chacun se connecte avec son cellulaire.</p></div></div>
   <div class="band"><div class="in">
   ${nouveau ? `<div class="msg"><b>${esc(nouveau.data.nom)}</b> est ajouté. Envoyez-lui l'invitation : il se connectera avec son numéro et arrivera dans le groupe.<div class="row" style="margin-top:10px"><a class="btn sm go" href="${esc(smsLien("+1" + S.tels[nouveau.id], texteInvitationGroupe(nouveau)))}">Envoyer le texto</a></div></div>` : ""}
-  ${orga ? `<form class="sec form edit" id="fjoueur"><h2>Ajouter un joueur</h2><div class="addrow">
-    <div><label for="jn" style="margin-top:0">Prénom *</label><input id="jn" required maxlength="30" autocomplete="off" placeholder="Ex. : Julie"></div>
-    <div><label for="jt" style="margin-top:0">Cellulaire *</label><input id="jt" type="tel" required inputmode="tel" autocomplete="off" placeholder="514 555-1234"></div>
-    <button class="go" style="min-height:46px">Ajouter</button></div><p class="soft" id="jmsg" style="margin:10px 0 6px">Le numéro sert à reconnaître votre ami quand il se connecte. Il n'est visible que par le groupe.</p></form>` : ""}
-  <section class="sec"><h2>Les joueurs</h2><div class="people">${S.joueurs.map((j) => `<div class="person"><span class="ini">${esc(initiales(j.data.nom))}</span>
-    <span class="nm"><b>${esc(j.data.nom || "Sans nom")}${j.id === moi ? " (vous)" : ""}</b><small>${[role(j), S.tels[j.id] ? telAffiche(S.tels[j.id]) : "", j.acct ? "" : "pas encore connecté"].filter(Boolean).map(esc).join(" · ")}</small></span>
-    <span class="act">${j.id !== moi && !j.acct && S.tels[j.id] ? `<a class="btn sm ghost" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationGroupe(j)))}">Inviter</a>` : ""}
-    ${proprio && j.id !== moi ? `<button class="btn sm ghost" data-act="orga" data-id="${esc(j.id)}" title="Peut ajouter des joueurs et gérer les soirées">${(S.groupe.organizers || []).includes(j.id) ? "Retirer orga" : "Orga"}</button>` : ""}
-    ${orga && j.id !== moi && j.id !== S.groupe.owner ? `<button class="btn sm danger" data-act="retirer" data-id="${esc(j.id)}" aria-label="Retirer ${esc(j.data.nom)}">×</button>` : ""}</span></div>`).join("")}</div></section>
+  <section class="sec"><h2>Les joueurs</h2><p>${S.joueurs.length} joueur${S.joueurs.length > 1 ? "s" : ""} dans le groupe, ${S.joueurs.filter((j) => j.acct).length} confirmé${S.joueurs.filter((j) => j.acct).length > 1 ? "s" : ""}.${orga ? " Ajoute, invite par texto, importe un fichier Excel ou retire des joueurs dans la banque." : ""}</p><p><a class="btn go" href="#joueurs">Ouvrir la banque de joueurs</a></p></section>
   <form class="sec form edit" id="fmoi"><h2>Votre nom dans le groupe</h2><div class="row"><input id="mn" maxlength="30" value="${esc((moiJoueur() || { data: {} }).data.nom || "")}" aria-label="Votre prénom"><button>Enregistrer</button></div><p></p></form>
   ${autres.length ? `<section class="sec"><h2>Vos autres groupes</h2><div class="people">${autres.map((c) => `<div class="person"><span class="ini">${esc(initiales((c.groupe || {}).nom))}</span><span class="nm"><b>${esc((c.groupe || {}).nom || "Groupe")}</b></span><span class="act"><button class="btn sm go" data-act="relier" data-id="${esc(c.player_id)}">Ouvrir</button></span></div>`).join("")}</div></section>` : ""}
   <p><button class="btn ghost" data-act="nouveau-groupe">Créer un autre groupe</button> <button class="btn ghost" type="button" data-hai-inviter>Inviter quelqu'un</button></p>
@@ -551,11 +665,8 @@ async function ajouterJoueur() {
   if (tel.length !== 10) { msg.textContent = "Le cellulaire doit avoir 10 chiffres, comme 514 555-1234."; return; }
   if (Object.values(S.tels).includes(tel)) { msg.textContent = "Ce numéro est déjà dans le groupe."; return; }
   const btn = $("#fjoueur button.go"); btn.disabled = true;
-  const id = nouvelId("p"), g = S.lien.group_id;
   try {
-    let r = await S.sb.from("joueurs").insert({ id, group_id: g, data: { nom, ajoute_par: S.lien.player_id } }); if (r.error) throw r.error;
-    r = await S.sb.from("telephones").insert({ player_id: id, group_id: g, phone: tel, e164: "+1" + tel });
-    if (r.error) { await S.sb.from("joueurs").delete().eq("id", id); throw r.error; }
+    const id = await insererJoueur(nom, tel);
     await chargerDonneesGroupe(); S.nouveauJoueur = id; route(true);
   } catch (e) { btn.disabled = false; msg.textContent = erreurTexte(e); }
 }
@@ -563,8 +674,7 @@ async function groupeAction(act, el) {
   const id = el.dataset.id;
   try {
     if (act === "retirer") { if (confirmer !== act + id) { confirmer = act + id; el.textContent = "Retirer ?"; return; }
-      let r = await S.sb.from("telephones").delete().eq("player_id", id); if (r.error) throw r.error;
-      r = await S.sb.from("joueurs").delete().eq("id", id); if (r.error) throw r.error;
+      await retirerJoueur(id);
       await chargerDonneesGroupe(); route(true); }
     else if (act === "orga") { const o = new Set(S.groupe.organizers || []); o.has(id) ? o.delete(id) : o.add(id);
       const { error } = await S.sb.rpc("groupe_maj", { p_id: S.groupe.id, p_patch: {}, p_owner: null, p_organizers: [...o] }); if (error) throw error;
@@ -687,6 +797,7 @@ app.addEventListener("click", (e) => {
       HoldingAI.connecter(); return; }
     if (["repondre", "fixer", "annuler", "reprendre", "effacer-soiree", "partager", "ics"].includes(act)) { e.preventDefault(); soireeAction(act, actEl); return; }
     if (["retirer", "orga", "relier", "nouveau-groupe"].includes(act)) { e.preventDefault(); groupeAction(act, actEl); return; }
+    if (["sel-mode", "sel-tout", "sel-retirer", "remettre", "oublier", "imp-go", "imp-annuler"].includes(act)) { e.preventDefault(); banqueAction(act, actEl); return; }
     if (act === "ajout-date") { const w = $("#dates"); if (w.children.length < 5) w.insertAdjacentHTML("beforeend", `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" aria-label="Autre date"><button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button></div>`); w.lastElementChild.querySelector("input").focus(); return; }
     if (act === "retirer-date") { actEl.parentElement.remove(); return; }
     if (act === "tranche") { const p = $("#tranche"); if (!p) return; const ouvrir = p.hidden; p.hidden = !ouvrir; actEl.setAttribute("aria-expanded", ouvrir); if (ouvrir) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
@@ -724,7 +835,13 @@ app.addEventListener("submit", (e) => {
   if (id === "addp") { const g = courant(), key = "rj-" + g.id, d = store.get(key, { p: [], r: [] }); const v = $("#pn").value.trim(); if (v && !d.p.includes(v) && d.p.length < 8) { d.p.push(v); store.set(key, d); } repad(g); $("#pn")?.focus(); }
 });
 app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.e != null) { e.preventDefault(); $("#addr").click(); } });
-addEventListener("hashchange", () => route());
+app.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.id === "xlsFichier" && t.files && t.files[0]) { lireFichierJoueurs(t.files[0]); t.value = ""; return; }
+  if (t.dataset && t.dataset.selj && S.sel) { t.checked ? S.sel.add(t.dataset.selj) : S.sel.delete(t.dataset.selj); confirmer = null; ecranJoueurs(); return; }
+  if (t.dataset && t.dataset.imp != null && S.importJ) { S.importJ.items[+t.dataset.imp].on = t.checked; ecranJoueurs(); }
+});
+addEventListener("hashchange", () => { S.sel = null; S.importJ = null; route(); });
 
 /* ---------- Démarrage ---------- */
 (async function demarrer() {
