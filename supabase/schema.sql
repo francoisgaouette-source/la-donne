@@ -403,3 +403,25 @@ revoke execute on function public.bon_numero(text), public.creer_groupe(text, te
 -- Les fonctions de déclencheurs ne s'appellent pas directement.
 revoke execute on function public.compter_joueurs(), public.garder_groupe(), public.proteger_groupe(), public.proteger_jeu()
   from public, anon, authenticated;
+
+-- ============ Banque de jeux (2 décembre 2026) ============
+-- Les demandes d'ajout d'un nouveau jeu (comme la banque de terrains du Fanion). L'équipe (admins) approuve ou refuse.
+create table public.jeux_proposes (
+  id uuid primary key default gen_random_uuid(),
+  groupe text not null references public.groupes(id) on delete cascade,
+  propose_uid text not null default public.moi(),
+  statut text not null default 'propose' check (statut in ('propose', 'approuve', 'refuse')),
+  data jsonb not null default '{}'::jsonb check (octet_length(data::text) < 1500000),
+  cree timestamptz not null default now()
+);
+create index jeux_proposes_groupe_idx on public.jeux_proposes (groupe);
+create index jeux_proposes_statut_idx on public.jeux_proposes (statut);
+alter table public.jeux_proposes enable row level security;
+create policy demander on public.jeux_proposes for insert to authenticated
+  with check (public.organisateur(groupe) and propose_uid = public.moi() and statut = 'propose');
+create policy lire on public.jeux_proposes for select to authenticated
+  using (public.dans_groupe(groupe) or public.est_admin());
+create policy decider on public.jeux_proposes for update to authenticated
+  using (public.est_admin()) with check (public.est_admin());
+create policy retirer on public.jeux_proposes for delete to authenticated
+  using ((propose_uid = public.moi() and statut = 'propose') or public.est_admin());

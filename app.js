@@ -187,7 +187,7 @@ const ICO = {
 const ENTREES = [["accueil", "#", "Accueil"], ["parties", "#parties", "Parties"], ["jeux", "#jeux", "Jeux"], ["soirees", "#soirees", "Soirées"], ["compte", "#groupe", "Compte"]];
 // Ordinateur : le menu de gauche comme celui du Fanion : Accueil, la Banque (Joueurs, Jeux) qui s'ouvre d'un clic, puis Groupes, Soirées et Parties.
 const FLECHE = `<svg class="ml-fleche" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const MENU_GAUCHE = () => `${lienEntree(ENTREES[0])}<div class="ml-section" id="mlBanque"><button type="button" class="ml-rubrique" data-banque aria-expanded="false" aria-controls="mlBanqueItems">${ICO.banque}<span>Banque</span>${FLECHE}</button><div class="ml-items" id="mlBanqueItems"><a class="ml-item" href="#joueurs" data-tab="joueurs">Joueurs</a><a class="ml-item" href="#jeux" data-tab="jeux">Jeux</a></div></div><a href="#groupe" data-tab="compte">${ICO.groupe}<span>Groupes</span></a>${lienEntree(ENTREES[3])}${lienEntree(ENTREES[1])}`;
+const MENU_GAUCHE = () => `${lienEntree(ENTREES[0])}<div class="ml-section" id="mlBanque"><button type="button" class="ml-rubrique" data-banque aria-expanded="false" aria-controls="mlBanqueItems">${ICO.banque}<span>Banque</span>${FLECHE}</button><div class="ml-items" id="mlBanqueItems"><a class="ml-item" href="#joueurs" data-tab="joueurs">Joueurs</a><a class="ml-item" href="#jeux" data-tab="jeux">Jeux</a></div></div><div class="ml-section" id="mlGroupes"><button type="button" class="ml-rubrique" data-rubrique="mlGroupes" aria-expanded="false" aria-controls="mlGroupesItems">${ICO.groupe}<span>Groupes</span>${FLECHE}</button><div class="ml-items" id="mlGroupesItems"></div></div>${lienEntree(ENTREES[3])}${lienEntree(ENTREES[1])}`;
 // Les deux icônes communes de L'Établi, sans texte : l'ampoule (Une idée?) et le point d'interrogation (Questions et pépins).
 const AIDES = `<a class="aide-ico" href="https://letabli.ai/#idee" target="_blank" rel="noopener" aria-label="Une idée?" title="Une idée?"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="aide-ico" href="https://letabli.ai/#contact" target="_blank" rel="noopener" aria-label="Questions et pépins" title="Questions et pépins"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg></a>`;
 const lienEntree = ([k, h, t]) => `<a href="${h}" data-tab="${k}">${k === "soirees" ? `<span class="pt">${ICO[k]}<i class="badge" hidden></i></span>` : ICO[k]}<span>${t}</span></a>`;
@@ -199,13 +199,27 @@ function coquille() {
   $(".cadre").insertAdjacentHTML("beforeend", `<aside class="detail" id="detail" aria-label="Détail"></aside>`);
   document.body.insertAdjacentHTML("beforeend", `<nav class="tabs" aria-label="Sections">${ENTREES.map(lienEntree).join("")}</nav>`);
   // La Banque s'ouvre et se referme d'un clic (une rubrique en accordéon, comme dans Le Fanion)
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-banque]"); if (b) ouvrirBanque(b.getAttribute("aria-expanded") !== "true"); });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-banque]"); if (b) ouvrirBanque(b.getAttribute("aria-expanded") !== "true");
+    const r = e.target.closest && e.target.closest("[data-rubrique]"); if (r) ouvrirRubrique(r.dataset.rubrique, r.getAttribute("aria-expanded") !== "true");
+    // Groupes (comme Le Fanion) : passer à un autre groupe, ou en créer un
+    const g = e.target.closest && e.target.closest("[data-menu-groupe]"); if (g && S.lien && g.dataset.menuGroupe !== S.lien.player_id) { e.preventDefault(); groupeAction("relier", { dataset: { id: g.dataset.menuGroupe }, disabled: false }); }
+    const c = e.target.closest && e.target.closest("[data-menu-nouveau]"); if (c && S.session) { e.preventDefault(); if (location.hash !== "#groupe") location.hash = "groupe"; setTimeout(() => groupeAction("nouveau-groupe", c), 80); } });
+}
+const ouvrirRubrique = (id, o) => { const s = document.getElementById(id); if (!s) return; s.classList.toggle("ouvert", o); s.querySelector("[data-rubrique]").setAttribute("aria-expanded", o); };
+// La liste des groupes du menu de gauche : le groupe ouvert en premier, puis les autres, puis « + Créer un groupe »
+function majMenuGroupes() {
+  const el = $("#mlGroupesItems"); if (!el) return;
+  const liste = (S.cands || []).filter((c) => c.groupe);
+  const actuel = S.lien && S.lien.player_id, ecran = location.hash.slice(1) === "groupe";
+  el.innerHTML = (liste.length ? liste.map((c) => `<a class="ml-item${c.player_id === actuel && ecran ? " on" : ""}" href="#groupe" data-menu-groupe="${esc(c.player_id)}">${esc((c.groupe || {}).nom || "Groupe")}</a>`).join("") : `<a class="ml-item${ecran ? " on" : ""}" href="#groupe">Mon groupe</a>`)
+    + `<a class="ml-item ml-ajout" href="#groupe" data-menu-nouveau>+ Créer un groupe</a>`;
 }
 const ouvrirBanque = (o) => { const s = $("#mlBanque"); if (!s) return; s.classList.toggle("ouvert", o); s.querySelector("[data-banque]").setAttribute("aria-expanded", o); };
 function majOnglets() {
   const h = location.hash.slice(1);
   const tab = !h ? "accueil" : /^(soiree|nouvelle-soiree)/.test(h) ? "soirees" : h === "groupe" ? "compte" : /^partie/.test(h) ? "parties" : h === "joueurs" ? "joueurs" : "jeux";
-  ouvrirBanque(tab === "jeux" || tab === "joueurs");   // la Banque s'ouvre sur ses écrans, se referme ailleurs
+  ouvrirBanque(tab === "jeux" || tab === "joueurs");
+  majMenuGroupes(); ouvrirRubrique("mlGroupes", tab === "compte");   // la Banque s'ouvre sur ses écrans, se referme ailleurs
   document.querySelectorAll("[data-tab]").forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   const n = S.soirees.filter(sansReponse).length;
   document.querySelectorAll(".badge").forEach((b) => { b.hidden = !n; b.textContent = n; });
@@ -291,6 +305,115 @@ async function enregistrerAnciens(liste) {
   S.donnees = data;
 }
 const doublons = () => { const vus = {}, d = new Set(); S.joueurs.forEach((j) => { const k = sansAccents(j.data.nom); if (!k) return; if (vus[k]) { d.add(j.id); d.add(vus[k]); } else vus[k] = j.id; }); return d; };
+/* ---------- Banque de jeux (comme la banque de terrains du Fanion, 2 décembre 2026) ----------
+   Chaque jeu est une carte : photo, descriptif, chiffres et étiquettes. Un organisateur demande l'ajout d'un nouveau jeu
+   (nom, site de l'éditeur, photos du livret) : la demande va dans la table jeux_proposes. L'équipe (admins) l'approuve
+   en écrivant les règles, puis Maxence (fonction fiche-jeu, IA) prépare un descriptif et une photo avec leur source :
+   rien ne s'affiche aux joueurs avant que l'équipe accepte la fiche. */
+S.demandesJ = []; S.estAdmin = false;
+async function chargerDemandes() {
+  if (!S.session) { S.demandesJ = []; return; }
+  try {
+    let q = S.sb.from("jeux_proposes").select("id,groupe,statut,data,cree").order("cree", { ascending: true }).limit(200);
+    if (!S.estAdmin) q = S.lien ? q.eq("groupe", S.lien.group_id) : null;
+    const r = q ? await q : { data: [] };
+    S.demandesJ = (r.data || []).map((x) => ({ ...x, data: x.data || {} }));
+  } catch (e) { S.demandesJ = []; }
+}
+const demandeCourante = () => { const id = new URLSearchParams(location.hash.split("?")[1] || "").get("demande"); return id ? S.demandesJ.find((d) => d.id === id) : null; };
+const photosDemande = (d) => (d.data.photos || []).length ? `<div class="dj-photos">${d.data.photos.map((p, i) => `<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Photo ${i + 1} du livret"></a>`).join("")}</div>` : "";
+async function decider(d, statut, plus) {
+  const data = { ...d.data, ...(plus || {}), decideLe: Date.now() };
+  const { error } = await S.sb.from("jeux_proposes").update({ statut, data }).eq("id", d.id); if (error) throw error;
+  d.statut = statut; d.data = data;
+}
+// Photos du livret réduites (1200 px, JPEG) pour tenir dans la demande : 3 au plus
+async function reduirePhoto(f) {
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.7);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function preparerFiche(g) {
+  try {
+    const jeton = await HoldingAI.jeton(); if (!jeton) throw new Error("Connexion requise.");
+    const r = await fetch(C.supabaseUrl + "/functions/v1/fiche-jeu", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + jeton }, body: JSON.stringify({ nom: g.name, site: g.raw.site || "" }) });
+    const f = await r.json().catch(() => ({})); if (!r.ok) throw new Error(f.erreur || "Erreur " + r.status);
+    await enregistrerJeu({ ...g.raw, ficheProposee: { ...f, cree: Date.now() } });
+    toast(`Maxence propose ${f.photo && f.descriptif ? "une photo et un descriptif" : f.photo ? "une photo" : "un descriptif"} pour « ${g.name} » : à accepter dans Banque › Jeux.`);
+  } catch (e) { toast("Maxence n’a pas pu préparer la fiche : " + e.message); }
+  if (location.hash.slice(1) === "jeux") ecranBanqueJeux();
+}
+function carteJeu(g) {
+  const x = g.raw || {}, fp = x.ficheProposee, adm = S.estAdmin && g.user;
+  const lien = x.site ? (/^https?:/i.test(x.site) ? x.site : "https://" + x.site) : "";
+  const tags = [g.user ? "Partagé par un joueur" : "", g.tranche ? "Maxence tranche" : "", g.score ? "Carnet de points" : "", SCN[g.id] ? "En animation" : ""].filter(Boolean);
+  return `<article class="jc">
+    ${x.photo ? `<img class="jc-photo" src="${esc(x.photo)}" alt="${esc(g.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'jc-photo jc-vide'}))">` : `<div class="jc-photo jc-vide" aria-hidden="true">${icon(g.kind)}</div>`}
+    <div class="jc-corps"><div class="jc-haut"><h3>${esc(g.name)}</h3><span class="soft">${esc(g.kind)}</span></div>
+    <p class="jc-desc">${esc(x.descriptif || g.quick || "")}</p>
+    ${x.photo && x.photoSource && x.photoSource.page ? `<a class="jc-credit" href="${esc(x.photoSource.page)}" target="_blank" rel="noopener">Photo : ${esc(x.photoSource.credit || "source")}</a>` : ""}
+    ${adm && fp ? `<div class="jc-fiche"><b>Fiche proposée par Maxence</b>${fp.descriptif ? `<p>${esc(fp.descriptif)}</p>` : ""}${fp.photo ? `<img src="${esc(fp.photo.url)}" alt="Photo proposée"><small>Photo : ${esc(fp.photo.credit || fp.photo.page || "")}</small>` : ""}${(fp.sources || []).length ? `<small>Sources : ${fp.sources.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener">${esc(new URL(s).hostname)}</a>`).join(", ")}</small>` : ""}${fp.notes ? `<small>${esc(fp.notes)}</small>` : ""}
+      <div class="row"><button class="btn sm go" data-act="fiche-ok" data-id="${esc(x.id)}">Accepter</button><button class="btn sm ghost" data-act="fiche-non" data-id="${esc(x.id)}">Refuser</button></div></div>` : ""}
+    <div class="jc-chiffres"><span><b>${nbJoueurs(g)}</b> joueurs</span><span><b>${g.time}</b></span></div>
+    ${g.gear && g.gear !== "—" ? `<p class="jc-mat">${esc(g.gear)}</p>` : ""}
+    <div class="jc-tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
+    <div class="jc-actions"><a class="btn sm go" href="#${g.id}">Voir les règles</a>${lien ? `<a class="btn sm ghost" href="${esc(lien)}" target="_blank" rel="noopener">Site de l’éditeur</a>` : ""}${adm && !fp && !x.descriptif ? `<button class="btn sm ghost" data-act="fiche-prep" data-id="${esc(x.id)}">Maxence prépare la fiche</button>` : ""}</div></div>
+  </article>`;
+}
+function ecranBanqueJeux() {
+  const l = liste(), orga = S.session && S.lien && estOrga(), ouvert = S.demandeOuverte && orga;
+  const etat = (d) => d.statut === "propose" ? '<span class="pl-st wait">En attente</span>' : d.statut === "approuve" ? '<span class="pl-st ok">✓ Ajouté</span>' : '<span class="pl-st none">Refusé</span>';
+  const moiUid = S.session && S.session.uid;
+  const recues = S.estAdmin ? S.demandesJ.filter((d) => d.statut === "propose") : [];
+  const miennes = S.demandesJ.filter((d) => S.lien && d.groupe === S.lien.group_id && (d.statut === "propose" || Date.now() - (d.data.decideLe || 0) < 30 * 864e5));
+  app.innerHTML = `<div class="band"><div class="in">
+  <section class="sec banque-tete"><div><h1 style="margin:0 0 4px">Banque de jeux</h1><p class="soft" style="margin:0">${all().length} jeux : les ${G.length} de La Donne et ceux que les joueurs ont partagés. Les règles sont ouvertes à tous.</p></div>
+    ${orga ? `<button class="btn go" data-act="demande-jeu">Demander l’ajout d’un nouveau jeu</button>` : S.session ? "" : `<button class="btn ghost" data-act="connecter">Demander un jeu : continuer</button>`}</section>
+  ${ouvert ? `<form class="sec form edit" id="fdemande"><h2>Demander l’ajout d’un nouveau jeu</h2><p class="soft" style="margin-top:0">Le nom, le site de l’éditeur et des photos du livret de règles : l’équipe de La Donne écrit les règles et ajoute le jeu à la banque.</p>
+    <label for="djn">Nom du jeu *</label><input id="djn" required maxlength="80" placeholder="Ex. : Skyjo">
+    <label for="djs">Site de l’éditeur</label><input id="djs" type="text" inputmode="url" autocapitalize="off" maxlength="300" placeholder="Ex. : magilano.com/skyjo">
+    <label for="djp">Photos du livret de règles (3 au plus)</label><input id="djp" type="file" accept="image/*" multiple>
+    <div class="dj-photos" id="djApercus"></div><p class="soft" id="djmsg"></p>
+    <div class="row"><button class="go">Envoyer la demande</button><button type="button" class="btn ghost" data-act="demande-annuler">Annuler</button></div></form>` : ""}
+  ${recues.length ? `<section class="sec"><h2>Demandes reçues (${recues.length})</h2><p class="soft" style="margin-top:0">Équipe de La Donne : écris les règles à partir des photos du livret, ou refuse la demande.</p>
+    ${recues.map((d) => `<div class="dj-ligne"><div><b>${esc(d.data.nom)}</b><small>${d.data.site ? `<a href="${esc(/^https?:/i.test(d.data.site) ? d.data.site : "https://" + d.data.site)}" target="_blank" rel="noopener">${esc(d.data.site)}</a> · ` : ""}proposé par ${esc(d.data.proposePar || "un joueur")}${d.data.groupeNom ? " (" + esc(d.data.groupeNom) + ")" : ""}</small></div>${photosDemande(d)}
+      <div class="row"><a class="btn sm go" href="#ajouter?demande=${esc(d.id)}">Écrire les règles et approuver</a><button class="btn sm ghost" data-act="demande-refuser" data-id="${esc(d.id)}">${confirmer === "demande-refuser" + d.id ? "Vraiment refuser ?" : "Refuser"}</button></div></div>`).join("")}</section>` : ""}
+  ${miennes.length && !S.estAdmin ? `<section class="sec"><h2>Vos demandes</h2>${miennes.map((d) => `<div class="dj-ligne"><div><b>${esc(d.data.nom)}</b><small>${etat(d)}</small></div>${d.statut === "propose" && d.data.proposeUid === moiUid ? `<button class="btn sm ghost" data-act="demande-effacer" data-id="${esc(d.id)}">${confirmer === "demande-effacer" + d.id ? "Effacer ?" : "Effacer"}</button>` : ""}</div>`).join("")}</section>` : ""}
+  <div class="tools"><input id="q" type="search" placeholder="Chercher un jeu" value="${esc(F.q)}" aria-label="Chercher un jeu">
+  ${["Tous", ...KINDS].map((k) => `<button class="chip${F.kind === k ? " on" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
+  <div class="jc-grille" id="grid">${l.map(carteJeu).join("") || '<p class="soft">Aucun jeu ne correspond.</p>'}</div>
+  </div></div>`;
+  $("#q").addEventListener("input", (e) => { F.q = e.target.value; $("#grid").innerHTML = liste().map(carteJeu).join("") || '<p class="soft">Aucun jeu ne correspond.</p>'; });
+}
+async function banqueJeuxAction(act, el) {
+  const id = el.dataset.id, d = S.demandesJ.find((x) => x.id === id), g = S.remote.find((x) => x.raw.id === id);
+  try {
+    if (act === "demande-jeu") { S.demandeOuverte = true; ecranBanqueJeux(); $("#djn")?.focus(); return; }
+    if (act === "demande-annuler") { S.demandeOuverte = false; S.photosDJ = []; ecranBanqueJeux(); return; }
+    if (act === "demande-refuser" && d) { if (confirmer !== act + id) { confirmer = act + id; ecranBanqueJeux(); return; } confirmer = null; await decider(d, "refuse"); toast("Demande refusée."); ecranBanqueJeux(); return; }
+    if (act === "demande-effacer" && d) { if (confirmer !== act + id) { confirmer = act + id; ecranBanqueJeux(); return; } confirmer = null;
+      const { error } = await S.sb.from("jeux_proposes").delete().eq("id", id); if (error) throw error; S.demandesJ = S.demandesJ.filter((x) => x.id !== id); ecranBanqueJeux(); return; }
+    if (act === "fiche-prep" && g) { el.disabled = true; el.textContent = "Maxence cherche…"; await preparerFiche(g); return; }
+    if (act === "fiche-ok" && g && g.raw.ficheProposee) { const fp = g.raw.ficheProposee, { ficheProposee, ...reste } = g.raw;
+      await enregistrerJeu({ ...reste, descriptif: fp.descriptif || reste.descriptif || "", ...(fp.photo ? { photo: fp.photo.url, photoSource: { page: fp.photo.page, credit: fp.photo.credit } } : {}) }); toast("Fiche acceptée."); ecranBanqueJeux(); return; }
+    if (act === "fiche-non" && g) { const { ficheProposee, ...reste } = g.raw; await enregistrerJeu(reste); ecranBanqueJeux(); return; }
+  } catch (e) { toast(erreurTexte(e)); ecranBanqueJeux(); }
+}
+async function envoyerDemandeJeu() {
+  const nom = $("#djn").value.trim(), site = $("#djs").value.trim(), msg = $("#djmsg");
+  if (!nom) { msg.textContent = "Donne le nom du jeu."; return; }
+  if (!site && !(S.photosDJ || []).length) { msg.textContent = "Ajoute le site de l’éditeur ou une photo du livret, pour que l’équipe trouve les règles."; return; }
+  const b = $("#fdemande button.go"); b.disabled = true; b.textContent = "Envoi…";
+  try {
+    const moi = moiJoueur(), data = { nom, site, photos: S.photosDJ || [], proposePar: (moi && moi.data.nom) || "", groupeNom: S.groupe.data.nom || "", proposeUid: S.session.uid };
+    const { error } = await S.sb.from("jeux_proposes").insert({ groupe: S.lien.group_id, data }); if (error) throw error;
+    S.demandeOuverte = false; S.photosDJ = []; await chargerDemandes(); toast("Demande envoyée à l’équipe de La Donne."); ecranBanqueJeux();
+  } catch (e) { b.disabled = false; b.textContent = "Réessayer"; msg.textContent = erreurTexte(e); }
+}
 function ecranJoueurs() {
   const locaux = [...new Set(parties().flatMap((x) => x.d.p))].sort((x, y) => x.localeCompare(y, "fr"));
   const carnets = `<section class="sec"><h2>Dans tes carnets de points</h2>${locaux.length ? `<div class="names">${locaux.map((p) => `<span style="padding-right:12px">${esc(p)}</span>`).join("")}</div>` : `<p class="soft">Aucun joueur pour l’instant. Commence une partie : les prénoms apparaîtront ici.</p>`}</section>`;
@@ -458,14 +581,17 @@ function fiche(g) { const secs = g.s.map(([t]) => t);
   ${g.tip ? `<div class="tip"><h2>Astuce</h2><p>${esc(g.tip)}</p></div>` : ""}
   <div id="padw">${pad(g)}</div>
   <p class="note">Les règles varient d'une table à l'autre : entendez‑vous sur les variantes avant de brasser.</p></div></div>`; }
-function formJeu(g) { const r = g ? g.raw : {}; editConfirm = false;
+function formJeu(g) { const dm = !g && demandeCourante(); const r = g ? g.raw : dm ? { name: dm.data.nom, site: dm.data.site } : {}; editConfirm = false;
   if (!S.pret) return attendre();
   if (!S.session) { ecranConnexion("Ajouter un jeu", "Connectez-vous pour partager les règles d'un jeu avec tous les joueurs de La Donne."); return; }
   const f = (id, lab, v, ph, req, n) => `<label for="${id}">${lab}${req ? " *" : ""}</label><input id="${id}" value="${esc(v || "")}" placeholder="${ph}" maxlength="${n}"${req ? " required" : ""}>`;
   const a = (id, lab, v, ph) => `<label for="${id}">${lab}</label><textarea id="${id}" rows="5" placeholder="${ph}" maxlength="4000">${esc(v || "")}</textarea>`;
   app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="${g ? "#" + g.id : "#"}">← ${g ? "Retour au jeu" : "Tous les jeux"}</a><h1 style="margin-top:6px">${g ? "Modifier le jeu" : "Ajouter un jeu"}</h1><p class="quick">Partagez les règles d'un jeu que vous connaissez. Chaque retour à la ligne devient un paragraphe.</p></div></div>
-  <div class="band"><div class="in"><form class="sec form edit" id="gform">
+  <div class="band"><div class="in">
+  ${dm ? `<section class="sec"><h2>La demande</h2><p class="soft">Proposé par ${esc(dm.data.proposePar || "un joueur")}${dm.data.groupeNom ? " (" + esc(dm.data.groupeNom) + ")" : ""}. Écris les règles dans tes mots à partir du livret : ne recopie pas le texte de l’éditeur.</p>${photosDemande(dm)}</section>` : ""}
+  <form class="sec form edit" id="gform">
   ${f("fn", "Nom du jeu", r.name, "Ex. : Skyjo", 1, 60)}
+  ${f("fsite", "Site de l’éditeur (facultatif)", r.site, "Ex. : editeur.com/le-jeu", 0, 300)}
   <label for="fk">Type</label><select id="fk">${KINDS.map((k) => `<option${(r.kind || "Cartes") === k ? " selected" : ""}>${k}</option>`).join("")}</select>
   <div class="two"><div>${f("fmin", "Joueurs minimum", r.min || 2, "2", 0, 2)}</div><div>${f("fmax", "Joueurs maximum", r.max || 6, "6", 0, 2)}</div></div>
   ${f("ft", "Durée", r.time, "Ex. : 30 min", 0, 30)}${f("fg", "Matériel", r.gear, "Ex. : 1 jeu de 52 cartes", 0, 140)}
@@ -478,10 +604,15 @@ function formJeu(g) { const r = g ? g.raw : {}; editConfirm = false;
   <button class="go big2">${g ? "Enregistrer" : "Ajouter le jeu"}</button></form></div></div>`;
   $("#fn").focus(); }
 async function soumettreJeu() { const v = (id) => document.getElementById(id).value; const old = courant();
-  const raw = { id: old && old.user ? old.raw.id : nouvelId("j"), name: v("fn").trim(), kind: v("fk"), min: clampN(v("fmin"), 2), max: clampN(v("fmax"), 6), time: v("ft").trim(), gear: v("fg").trim(), quick: v("fq").trim(), setup: v("fs"), play: v("fp"), end: v("fe"), tip: v("fa").trim(), score: v("fsc") || null, author: v("fau").trim() };
+  // On garde ce qui n'est pas dans le formulaire (descriptif, photo et fiche de Maxence de la banque de jeux)
+  const dm = demandeCourante();
+  const raw = { ...(old && old.user ? old.raw : {}), id: old && old.user ? old.raw.id : nouvelId("j"), site: v("fsite").trim(), ...(dm ? { demande: dm.id } : {}), name: v("fn").trim(), kind: v("fk"), min: clampN(v("fmin"), 2), max: clampN(v("fmax"), 6), time: v("ft").trim(), gear: v("fg").trim(), quick: v("fq").trim(), setup: v("fs"), play: v("fp"), end: v("fe"), tip: v("fa").trim(), score: v("fsc") || null, author: v("fau").trim() };
   if (!raw.name || !raw.quick || !raw.play.trim()) { $("#fmsg").textContent = "Il faut au moins un nom, une phrase de résumé et le déroulement."; return; }
   const btn = $("#gform button.go"); btn.disabled = true; btn.textContent = "Enregistrement…";
-  try { await enregistrerJeu(raw); location.hash = "u-" + raw.id.replace(/[^A-Za-z0-9-]/g, ""); }
+  try { await enregistrerJeu(raw);
+    // Une demande de la banque de jeux devient un jeu : la demande est approuvée, puis Maxence prépare la fiche (équipe)
+    if (dm) { await decider(dm, "approuve", { jeuId: raw.id }); const g = S.remote.find((x) => x.raw.id === raw.id); if (g && S.estAdmin) preparerFiche(g); }
+    location.hash = "u-" + raw.id.replace(/[^A-Za-z0-9-]/g, ""); }
   catch (e) { btn.disabled = false; btn.textContent = "Réessayer"; $("#fmsg").textContent = erreurTexte(e); } }
 const courant = () => { const h = location.hash.slice(1).replace(/^(modifier-|partie-)/, ""); return jeuParId(h); };
 
@@ -768,7 +899,7 @@ function route(garder) {
   if (!pg) { $("#detail").innerHTML = ""; $("#listeParties").innerHTML = ""; }
   if (pg && pg.score) ecranPartie(pg);
   else if (base === "parties" || base.startsWith("partie-")) ecranParties();
-  else if (base === "jeux") accueil();
+  else if (base === "jeux") ecranBanqueJeux();
   else if (base === "joueurs") ecranJoueurs();
   else if (base === "soirees") ecranSoirees();
   else if (base === "nouvelle-soiree") formSoiree(null);
@@ -855,6 +986,7 @@ app.addEventListener("click", (e) => {
     if (["repondre", "fixer", "annuler", "reprendre", "effacer-soiree", "partager", "ics", "tables", "jouer", "rappel"].includes(act)) { e.preventDefault(); soireeAction(act, actEl); return; }
     if (["retirer", "orga", "relier", "nouveau-groupe"].includes(act)) { e.preventDefault(); groupeAction(act, actEl); return; }
     if (["sel-mode", "sel-tout", "sel-retirer", "remettre", "oublier", "imp-go", "imp-annuler"].includes(act)) { e.preventDefault(); banqueAction(act, actEl); return; }
+    if (["demande-jeu", "demande-annuler", "demande-refuser", "demande-effacer", "fiche-prep", "fiche-ok", "fiche-non"].includes(act)) { e.preventDefault(); banqueJeuxAction(act, actEl); return; }
     if (act === "ajout-date") { const w = $("#dates"); if (w.children.length < 5) w.insertAdjacentHTML("beforeend", `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" aria-label="Autre date"><button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button></div>`); w.lastElementChild.querySelector("input").focus(); return; }
     if (act === "retirer-date") { actEl.parentElement.remove(); return; }
     if (act === "tranche") { const p = $("#tranche"); if (!p) return; const ouvrir = p.hidden; p.hidden = !ouvrir; actEl.setAttribute("aria-expanded", ouvrir); if (ouvrir) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
@@ -865,8 +997,8 @@ app.addEventListener("click", (e) => {
     if (act === "pad-groupe") { const g = courant(); if (!g) return; const d = store.get("rj-" + g.id, { p: [], r: [] }); d.p = S.joueurs.map((j) => (j.data.nom || "").slice(0, 16)).filter(Boolean).slice(0, 8); store.set("rj-" + g.id, d); repad(g); return; }
   }
   const k = e.target.closest("[data-k]"), n = e.target.closest("[data-n]"), go = e.target.closest("[data-go]");
-  if (k) { F.kind = k.dataset.k; accueil(); return; }
-  if (n) { F.n = +n.dataset.n; accueil(); return; }
+  if (k) { F.kind = k.dataset.k; route(true); return; }
+  if (n) { F.n = +n.dataset.n; route(true); return; }
   if (go) { e.preventDefault(); document.getElementById(go.dataset.go)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
   const g = courant(); if (!g) return;
   if (e.target.id === "delg") { if (!editConfirm) { editConfirm = true; e.target.textContent = "Vraiment supprimer ?"; return; } enregistrerJeu(g.raw, true).then(() => { location.hash = ""; }).catch((x) => toast(erreurTexte(x))); return; }
@@ -882,7 +1014,8 @@ app.addEventListener("click", (e) => {
 });
 app.addEventListener("submit", (e) => {
   const id = e.target.id;
-  if (["gform", "fsoiree", "fjoueur", "fgroupe", "fmoi", "addp"].includes(id)) e.preventDefault();
+  if (["gform", "fsoiree", "fjoueur", "fgroupe", "fmoi", "addp", "fdemande"].includes(id)) e.preventDefault();
+  if (id === "fdemande") return envoyerDemandeJeu();
   if (id === "gform") return soumettreJeu();
   if (id === "fsoiree") { const b = location.hash.slice(1).split("?")[0]; return soumettreSoiree(b.startsWith("modifier-soiree-") ? S.soirees.find((x) => x.id === b.slice(16)) : null); }
   if (id === "fjoueur") return ajouterJoueur();
@@ -894,6 +1027,7 @@ app.addEventListener("submit", (e) => {
 app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.e != null) { e.preventDefault(); $("#addr").click(); } });
 app.addEventListener("change", (e) => {
   const t = e.target;
+  if (t.id === "djp" && t.files) { const fs = [...t.files].slice(0, 3); Promise.all(fs.map(reduirePhoto)).then((ph) => { S.photosDJ = ph; const ap = $("#djApercus"); if (ap) ap.innerHTML = ph.map((p, i) => `<img src="${p}" alt="Photo ${i + 1}">`).join(""); }).catch(() => toast("Photo illisible.")); return; }
   if (t.dataset && t.dataset.place) { deplacerJoueur(t.dataset.place, +t.value); return; }
   if (t.id === "xlsFichier" && t.files && t.files[0]) { lireFichierJoueurs(t.files[0]); t.value = ""; return; }
   if (t.dataset && t.dataset.selj && S.sel) { t.checked ? S.sel.add(t.dataset.selj) : S.sel.delete(t.dataset.selj); confirmer = null; ecranJoueurs(); return; }
@@ -938,6 +1072,8 @@ addEventListener("hashchange", () => { S.sel = null; S.importJ = null; route(); 
   });
   if (r.erreur) toast(erreurTexte(r.erreur));
   await chargerGroupe();
+  // Banque de jeux : l'équipe (admins) voit les demandes de tous les groupes ; les autres, celles de leur groupe
+  if (S.session) { try { const a = await S.sb.rpc("est_admin"); S.estAdmin = a.data === true; } catch (e) { S.estAdmin = false; } await chargerDemandes(); }
   await jeuxP;
   if (S.inviteRatee || S.bienvenue) { if (!/^#soiree/.test(location.hash)) location.hash = "soirees"; }
   route(true);

@@ -434,3 +434,36 @@ body.barre-salut .ent-promesse{display:block!important;opacity:.92}
 .t-joueurs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .t-j{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--douce);font-weight:600}
 .t-place{font:inherit;font-size:13px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:2px 6px}
+
+/* Banque de jeux (comme la banque de terrains du Fanion) : cartes, demandes, fiche proposée par Maxence */
+.banque-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.banque-tete .btn{min-height:48px}
+.jc-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:6px}
+.jc{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.jc-photo{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--douce)}
+.jc-vide{display:grid;place-items:center}
+.jc-vide svg{width:64px;height:78px}
+.jc-corps{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;flex:1}
+.jc-haut{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.jc-haut h3{margin:0;font-size:21px}
+.jc-desc{margin:0;color:var(--ink)}
+.jc-credit{font-size:13px;color:var(--soft)}
+.jc-chiffres{display:flex;gap:16px;font-size:14px;color:var(--soft)}
+.jc-chiffres b{color:var(--ink)}
+.jc-mat{margin:0;font-size:14px;color:var(--soft)}
+.jc-tags{display:flex;flex-wrap:wrap;gap:6px}
+.jc-tags .tag{margin:0;background:var(--douce);color:var(--ink)}
+.jc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.jc-actions .btn{min-height:44px}
+.jc-fiche{border:2px dashed var(--orange);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.jc-fiche img{width:100%;max-height:180px;object-fit:cover;border-radius:8px}
+.jc-fiche small{color:var(--soft)}
+.jc-fiche .btn{min-height:44px}
+.dj-ligne{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.dj-ligne:first-of-type{border-top:0}
+.dj-ligne small{display:block;color:var(--soft)}
+.dj-ligne .btn{min-height:44px}
+.dj-photos{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.dj-photos img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+@media (max-width:420px){.jc-grille{grid-template-columns:minmax(0,1fr)}.banque-tete .btn{width:100%}}
+.menu-lateral a.ml-ajout{opacity:.85;font-style:italic}
