@@ -467,3 +467,27 @@ body.barre-salut .ent-promesse{display:block!important;opacity:.92}
 .dj-photos img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
 @media (max-width:420px){.jc-grille{grid-template-columns:minmax(0,1fr)}.banque-tete .btn{width:100%}}
 .menu-lateral a.ml-ajout{opacity:.85;font-style:italic}
+
+/* Banque de joueurs : même présentation que Le Fanion (carte d'ajout, liste numérotée, hors du groupe) */
+.pl-ajout h2{font-size:26px;margin-bottom:6px}
+.pl-ajout input{background:var(--douce);border-color:transparent;min-height:50px;margin-top:8px}
+.pl-tel-ligne{flex-wrap:nowrap;gap:10px;margin-top:2px}
+.pl-tel-ligne input{flex:1;min-width:0}
+.pl-tel-ligne .go{flex:none;min-height:50px;margin-top:8px;padding:0 20px}
+.pl-head{justify-content:space-between;align-items:center;margin:18px 0 10px}
+.pl-count{margin:0;color:var(--soft);font-size:17px}.pl-count b{color:var(--ink);font-size:19px}
+.pl-head .btn{min-height:44px}
+.pl-liste{display:grid;gap:10px}
+.pl-carte{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.pl-carte.doublon{border-color:var(--orange)}
+.pl-id{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1 1 260px}
+.pl-n{color:var(--soft);font-weight:600}
+.pl-nom{font-size:18px;text-decoration:underline dotted;text-underline-offset:4px}
+.pl-st.own{background:var(--orange);color:#fff}
+.pl-st.org{background:light-dark(#FBE6D9,#3a2214);color:var(--redT)}
+.pl-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pl-act .btn{min-height:44px}
+.pl-tel{font-weight:700;white-space:nowrap}
+.pl-hors{font-family:Rubik,system-ui,sans-serif;font-size:20px;font-weight:700;margin:26px 0 6px}
+.pl-carte .sel-j{flex:none}
+@media (max-width:520px){.pl-act{width:100%}}

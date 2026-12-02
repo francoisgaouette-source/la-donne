@@ -425,31 +425,33 @@ function ecranJoueurs() {
   }
   const moi = S.lien.player_id, orga = estOrga(), proprio = estProprio(), d = doublons();
   const role = (j) => j.id === S.groupe.owner ? "Organisateur principal" : (S.groupe.organizers || []).includes(j.id) ? "Organisateur" : "";
-  const statut = (j) => j.acct ? '<span class="pl-st ok">✓ Confirmé</span>' : S.tels[j.id] ? '<span class="pl-st wait">En attente de confirmation</span>' : '<span class="pl-st none">Pas de numéro</span>';
+  // Même présentation que la banque de joueurs du Fanion : « Ajouter un joueur à la banque », la liste numérotée du groupe
+  // (rôle, compte créé ou en attente, cellulaire à droite), puis « Banque de joueurs : hors du groupe » (les anciens joueurs).
+  const statut = (j) => j.acct ? '<span class="pl-st ok">✓ Compte créé</span>' : S.tels[j.id] ? '<span class="pl-st wait">En attente de confirmation</span>' : '<span class="pl-st none">Pas de numéro</span>';
+  const roleTag = (j) => j.id === S.groupe.owner ? '<span class="pl-st own">Propriétaire</span>' : (S.groupe.organizers || []).includes(j.id) ? '<span class="pl-st org">Organisateur</span>' : "";
   const retirable = (j) => orga && j.id !== moi && j.id !== S.groupe.owner;
   const nouveau = S.nouveauJoueur && S.joueurs.find((j) => j.id === S.nouveauJoueur);
-  const sel = S.sel, nConf = S.joueurs.filter((j) => j.acct).length;
-  const ligne = (j) => `<div class="person${d.has(j.id) ? " doublon" : ""}">${sel ? (retirable(j) ? `<input type="checkbox" class="sel-j" data-selj="${esc(j.id)}" ${sel.has(j.id) ? "checked" : ""} aria-label="Choisir ${esc(j.data.nom)}">` : '<span class="sel-lock" title="Ne peut pas être retiré">—</span>') : ""}<span class="ini">${esc(initiales(j.data.nom))}</span>
-    <span class="nm"><b>${esc(j.data.nom || "Sans nom")}${j.id === moi ? " (vous)" : ""}${d.has(j.id) ? ' <span class="pl-st dup">Doublon ?</span>' : ""}</b><small>${statut(j)}${[role(j), S.tels[j.id] ? "☎ " + telAffiche(S.tels[j.id]) : ""].filter(Boolean).map((x) => " · " + esc(x)).join("")}</small></span>
-    ${sel ? "" : `<span class="act">${j.id !== moi && !j.acct && S.tels[j.id] ? `<a class="btn sm ghost" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationGroupe(j)))}">Texto</a>` : ""}
-    ${proprio && j.id !== moi ? `<button class="btn sm ghost" data-act="orga" data-id="${esc(j.id)}" title="Peut ajouter des joueurs et gérer les soirées">${(S.groupe.organizers || []).includes(j.id) ? "Retirer orga" : "Orga"}</button>` : ""}
-    ${retirable(j) ? `<button class="btn sm danger" data-act="retirer" data-id="${esc(j.id)}" aria-label="Retirer ${esc(j.data.nom)}">Retirer</button>` : ""}</span>`}</div>`;
+  const sel = S.sel, hors = anciens(), banque = S.joueurs.length + hors.length;
+  const tel = (j) => S.tels[j.id] ? (j.id !== moi && !j.acct ? `<a class="btn sm ghost pl-tel" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationGroupe(j)))}" title="Envoyer le texto d’invitation">☎ ${esc(telAffiche(S.tels[j.id]))}</a>` : `<a class="btn sm ghost pl-tel" href="tel:+1${esc(S.tels[j.id])}">☎ ${esc(telAffiche(S.tels[j.id]))}</a>`) : "";
+  const ligne = (j, n) => `<div class="pl-carte${d.has(j.id) ? " doublon" : ""}">${sel ? (retirable(j) ? `<input type="checkbox" class="sel-j" data-selj="${esc(j.id)}" ${sel.has(j.id) ? "checked" : ""} aria-label="Choisir ${esc(j.data.nom)}">` : '<span class="sel-lock" title="Ne peut pas être retiré">—</span>') : ""}
+    <div class="pl-id"><span class="pl-n">${n + 1}.</span> <b class="pl-nom">${esc(j.data.nom || "Sans nom")}${j.id === moi ? " (vous)" : ""}</b> ${roleTag(j)}${statut(j)}${d.has(j.id) ? '<span class="pl-st dup">Doublon ?</span>' : ""}</div>
+    ${sel ? "" : `<div class="pl-act">${tel(j)}${proprio && j.id !== moi ? `<button class="btn sm ghost" data-act="orga" data-id="${esc(j.id)}" title="Peut ajouter des joueurs et gérer les soirées">${(S.groupe.organizers || []).includes(j.id) ? "Retirer orga" : "Orga"}</button>` : ""}${retirable(j) ? `<button class="btn sm ghost danger" data-act="retirer" data-id="${esc(j.id)}" aria-label="Retirer ${esc(j.data.nom)}">Retirer</button>` : ""}</div>`}</div>`;
   const imp = S.importJ;
   app.innerHTML = `<div class="band"><div class="in"><h1>Banque de joueurs</h1>
-  <p class="soft"><b>${S.joueurs.length}</b> joueur${S.joueurs.length > 1 ? "s" : ""} dans « ${esc(S.groupe.data.nom || "ton groupe")} » · ${nConf} confirmé${nConf > 1 ? "s" : ""}. Un joueur est confirmé quand il a créé son compte avec le texto d’invitation.</p>
   ${nouveau ? `<div class="msg"><b>${esc(nouveau.data.nom)}</b> est ajouté. Envoie-lui l’invitation : il se connectera avec son numéro et arrivera dans le groupe.<div class="row" style="margin-top:10px"><a class="btn sm go" href="${esc(smsLien("+1" + S.tels[nouveau.id], texteInvitationGroupe(nouveau)))}">Envoyer le texto</a></div></div>` : ""}
-  ${orga ? (imp ? importHtml(imp) : `<form class="sec form edit" id="fjoueur"><h2>Ajouter un joueur</h2><p class="soft" style="margin-top:0">Entre le nom et le cellulaire : un texto d’invitation est prêt à envoyer. Une fois son compte créé, le joueur est confirmé.</p><div class="addrow">
-    <div><label for="jn" style="margin-top:0">Prénom et nom *</label><input id="jn" required maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Ex. : Julie Tremblay"></div>
-    <div><label for="jt" style="margin-top:0">Cellulaire *</label><input id="jt" type="tel" required inputmode="tel" autocomplete="off" placeholder="514 555-1234"></div>
-    <button class="go" style="min-height:46px">Ajouter</button></div><p class="soft" id="jmsg" style="margin:10px 0 6px">Le numéro sert à reconnaître ton ami quand il se connecte. Il n’est visible que par le groupe.</p>
+  ${orga ? (imp ? importHtml(imp) : `<form class="sec form edit pl-ajout" id="fjoueur"><h2>Ajouter un joueur à la banque</h2><p class="soft">Entre le nom et le cellulaire : un texto d’invitation est prêt à envoyer. Une fois son compte créé, le joueur est confirmé et arrive dans le groupe.</p>
+    <input id="jn" required maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Prénom et nom" aria-label="Prénom et nom">
+    <div class="row pl-tel-ligne"><input id="jt" type="tel" required inputmode="tel" autocomplete="off" placeholder="Cellulaire" aria-label="Cellulaire"><button class="go">Ajouter</button></div>
+    <p class="soft" id="jmsg" style="margin:8px 0 4px"></p>
     <div class="import-row"><label class="btn sm ghost" for="xlsFichier">Importer un fichier Excel</label><input id="xlsFichier" type="file" accept=".xlsx,.xls,.csv,.ods" hidden><span class="soft">Deux colonnes : le nom et le cellulaire.</span></div></form>`) : `<p class="note">Seuls les organisateurs du groupe ajoutent des joueurs.</p>`}
   ${d.size ? `<div class="msg">${d.size} joueurs semblent en double. Vérifie les noms marqués « Doublon ? » et retire celui de trop.</div>` : ""}
-  <section class="sec"><div class="row pl-head"><h2 style="margin:0">Les joueurs du groupe</h2>${orga && S.joueurs.some(retirable) ? `<button class="btn sm ghost" data-act="sel-mode">${sel ? "Terminer" : "Sélectionner"}</button>` : ""}</div>
+  <div class="row pl-head"><p class="pl-count"><b>${S.joueurs.length}</b> joueur${S.joueurs.length > 1 ? "s" : ""} dans le groupe</p>${orga && S.joueurs.some(retirable) ? `<button class="btn sm ghost" data-act="sel-mode">${sel ? "Terminer" : "Sélectionner"}</button>` : ""}</div>
   ${sel ? `<div class="sel-bar"><button class="btn sm ghost" data-act="sel-tout">${sel.size && sel.size === S.joueurs.filter(retirable).length ? "Tout désélectionner" : "Tout sélectionner"}</button><span class="soft">${sel.size} sélectionné${sel.size > 1 ? "s" : ""}</span>${sel.size ? `<button class="btn sm danger" data-act="sel-retirer">${confirmer === "sel-retirer" ? `Vraiment retirer ${sel.size} ?` : `Retirer (${sel.size})`}</button>` : ""}</div>` : ""}
-  <div class="people">${S.joueurs.map(ligne).join("")}</div></section>
-  ${proprio && anciens().length ? `<section class="sec"><h2>Anciens joueurs (${anciens().length})</h2><p class="soft" style="margin-top:0">Ils ne font plus partie du groupe : plus d’accès aux soirées. Leur nom et leur cellulaire restent ici pour les remettre facilement.</p>
-    <div class="people">${anciens().map((x, i) => `<div class="person"><span class="ini">${esc(initiales(x.nom))}</span><span class="nm"><b>${esc(x.nom)}</b><small>${x.tel ? "☎ " + esc(telAffiche(x.tel)) + " · " : ""}retiré le ${esc(new Date(x.le).toLocaleDateString("fr-CA", { day: "numeric", month: "long" }))}</small></span>
-    <span class="act"><button class="btn sm go" data-act="remettre" data-id="${i}">Remettre</button><button class="btn sm ghost" data-act="oublier" data-id="${i}" aria-label="Oublier ${esc(x.nom)}">${confirmer === "oublier" + i ? "Oublier ?" : "✕"}</button></span></div>`).join("")}</div></section>` : ""}
+  <div class="pl-liste">${S.joueurs.map(ligne).join("")}</div>
+  ${proprio ? `<h3 class="pl-hors">Banque de joueurs : hors du groupe (${hors.length})</h3>
+    <p class="soft"><b>Banque : ${banque} / 64 joueurs.</b> Le groupe compte ${S.joueurs.length} membre${S.joueurs.length > 1 ? "s" : ""}. ${hors.length ? "Ce sont les anciens joueurs : leur nom et leur cellulaire restent ici pour les remettre dans le groupe en un geste." : ""}</p>
+    ${hors.length ? `<div class="pl-liste">${hors.map((x, i) => `<div class="pl-carte"><div class="pl-id"><b class="pl-nom">${esc(x.nom)}</b> <span class="pl-st none">Retiré le ${esc(new Date(x.le).toLocaleDateString("fr-CA", { day: "numeric", month: "long" }))}</span></div>
+      <div class="pl-act">${x.tel ? `<span class="soft">☎ ${esc(telAffiche(x.tel))}</span>` : ""}<button class="btn sm go" data-act="remettre" data-id="${i}">Ajouter au groupe</button><button class="btn sm ghost" data-act="oublier" data-id="${i}" aria-label="Enlever ${esc(x.nom)} de la banque">${confirmer === "oublier" + i ? "Enlever ?" : "✕"}</button></div></div>`).join("")}</div>` : `<p class="soft">Aucun joueur hors du groupe.</p>`}` : ""}
   ${carnets}
   <p><a class="btn ghost" href="#groupe">Réglages du groupe</a></p></div></div>`;
   S.nouveauJoueur = null;
