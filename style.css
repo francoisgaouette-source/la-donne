@@ -389,15 +389,11 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 @media print{.mx-coin{display:none}}
 .mx-go{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--bouton);cursor:pointer;text-decoration:underline}
 
-/* Maxence dans la barre du haut (comme Samuel dans Le Fanion) : à gauche avec un salut sur l'accueil, à droite pendant une partie */
+/* La barre du haut comme Le Fanion : toujours le logo, le visage de Maxence, le nom et une phrase (promesse, ou salut sur l'accueil) */
 .ent-visage{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--douce);border:2px solid rgb(250 243 230 / .7)}
-.ent-visage[hidden]{display:none}
-body.barre-salut .ent-visage{order:-1}
-body.barre-salut .top .logo .ent-symbole{display:none}
-body.barre-salut .ent-promesse{display:block!important;opacity:.92}
-@media (max-width:699px){body.barre-salut .ent-promesse{font-size:12px}}
-@media (min-width:700px) and (max-width:1099px){body.barre-salut .ent-promesse{display:none!important}}
-@media (max-width:699px){body[data-vue="partie"] .top .logo .ent-symbole{display:none}}
+.top .ent-promesse{display:block!important;opacity:.92}
+.top .logo{gap:10px}
+@media (max-width:699px){.top .ent-promesse{font-size:12px;line-height:15px}.ent-nom{font-size:18px;line-height:20px}.ent-visage{width:36px;height:36px}.top{gap:8px}.top .logo{gap:8px}}
 
 /* Banque de joueurs (comme Le Fanion) : statut, doublons, sélection en lot, importation Excel */
 .pl-st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 8px;vertical-align:1px}
@@ -491,3 +487,10 @@ body.barre-salut .ent-promesse{display:block!important;opacity:.92}
 .pl-hors{font-family:Rubik,system-ui,sans-serif;font-size:20px;font-weight:700;margin:26px 0 6px}
 .pl-carte .sel-j{flex:none}
 @media (max-width:520px){.pl-act{width:100%}}
+@media (max-width:699px){
+  .top .ent-promesse{white-space:normal;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .pr-suite{display:none}
+  .top .ent-symbole{width:34px;height:34px}.top .logo .ent-symbole svg{width:25px;height:25px}
+}
+@media (min-width:700px) and (max-width:1099px){.top .ent-promesse{white-space:normal;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px;line-height:15px}.top .ent-id{min-width:150px}}
+@media (min-width:700px) and (max-width:899px){.pr-suite{display:none}}
