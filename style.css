@@ -388,3 +388,13 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 }
 @media print{.mx-coin{display:none}}
 .mx-go{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--bouton);cursor:pointer;text-decoration:underline}
+
+/* Maxence dans la barre du haut (comme Samuel dans Le Fanion) : à gauche avec un salut sur l'accueil, à droite pendant une partie */
+.ent-visage{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--douce);border:2px solid rgb(250 243 230 / .7)}
+.ent-visage[hidden]{display:none}
+body.barre-salut .ent-visage{order:-1}
+body.barre-salut .top .logo .ent-symbole{display:none}
+body.barre-salut .ent-promesse{display:block!important;opacity:.92}
+@media (max-width:699px){body.barre-salut .ent-promesse{font-size:12px}}
+@media (min-width:700px) and (max-width:1099px){body.barre-salut .ent-promesse{display:none!important}}
+@media (max-width:699px){body[data-vue="partie"] .top .logo .ent-symbole{display:none}}
