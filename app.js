@@ -612,6 +612,56 @@ function route(garder) {
   else if (base.startsWith("modifier-")) { const g = jeuParId(base.slice(9)); g && mine(g) ? formJeu(g) : accueil(); }
   else { const g = jeuParId(base); P = { g: g || null, k: 0, timer: null }; g ? (fiche(g), SCN[g.id] && draw()) : accueil(); }
   if (!garder) window.scrollTo(0, 0);
+  majMaxence();
+}
+
+/* ---------- Maxence toujours présent (comme Samuel dans Le Fanion et Catherine dans Le Commis) ----------
+   Son visage dans le coin en bas à droite ; il dit bonjour une fois par visite sur l'accueil, et on le touche pour avoir de l'aide.
+   Pas d'IA : il montre où aller (« Maxence, tranche ça » sur la fiche d'un jeu, le pointage dans Parties). */
+let mx = null;
+function presenceMaxence() {
+  if (mx) return mx;
+  const box = document.createElement("div"); box.className = "mx-coin";
+  box.innerHTML = `<div class="mx-dit" role="status" hidden></div><button type="button" class="mx-mini" aria-label="Parler à Maxence, ton guide"><img src="${MAXENCE}" alt="" width="64" height="64" decoding="async"></button>`;
+  document.body.appendChild(box);
+  const dit = box.querySelector(".mx-dit");
+  let minuterie = null;
+  const taire = () => { clearTimeout(minuterie); dit.hidden = true; dit.innerHTML = ""; };
+  const dire = (m) => {
+    clearTimeout(minuterie);
+    dit.innerHTML = `<button type="button" class="mx-ferme" aria-label="Fermer">✕</button><b>${esc(m.titre)}</b>${esc(m.texte)}${m.bouton ? (m.action ? `<br><button type="button" class="mx-go">${esc(m.bouton)}</button>` : `<br><a class="mx-go" href="${m.lien}">${esc(m.bouton)}</a>`) : ""}`;
+    dit.hidden = false;
+    dit.querySelector(".mx-ferme").onclick = taire;
+    const go = dit.querySelector(".mx-go"); if (go) go.onclick = () => { taire(); if (m.action) m.action(); };
+    if (m.duree) minuterie = setTimeout(taire, m.duree);
+  };
+  box.querySelector(".mx-mini").onclick = () => (dit.hidden ? dire(aideMaxence()) : taire());
+  mx = { box, dire, taire };
+  return mx;
+}
+function aideMaxence() {
+  const h = location.hash.slice(1), g = jeuParId(h);
+  if (g && g.tranche) return { titre: "Une dispute à la table ?", texte: `Touche « Maxence, tranche ça » : je te donne la règle officielle du ${g.name}, avec sa source.`, bouton: "Voir les questions", action: () => { const b = $(".tranche-btn"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); else $("#tranche")?.scrollIntoView(); } };
+  if (g) return { titre: "Besoin d’un rappel ?", texte: `Regarde l’animation : le ${g.name} y est expliqué étape par étape.`, bouton: "Voir l’animation", action: () => $("#animation")?.scrollIntoView() };
+  if (/^partie/.test(h)) return { titre: "Je fais les additions.", texte: "Inscris les points de chacun, puis touche « Ajouter une manche ». Tu joues, je compte." };
+  return { titre: "Salut, c’est Maxence !", texte: "Choisis un jeu : je t’explique les règles en deux minutes. Et s’il y a une dispute, je tranche.", bouton: "Voir les jeux", lien: "#jeux" };
+}
+function salutMaxence() {
+  const heure = new Date().getHours(), salut = heure < 12 ? "Bonjour" : heure < 18 ? "Bon après-midi" : "Bonsoir";
+  const enCours = parties()[0], aRepondre = S.soirees.filter(sansReponse)[0];
+  if (aRepondre) return { titre: `${salut} !`, texte: "Une soirée attend ta réponse.", bouton: "Répondre", lien: `#soiree-${aRepondre.id}`, duree: 9000 };
+  if (enCours) return { titre: `${salut} !`, texte: `Ta partie de ${enCours.g.name} t’attend.`, bouton: "Reprendre la partie", lien: `#partie-${enCours.g.id}`, duree: 9000 };
+  return { titre: `${salut} !`, texte: "Quel jeu ce soir ?", bouton: "Voir les jeux", lien: "#jeux", duree: 9000 };
+}
+function majMaxence() {
+  const p = presenceMaxence();
+  // À la première visite, Maxence est déjà en grand au centre : pas de deuxième visage dans le coin
+  const cacher = document.body.dataset.vue === "essai";
+  p.box.hidden = cacher; if (cacher) { p.taire(); return; }
+  if (!location.hash.slice(1) && S.pret) {
+    let deja = false; try { deja = !!sessionStorage.getItem("donne.maxence.salut"); sessionStorage.setItem("donne.maxence.salut", "1"); } catch (e) { deja = true; }
+    if (!deja) setTimeout(() => { if (!location.hash.slice(1) && !document.getElementById("inst")) p.dire(salutMaxence()); }, 1200);
+  }
 }
 
 // Sur l'écran d'une partie, on redessine tout (pointage, historique); sur la fiche du jeu, seulement le carnet.
