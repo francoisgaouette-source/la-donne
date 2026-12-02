@@ -535,6 +535,7 @@ function formSoiree(s) {
   <label>Date et heure *</label><div id="dates">${dates.map((x, i) => `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" value="${esc(x)}" aria-label="Date ${i + 1}"${i === 0 ? " required" : ""}>${i ? `<button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button>` : ""}</div>`).join("")}</div>
   ${dates.length < 5 ? `<button type="button" class="btn sm ghost" data-act="ajout-date">+ Proposer une autre date</button>` : ""}
   <label for="sl">Où</label><input id="sl" maxlength="80" value="${esc(d.lieu || "")}" placeholder="Ex. : chez Julie, 123 rue des Érables">
+  <label for="slim">Répondre avant le (facultatif)</label><input id="slim" type="date" value="${esc(d.limite || "")}">
   <label for="sp">Nombre de places (facultatif)</label><input id="sp" type="number" inputmode="numeric" min="2" max="40" value="${esc(d.places || "")}" placeholder="Ex. : 6">
   <label>À quoi on joue (facultatif)</label><div class="check">${jeux.map((g) => `<label><input type="checkbox" name="sj" value="${esc(g.id)}"${choisis.has(g.id) ? " checked" : ""}>${esc(g.name)}</label>`).join("")}</div>
   <label for="sn">Note pour le groupe</label><textarea id="sn" rows="3" maxlength="500" placeholder="Apportez vos grignotines !">${esc(d.note || "")}</textarea>
@@ -545,7 +546,7 @@ async function soumettreSoiree(s) {
   const dates = [...new Set([...document.querySelectorAll(".sd")].map((i) => i.value).filter(Boolean))].sort();
   if (!dates.length) { $("#smsg").textContent = "Choisissez au moins une date."; return; }
   const patch = { titre: $("#st").value.trim(), lieu: $("#sl").value.trim(), places: clampN($("#sp").value, 0) || null,
-    jeux: [...document.querySelectorAll('[name="sj"]:checked')].map((c) => c.value).slice(0, 12), note: $("#sn").value.trim(), dates };
+    jeux: [...document.querySelectorAll('[name="sj"]:checked')].map((c) => c.value).slice(0, 12), note: $("#sn").value.trim(), dates, limite: $("#slim").value || null };
   if (!s) Object.assign(patch, { par: S.lien.player_id, cree: new Date().toISOString(), fixee: dates.length === 1 ? dates[0] : null, annulee: false, ["rep_" + S.lien.player_id]: Object.fromEntries(dates.map((x) => [x, "oui"])) });
   else if (s.data.fixee && !dates.includes(s.data.fixee)) patch.fixee = dates.length === 1 ? dates[0] : null;
   else if (dates.length === 1) patch.fixee = dates[0];
@@ -572,7 +573,10 @@ function ecranSoiree(id) {
   const peutGerer = estOrga() || d.par === moi;
   const dates = datesDe(s);
   const nouvelle = /nouvelle=1/.test(location.hash);
-  const blocDate = (x) => { const r = repsDe(s, x), ok = d.fixee === x, finie = passee(x);
+  // Comme Le Fanion : après la date limite, les réponses sont fermées (l'organisateur peut la changer dans « Modifier »)
+  const fermee = !!d.limite && passee(d.limite + "T23:59");
+  const limiteTexte = d.limite ? new Date(d.limite + "T12:00").toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" }) : "";
+  const blocDate = (x) => { const r = repsDe(s, x), ok = d.fixee === x, finie = passee(x) || fermee;
     const plein = d.places && r.oui.length >= d.places;
     return `<div class="dateopt${ok && dates.length > 1 ? " fixed" : ""}"><h3>${esc(fmtDate(x))}${ok && (d.dates || []).length > 1 ? " ✓" : ""}</h3>
     <div class="meta soft"><span class="places${plein ? " full" : ""}">${r.oui.length} oui</span>${r.pe.length ? ` · ${r.pe.length} peut-être` : ""}${r.non.length ? ` · ${r.non.length} non` : ""}${d.places ? ` · ${plein ? "complet" : (d.places - r.oui.length) + " place" + (d.places - r.oui.length > 1 ? "s" : "") + " libre" + (d.places - r.oui.length > 1 ? "s" : "")}` : ""}</div>
@@ -586,20 +590,57 @@ function ecranSoiree(id) {
   const repondus = new Set(S.joueurs.filter((j) => Object.keys(d["rep_" + j.id] || {}).length).map((j) => j.id));
   const aRelancer = S.joueurs.filter((j) => j.id !== moi && !repondus.has(j.id));
   app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="#soirees">← Soirées</a><h1 style="margin-top:6px">${esc(d.titre || "Soirée de jeux")}</h1>
-  <div class="facts">${dates.length === 1 ? `<div><span>Quand</span>${esc(fmtDate(dates[0]))}</div>` : `<div><span>Quand</span>${dates.length} dates proposées</div>`}${d.lieu ? `<div><span>Où</span>${esc(d.lieu)}</div>` : ""}<div><span>Proposée par</span>${esc(nomJoueur(d.par))}</div></div>
+  <div class="facts">${dates.length === 1 ? `<div><span>Quand</span>${esc(fmtDate(dates[0]))}</div>` : `<div><span>Quand</span>${dates.length} dates proposées</div>`}${d.lieu ? `<div><span>Où</span>${esc(d.lieu)}</div>` : ""}<div><span>Proposée par</span>${esc(nomJoueur(d.par))}</div>${d.limite ? `<div><span>Réponses</span>${fermee ? "fermées" : "avant le " + esc(limiteTexte)}</div>` : ""}</div>
   ${d.note ? `<p class="quick">${esc(d.note)}</p>` : ""}</div></div>
   <div class="band"><div class="in">
   ${d.annulee ? `<div class="msg err">Cette soirée est annulée.</div>` : ""}
   ${nouvelle ? `<div class="msg">La soirée est proposée. Le groupe la voit dans l'app; envoyez aussi un texto pour qu'ils la voient tout de suite.<div class="row" style="margin-top:10px"><button class="btn sm go" data-act="partager">Envoyer au groupe</button></div></div>` : ""}
   <section class="sec">${dates.length > 1 && !d.fixee ? `<h2>Quelle date vous convient ?</h2><p class="soft">Répondez pour chaque date.</p>` : `<h2>Vous venez ?</h2>`}${dates.map(blocDate).join("")}</section>
+  ${tablesHtml(s, dRef, peutGerer)}
   ${jeux.length ? `<section class="sec"><h2>Au programme</h2><div class="games-mini">${jeux.map((g) => `<a href="#${g.id}">${esc(g.name)} · ${nbJoueurs(g)} j.</a>`).join("")}</div><p class="soft" style="margin-top:10px">Touchez un jeu pour revoir les règles avant la soirée.</p></section>` : ""}
   ${possibles.length ? `<section class="sec"><h2>Aussi possible à ${nbOui}</h2><div class="games-mini">${possibles.map((g) => `<a href="#${g.id}">${esc(g.name)}</a>`).join("")}</div></section>` : ""}
   ${!d.annulee && aVenir(s) ? `<section class="sec"><h2>Inviter</h2>
     ${aRelancer.length ? `<p class="soft">${aRelancer.length} joueur${aRelancer.length > 1 ? "s n'ont" : " n'a"} pas encore répondu.</p><div class="people">${aRelancer.map((j) => `<div class="person"><span class="ini">${esc(initiales(j.data.nom))}</span><span class="nm"><b>${esc(j.data.nom || "")}</b></span><span class="act">${S.tels[j.id] ? `<a class="btn sm ghost" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationSoiree(s)))}">Texto</a>` : ""}</span></div>`).join("")}</div>` : `<p class="soft">Tout le monde a répondu.</p>`}
-    <div class="row" style="margin:12px 0 10px"><button class="btn sm go" data-act="partager">Partager l'invitation</button><a class="btn sm ghost" href="#groupe">Ajouter un joueur</a></div></section>` : ""}
+    <div class="row" style="margin:12px 0 10px">${aRelancer.length && peutGerer ? `<button class="btn sm go" data-act="rappel">Rappel aux ${aRelancer.length} sans réponse</button>` : ""}<button class="btn sm ${aRelancer.length && peutGerer ? "ghost" : "go"}" data-act="partager">Partager l'invitation</button><a class="btn sm ghost" href="#groupe">Ajouter un joueur</a></div></section>` : ""}
   ${d.fixee && !d.annulee && !passee(d.fixee) ? `<p><button class="btn ghost" data-act="ics">Ajouter à mon calendrier</button></p>` : ""}
   ${peutGerer ? `<div class="row" style="margin-top:18px"><a class="btn ghost" href="#modifier-soiree-${s.id}">Modifier</a>${d.annulee ? `<button class="btn ghost" data-act="reprendre">Remettre au programme</button>` : `<button class="btn danger" data-act="annuler">Annuler la soirée</button>`}<button class="btn danger" data-act="effacer-soiree">Supprimer</button></div>` : ""}
   </div></div>`;
+}
+/* Les tables d'une soirée (comme « Former les groupes » des Parties du Fanion) : les « oui » de la date retenue sont répartis
+   en tables pour le jeu choisi, au hasard et le plus égal possible, selon le nombre de joueurs du jeu ; ceux de trop attendent.
+   On peut ensuite déplacer chacun à la main. data.tables = { date, jeu, tables: [[id joueur]], attente: [id joueur] } */
+function repartir(ids, g) {
+  const n = ids.length, max = g.max || 99, min = g.min || 2;
+  if (n < min) return { tables: [], attente: ids.slice() };
+  let k = Math.ceil(n / max);
+  while (k > 1 && Math.floor(n / k) < min) k--;
+  const melange = ids.slice().sort(() => Math.random() - 0.5), place = Math.min(n, k * max), tables = Array.from({ length: k }, () => []);
+  melange.slice(0, place).forEach((id, i) => tables[i % k].push(id));
+  return { tables, attente: melange.slice(place) };
+}
+function tablesHtml(s, dRef, peutGerer) {
+  const d = s.data; if (!dRef || d.annulee) return "";
+  const oui = repsDe(s, dRef).oui, t = d.tables && d.tables.date === dRef ? d.tables : null;
+  if (oui.length < 2 && !t) return "";
+  const choix = [...new Set([...(d.jeux || []), ...all().filter((g) => oui.length >= g.min).map((g) => g.id)])].map(jeuParId).filter(Boolean);
+  const jeuT = t ? jeuParId(t.jeu) : null, moi = S.lien.player_id;
+  const nb = (x) => x.length + " joueur" + (x.length > 1 ? "s" : "");
+  const deplacer = (id, ou) => peutGerer ? `<select class="t-place" data-place="${esc(id)}" aria-label="Déplacer ${esc(nomJoueur(id))}">${t.tables.map((_, i) => `<option value="${i}"${ou === i ? " selected" : ""}>Table ${i + 1}</option>`).join("")}<option value="-1"${ou === -1 ? " selected" : ""}>En attente</option></select>` : "";
+  const table = (tb, i) => `<div class="t-table"><div class="t-tete"><b>Table ${i + 1}${jeuT ? " · " + esc(jeuT.name) : ""}</b><small>${nb(tb)}${jeuT && (tb.length < jeuT.min || tb.length > jeuT.max) ? " · pas le bon nombre pour ce jeu" : ""}</small>${tb.length && (peutGerer || tb.includes(moi)) ? `<button class="btn sm go" data-act="jouer" data-t="${i}">Jouer</button>` : ""}</div>
+    <div class="t-joueurs">${tb.map((id) => `<span class="t-j">${esc(nomJoueur(id))}${deplacer(id, i)}</span>`).join("") || '<span class="soft">Personne</span>'}</div></div>`;
+  const attente = t && t.attente.length ? `<div class="t-table attente"><div class="t-tete"><b>En attente</b><small>${nb(t.attente)}</small></div><div class="t-joueurs">${t.attente.map((id) => `<span class="t-j">${esc(nomJoueur(id))}${deplacer(id, -1)}</span>`).join("")}</div></div>` : "";
+  return `<section class="sec tables"><h2>Les tables</h2>
+  <p class="soft" style="margin-top:0">${esc(fmtDate(dRef))} · ${oui.length} oui. ${t ? "Chaque table joue de son côté : touche « Jouer » pour ouvrir le carnet de points avec ses joueurs." : "Choisis le jeu : les « oui » sont répartis en tables, au hasard et le plus égal possible."}</p>
+  ${peutGerer && choix.length ? `<div class="row t-choix"><select id="tJeu" aria-label="Jeu des tables">${choix.map((g) => `<option value="${esc(g.id)}"${(t ? t.jeu : (d.jeux || [])[0]) === g.id ? " selected" : ""}>${esc(g.name)} · ${nbJoueurs(g)} j.</option>`).join("")}</select><button class="btn sm go" data-act="tables">${t ? "Refaire les tables" : "Former les tables"}</button></div>` : ""}
+  ${t ? t.tables.map(table).join("") + attente : ""}</section>`;
+}
+async function deplacerJoueur(id, ou) {
+  const sid = location.hash.slice(1).split("?")[0].replace(/^soiree-/, ""), s = S.soirees.find((x) => x.id === sid); if (!s || !s.data.tables) return;
+  const t = JSON.parse(JSON.stringify(s.data.tables));
+  t.tables = t.tables.map((tb) => tb.filter((x) => x !== id)); t.attente = t.attente.filter((x) => x !== id);
+  (ou >= 0 && t.tables[ou] ? t.tables[ou] : t.attente).push(id);
+  try { const { error } = await S.sb.rpc("soiree_maj", { p_id: sid, p_group: S.lien.group_id, p_patch: { tables: t } }); if (error) throw error; s.data = { ...s.data, tables: t }; route(true); }
+  catch (e) { toast(erreurTexte(e)); }
 }
 let confirmer = null;
 async function soireeAction(act, el) {
@@ -621,6 +662,22 @@ async function soireeAction(act, el) {
       if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) { /* annulé */ } }
       else { try { await navigator.clipboard.writeText(t); toast("Invitation copiée. Collez-la dans votre groupe de textos."); } catch (e) { location.href = smsLien("", t); } } }
     else if (act === "ics") telechargerIcs(s);
+    else if (act === "tables") { const g = jeuParId($("#tJeu").value), dRef = prochaineDate(s) || datesDe(s)[0]; if (!g || !dRef) return;
+      const { tables, attente } = repartir(repsDe(s, dRef).oui, g);
+      if (!tables.length) { toast(`Il faut au moins ${g.min} joueurs pour le ${g.name}.`); return; }
+      await maj({ tables: { date: dRef, jeu: g.id, tables, attente } }); toast(tables.length + (tables.length > 1 ? " tables formées." : " table formée.")); }
+    else if (act === "jouer") { const t = s.data.tables, g = t && jeuParId(t.jeu), tb = t && t.tables[+el.dataset.t]; if (!g || !tb) return;
+      if (!g.score) { location.hash = g.id; return; }   // jeu sans carnet de points : on ouvre ses règles
+      const noms = tb.map((id) => nomJoueur(id).slice(0, 16)).filter(Boolean).slice(0, 8), vieux = carnet(g);
+      if (vieux.p.length && vieux.r.length && confirmer !== act + el.dataset.t) { confirmer = act + el.dataset.t; el.textContent = "Remplacer la partie en cours ?"; return; }
+      store.set("rj-" + g.id, { p: noms, r: [] }); location.hash = "partie-" + g.id; }
+    else if (act === "rappel") { const d = s.data, moi = S.lien.player_id;
+      const sans = S.joueurs.filter((j) => j.id !== moi && !Object.keys(d["rep_" + j.id] || {}).length);
+      const t = `Petit rappel : ${d.titre || "la soirée de jeux"}${d.limite ? ", réponds avant le " + new Date(d.limite + "T12:00").toLocaleDateString("fr-CA", { day: "numeric", month: "long" }) : ""}. Oui, peut-être ou non : ${ADRESSE}#soiree-${s.id}`;
+      const nums = sans.map((j) => S.tels[j.id]).filter(Boolean);
+      if (nums.length === 1) { location.href = smsLien("+1" + nums[0], t); return; }
+      if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) { /* annulé */ } }
+      else { try { await navigator.clipboard.writeText(t); toast("Rappel copié. Colle-le dans ton groupe de textos (" + sans.map((j) => j.data.nom).join(", ") + ")."); } catch (e) { location.href = smsLien("", t); } } }
   } catch (e) { toast(erreurTexte(e)); }
   confirmer = null;
 }
@@ -795,7 +852,7 @@ app.addEventListener("click", (e) => {
       // Sur téléphone : d'abord l'écran d'accueil, puis le compte depuis l'icône (l'iPhone ne partage pas la connexion de Safari).
       if (!Installer.demander({ ...INSTALLER, raison: "Pour garder ton groupe et tes soirées, mets d’abord La Donne sur ton écran d’accueil ; tu créeras ton compte en l’ouvrant." })) return;
       HoldingAI.connecter(); return; }
-    if (["repondre", "fixer", "annuler", "reprendre", "effacer-soiree", "partager", "ics"].includes(act)) { e.preventDefault(); soireeAction(act, actEl); return; }
+    if (["repondre", "fixer", "annuler", "reprendre", "effacer-soiree", "partager", "ics", "tables", "jouer", "rappel"].includes(act)) { e.preventDefault(); soireeAction(act, actEl); return; }
     if (["retirer", "orga", "relier", "nouveau-groupe"].includes(act)) { e.preventDefault(); groupeAction(act, actEl); return; }
     if (["sel-mode", "sel-tout", "sel-retirer", "remettre", "oublier", "imp-go", "imp-annuler"].includes(act)) { e.preventDefault(); banqueAction(act, actEl); return; }
     if (act === "ajout-date") { const w = $("#dates"); if (w.children.length < 5) w.insertAdjacentHTML("beforeend", `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" aria-label="Autre date"><button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button></div>`); w.lastElementChild.querySelector("input").focus(); return; }
@@ -837,6 +894,7 @@ app.addEventListener("submit", (e) => {
 app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.e != null) { e.preventDefault(); $("#addr").click(); } });
 app.addEventListener("change", (e) => {
   const t = e.target;
+  if (t.dataset && t.dataset.place) { deplacerJoueur(t.dataset.place, +t.value); return; }
   if (t.id === "xlsFichier" && t.files && t.files[0]) { lireFichierJoueurs(t.files[0]); t.value = ""; return; }
   if (t.dataset && t.dataset.selj && S.sel) { t.checked ? S.sel.add(t.dataset.selj) : S.sel.delete(t.dataset.selj); confirmer = null; ecranJoueurs(); return; }
   if (t.dataset && t.dataset.imp != null && S.importJ) { S.importJ.items[+t.dataset.imp].on = t.checked; ecranJoueurs(); }

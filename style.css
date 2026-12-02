@@ -420,3 +420,17 @@ body.barre-salut .ent-promesse{display:block!important;opacity:.92}
 .person .act{flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:520px){.person{flex-wrap:wrap}.person .act{width:100%;justify-content:flex-start;padding-left:52px}}
 .person .act .btn,.sel-bar .btn,.pl-head .btn,.import-row .btn,.imp-row{min-height:44px}
+
+/* Soirées comme les Parties du Fanion : les tables formées, le déplacement à la main */
+.t-choix{gap:8px;margin:6px 0 12px}
+.t-choix select{flex:1 1 200px;min-height:44px;font:inherit;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.t-choix .btn{min-height:44px}
+.t-table{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.t-table.attente{border-style:dashed}
+.t-tete{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.t-tete b{font-family:Fraunces,Georgia,serif;font-size:18px}
+.t-tete small{color:var(--soft)}
+.t-tete .btn{margin-left:auto;min-height:44px}
+.t-joueurs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.t-j{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--douce);font-weight:600}
+.t-place{font:inherit;font-size:13px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:2px 6px}
