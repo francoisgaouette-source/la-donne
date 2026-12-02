@@ -295,3 +295,38 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 @media (max-width:360px){.top .grp{display:none}}
 @media (min-width:700px) and (max-width:899px){.nav-entete a svg{display:none}.nav-entete a{padding:0 10px}.nav-entete{gap:4px}}
 @media (max-width:699px){.top{gap:4px}.top .logo{gap:6px}}
+
+/* ================================================================ Le design de l'app du Fanion (décembre 2026)
+   En-tête : symbole, nom et promesse, bouton « Mon compte » crème. Première visite : « MAXENCE — » en orange,
+   bouton avec flèche, carte de résultat avec le symbole. Menu latéral : la marque en haut, l'entrée active soulignée d'orange. */
+.top{gap:10px;min-height:60px}
+.top .logo svg{width:36px;height:36px}
+.ent-id{display:flex;flex-direction:column;min-width:0;line-height:1.1}
+.ent-nom{font:800 20px/1.1 Fraunces,Georgia,serif}
+.ent-promesse{font:500 13px/1.3 Rubik,system-ui,sans-serif;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mon-compte{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:#FAF3E6;color:#1d1b18;font:600 14px/1 Rubik,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.mon-compte img{width:20px;height:20px}
+.mon-compte:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.top .aides-haut~.mon-compte{margin-left:2px}
+.essai-nom{display:inline-flex;align-items:center;gap:10px;background:none;padding:0;border-radius:0;color:var(--bouton);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.essai-nom::after{content:"";width:36px;height:2px;background:var(--orange)}
+.btn-essai{gap:10px}
+.carte-resultat{display:flex;align-items:center;gap:14px}
+.carte-resultat .cr-icone{flex:none;width:40px;height:40px}
+.carte-resultat .etiq{letter-spacing:0;text-transform:none;font-weight:500;font-size:13px;color:#5b5a4f}
+.tabs a.on{color:var(--bouton)}
+.tabs a.on svg{color:var(--bouton)}
+.ml-marque{display:none}
+@media (max-width:699px){
+  .mon-compte span{display:none}.mon-compte{padding:0 11px}
+  .ent-promesse{font-size:12px}
+  .carte-resultat .cr-icone{display:none}
+}
+@media (max-width:379px){.ent-promesse{display:none}}
+@media (min-width:700px) and (max-width:1099px){.ent-promesse{display:none}}
+@media (min-width:1100px){
+  .ml-marque{display:flex;flex-direction:column;margin:0 0 16px;padding:4px 14px}
+  .ml-marque b{font:800 22px/1.1 Fraunces,Georgia,serif}
+  .ml-marque i{font:italic 500 13px Fraunces,Georgia,serif;opacity:.85;margin-top:3px}
+  .menu-lateral a.on{box-shadow:inset 3px 0 0 var(--orange)}
+}
