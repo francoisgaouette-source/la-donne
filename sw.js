@@ -1,7 +1,7 @@
 // Service worker : garde l'interface en cache pour qu'elle s'ouvre vite et hors ligne (les règles marchent sans réseau).
 // Les données du groupe viennent toujours de Supabase, jamais de ce cache.
-const CACHE = "donne-v27";
-const SHELL = ["./", "index.html", "style.css", "app.js", "jeux.js", "holdingai.js", "installer.js", "config.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/etabli.svg"];
+const CACHE = "donne-v28";
+const SHELL = ["./", "index.html", "style.css", "app.js", "jeux.js", "holdingai.js", "installer.js", "aide.js", "config.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/etabli.svg"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
