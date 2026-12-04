@@ -1,4 +1,4 @@
-// Fonction « fiche-jeu » de La Donne : Maxence prépare la fiche d'un jeu approuvé (banque de jeux, comme la fiche
+// Fonction « fiche-jeu » de La Donne : Mireille prépare la fiche d'un jeu approuvé (banque de jeux, comme la fiche
 // d'un terrain dans Le Fanion) : un petit descriptif et une photo du jeu, avec leur source.
 // Rien n'est enregistré ici : la fiche revient à l'app, qui la garde « proposée » jusqu'à ce que l'équipe l'accepte.
 // Seule l'équipe (table admins, fonction est_admin) peut l'appeler : chaque fiche coûte environ 0,25 $ US.
@@ -18,7 +18,7 @@ const repondre = (corps: unknown, statut = 200) =>
 // Même modèle que les fiches de terrains du Fanion (choix de Francois, 2 décembre 2026)
 const MODELE = "claude-sonnet-5-5";
 
-const CONSIGNE = `Tu es Maxence, le guide de La Donne, une app qui explique les règles des jeux de société en deux minutes.
+const CONSIGNE = `Tu es Mireille, la guide de La Donne, une app qui explique les règles des jeux de société en deux minutes.
 Tu prépares la fiche d'un jeu : un petit descriptif et une photo, avec leur source.
 Cherche d'abord le site officiel de l'éditeur (ou le site donné), puis au besoin une autre source fiable (BoardGameGeek, la boutique de l'éditeur).
 Le descriptif : deux ou trois phrases en français du Québec, au tutoiement, en mots simples : de quoi parle le jeu, pour qui, combien de temps.
@@ -35,14 +35,14 @@ Deno.serve(async (req) => {
   const jeton = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!jeton) return repondre({ erreur: "Connectez-vous." }, 401);
 
-  // Seule l'équipe peut lancer Maxence (est_admin vérifie le compte dans la table admins)
+  // Seule l'équipe peut lancer Mireille (est_admin vérifie le compte dans la table admins)
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { accessToken: async () => jeton });
   const adm = await sb.rpc("est_admin");
   if (adm.error) return repondre({ erreur: "Connexion refusée. Reconnectez-vous." }, 401);
   if (adm.data !== true) return repondre({ erreur: "Réservé à l’équipe de La Donne." }, 403);
 
   const cle = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!cle) return repondre({ erreur: "Maxence n’est pas encore activé : la clé Anthropic manque dans les secrets du projet." }, 503);
+  if (!cle) return repondre({ erreur: "Mireille n’est pas encore activé : la clé Anthropic manque dans les secrets du projet." }, 503);
 
   let corps: { nom?: string; site?: string; editeur?: string };
   try { corps = await req.json(); } catch { return repondre({ erreur: "demande illisible" }, 400); }
@@ -77,13 +77,13 @@ Deno.serve(async (req) => {
     }
   } catch (e) {
     console.error("anthropic", e);
-    return repondre({ erreur: "Maxence n’a pas pu préparer la fiche. Réessaie dans un instant." }, 502);
+    return repondre({ erreur: "Mireille n’a pas pu préparer la fiche. Réessaie dans un instant." }, 502);
   }
-  if (m.stop_reason === "refusal") return repondre({ erreur: "Maxence ne peut pas préparer cette fiche." }, 422);
+  if (m.stop_reason === "refusal") return repondre({ erreur: "Mireille ne peut pas préparer cette fiche." }, 422);
   const texte = (m.content || []).filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("");
   const debut = texte.indexOf("{"), fin = texte.lastIndexOf("}");
   let fiche;
-  try { fiche = JSON.parse(texte.slice(debut, fin + 1)); } catch { return repondre({ erreur: "Maxence n’a rien trouvé de fiable." }, 502); }
+  try { fiche = JSON.parse(texte.slice(debut, fin + 1)); } catch { return repondre({ erreur: "Mireille n’a rien trouvé de fiable." }, 502); }
   const https = (u: unknown) => typeof u === "string" && /^https:\/\/\S+$/.test(u) && u.length < 600 ? u : "";
   const photo = fiche.photo && https(fiche.photo.url) ? { url: https(fiche.photo.url), page: https(fiche.photo.page), credit: String(fiche.photo.credit || "").slice(0, 80) } : null;
   const sortie = {
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
     sources: (Array.isArray(fiche.sources) ? fiche.sources : []).map(https).filter(Boolean).slice(0, 5),
     notes: String(fiche.notes || "").slice(0, 300),
   };
-  if (!sortie.descriptif && !sortie.photo) return repondre({ erreur: `Maxence n’a rien trouvé de fiable pour « ${nom} ».` }, 422);
+  if (!sortie.descriptif && !sortie.photo) return repondre({ erreur: `Mireille n’a rien trouvé de fiable pour « ${nom} ».` }, 422);
   const u = m.usage || {};
   console.log("fiche-jeu", nom, u.input_tokens, u.output_tokens, u.server_tool_use?.web_search_requests);
   return repondre(sortie);

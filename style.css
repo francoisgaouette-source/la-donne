@@ -163,7 +163,7 @@ a.item:hover{border-color:var(--felt)}
 .addrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
 @media(max-width:520px){.addrow{grid-template-columns:1fr}}
 
-/* ---------- « Maxence, tranche ça » : questions de dispute et réponses en bulle ---------- */
+/* ---------- « Mireille, tranche ça » : questions de dispute et réponses en bulle ---------- */
 .tranche-btn{margin-top:16px;background:var(--bouton);color:#fff;border-radius:999px;padding:10px 20px;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .tranche-btn[aria-expanded=true]{background:#fff;color:var(--felt)}
 .tranche{scroll-margin-top:72px}
@@ -178,8 +178,8 @@ a.item:hover{border-color:var(--felt)}
 .bulle p{margin:0 0 10px}
 .bulle .var{padding-top:8px;border-top:1px dashed var(--douceL)}
 .bulle .src{font-size:14px;color:var(--soft)}
-.bulle .maxence{position:relative;width:44px;height:44px;border:2px solid #D9662F;overflow:hidden}
-.bulle .maxence img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bulle .mireille{position:relative;width:44px;height:44px;border:2px solid #D9662F;overflow:hidden}
+.bulle .mireille img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bulle .qui{display:block;font-size:13px;color:var(--soft);margin-bottom:2px}
 
 /* ================================================================ L'app selon l'appareil (gabarit commun de L'Établi)
@@ -196,7 +196,7 @@ a.item:hover{border-color:var(--felt)}
 .retour{display:inline-flex;align-items:center;min-height:44px;color:var(--felt);font-weight:700;text-decoration:none}
 :root[data-theme=dark] .retour{color:#F0A9A0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .retour{color:#F0A9A0}}
 
-/* Première visite : Maxence, la promesse, le bouton orange et l'exemple de partie */
+/* Première visite : Mireille, la promesse, le bouton orange et l'exemple de partie */
 .essai{background:var(--card);border-bottom:2px solid var(--line)}
 .essai-haut{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);grid-template-areas:"portrait texte" "portrait resultat";gap:18px 36px;align-items:center;max-width:1000px}
 .essai-portrait{grid-area:portrait;width:100%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:6px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:var(--douce)}
@@ -297,7 +297,7 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 @media (max-width:699px){.top{gap:4px}.top .logo{gap:6px}}
 
 /* ================================================================ Le design de l'app du Fanion (décembre 2026)
-   En-tête : symbole, nom et promesse, bouton « Mon compte » crème. Première visite : « MAXENCE — » en orange,
+   En-tête : symbole, nom et promesse, bouton « Mon compte » crème. Première visite : « MIREILLE — » en orange,
    bouton avec flèche, carte de résultat avec le symbole. Menu latéral : la marque en haut, l'entrée active soulignée d'orange. */
 .top{gap:10px;min-height:60px}
 .top .logo svg{width:36px;height:36px}
@@ -371,7 +371,7 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 @media(min-width:900px){.nav{top:64px}}
 @media (min-width:1100px){.menu-lateral,body.avec-detail .detail{top:64px;height:calc(100vh - 64px)}.cadre{min-height:calc(100vh - 64px)}}
 
-/* Maxence toujours présent : son visage en bas à droite (comme Samuel dans Le Fanion), une bulle pour dire un mot */
+/* Mireille toujours présente : son visage en bas à droite (comme Samuel dans Le Fanion), une bulle pour dire un mot */
 .mx-coin{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:flex-end;gap:8px;max-width:calc(100vw - 28px)}
 .mx-coin[hidden],.mx-dit[hidden]{display:none}
 .mx-mini{width:64px;height:64px;min-height:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 6px 18px rgba(0,0,0,.25);background:var(--douce);padding:0;cursor:pointer;flex:none;overflow:hidden}
@@ -389,7 +389,7 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 @media print{.mx-coin{display:none}}
 .mx-go{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--bouton);cursor:pointer;text-decoration:underline}
 
-/* La barre du haut comme Le Fanion : toujours le logo, le visage de Maxence, le nom et une phrase (promesse, ou salut sur l'accueil) */
+/* La barre du haut comme Le Fanion : toujours le logo, le visage de Mireille, le nom et une phrase (promesse, ou salut sur l'accueil) */
 .ent-visage{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--douce);border:2px solid rgb(250 243 230 / .7)}
 .top .ent-promesse{display:block!important;opacity:.92}
 .top .logo{gap:10px}
@@ -431,7 +431,7 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 .t-j{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--douce);font-weight:600}
 .t-place{font:inherit;font-size:13px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:2px 6px}
 
-/* Banque de jeux (comme la banque de terrains du Fanion) : cartes, demandes, fiche proposée par Maxence */
+/* Banque de jeux (comme la banque de terrains du Fanion) : cartes, demandes, fiche proposée par Mireille */
 .banque-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .banque-tete .btn{min-height:48px}
 .jc-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:6px}

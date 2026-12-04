@@ -184,7 +184,7 @@ const ICO = {
   banque: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/></svg>`,
 };
 // « L'app selon l'appareil » (gabarit commun de L'Établi) : les onglets du téléphone et de l'iPad, dans l'ordre. Compte toujours en dernier.
-if (window.Aide) Aide.regler({ app: "La Donne", source: "app.ladonne.ai", marque: "#89111E", tu: true, portrait: "https://compte.letabli.ai/personnages/maxence.webp" });
+if (window.Aide) Aide.regler({ app: "La Donne", source: "app.ladonne.ai", marque: "#89111E", tu: true, portrait: "img/mireille.webp" });
 const ENTREES = [["accueil", "#", "Accueil"], ["parties", "#parties", "Parties"], ["jeux", "#jeux", "Jeux"], ["soirees", "#soirees", "Soirées"], ["compte", "#groupe", "Groupes"]];
 // Ordinateur : le menu de gauche comme celui du Fanion : Accueil, la Banque (Joueurs, Jeux) qui s'ouvre d'un clic, puis Groupes et Soirées (Parties retiré du menu à la demande de Francois, 2 décembre 2026 ; les parties restent sur l'accueil et les onglets du téléphone).
 const FLECHE = `<svg class="ml-fleche" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -194,7 +194,7 @@ const MENU_GAUCHE = () => `${lienEntree(ENTREES[0])}<div class="ml-section" id="
 const AIDES = `<button type="button" class="aide-ico" data-aide="idee" aria-label="Une idée?" title="Une idée?"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="aide-ico" data-aide="question" aria-label="Questions et pépins" title="Questions et pépins"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg></button>`;
 const lienEntree = ([k, h, t]) => `<a href="${h}" data-tab="${k}">${k === "soirees" ? `<span class="pt">${ICO[k]}<i class="badge" hidden></i></span>` : ICO[k]}<span>${t}</span></a>`;
 function coquille() {
-  document.body.insertAdjacentHTML("afterbegin", `<header class="top"><a class="logo" href="#" aria-label="La Donne, accueil"><span class="ent-symbole" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><g><g transform="rotate(14 44 34)"><rect x="30" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><path d="M43 26c-3 4-6 6-6 9a3 3 0 0 0 5 2l-1 4h4l-1-4a3 3 0 0 0 5-2c0-3-3-5-6-9z" fill="#89111E"/></g><g transform="rotate(-10 22 32)"><rect x="8" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><text x="12" y="23" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#89111E">A</text><path d="M21 42c-4-3-8-6-8-10a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 4-4 7-8 10z" fill="#89111E"/></g></g></svg></span><img class="ent-visage" id="entVisage" src="https://compte.letabli.ai/personnages/maxence.webp" alt="" width="40" height="40"><span class="ent-id"><span class="ent-nom">La Donne</span><span class="ent-promesse" id="entPromesse">Les règles en deux minutes, la soirée en prime.</span></span></a><span class="grp" id="grpNom"></span><span class="aides aides-haut">${AIDES}</span><nav class="nav-entete" aria-label="Sections">${ENTREES.map(lienEntree).join("")}</nav><button type="button" class="rond" data-hai-porte aria-label="Votre compte" title="Votre compte"><span class="initiales" data-initiales></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>`);
+  document.body.insertAdjacentHTML("afterbegin", `<header class="top"><a class="logo" href="#" aria-label="La Donne, accueil"><span class="ent-symbole" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><g><g transform="rotate(14 44 34)"><rect x="30" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><path d="M43 26c-3 4-6 6-6 9a3 3 0 0 0 5 2l-1 4h4l-1-4a3 3 0 0 0 5-2c0-3-3-5-6-9z" fill="#89111E"/></g><g transform="rotate(-10 22 32)"><rect x="8" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><text x="12" y="23" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#89111E">A</text><path d="M21 42c-4-3-8-6-8-10a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 4-4 7-8 10z" fill="#89111E"/></g></g></svg></span><img class="ent-visage" id="entVisage" src="img/mireille.webp" alt="" width="40" height="40"><span class="ent-id"><span class="ent-nom">La Donne</span><span class="ent-promesse" id="entPromesse">Les règles en deux minutes, la soirée en prime.</span></span></a><span class="grp" id="grpNom"></span><span class="aides aides-haut">${AIDES}</span><nav class="nav-entete" aria-label="Sections">${ENTREES.map(lienEntree).join("")}</nav><button type="button" class="rond" data-hai-porte aria-label="Votre compte" title="Votre compte"><span class="initiales" data-initiales></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>`);
   // Ordinateur : menu latéral à gauche, espace de travail au centre, détail à droite. iPad paysage : liste des parties à gauche.
   app.insertAdjacentHTML("beforebegin", `<div class="cadre"><nav class="menu-lateral" aria-label="Sections"><a class="ml-marque" href="#"><b>La Donne</b><i>Fait à L’Établi</i></a>${MENU_GAUCHE()}</nav><nav class="liste-parties" id="listeParties" aria-label="Parties en cours"></nav></div>`);
   $(".cadre").append(app);
@@ -230,7 +230,7 @@ function majOnglets() {
 
 /* ---------- Écran : connexion requise ---------- */
 // Réglages de l'écran « Mets La Donne sur ton écran d'accueil » (installer.js, commun à L'Établi).
-const INSTALLER = { nom: "La Donne", personnage: "Maxence", portrait: "https://compte.letabli.ai/personnages/maxence.webp", marque: "#89111E", douce: "#EBD6CC", tu: true };
+const INSTALLER = { nom: "La Donne", personnage: "Mireille", portrait: "img/mireille.webp", marque: "#89111E", douce: "#EBD6CC", tu: true };
 function ecranConnexion(titre, texte) {
   app.innerHTML = `<div class="felt band"><div class="in"><h1>${esc(titre)}</h1><p class="lede">${esc(texte)}</p></div></div>
   <div class="band"><div class="in"><div class="sec"><h2>Un seul compte pour toutes les apps de L’Établi</h2>
@@ -255,7 +255,7 @@ function liste() { const q = F.q.toLowerCase(); return all().filter((g) => (F.ki
 const cartes = () => { const l = liste(); return l.length ? l.map((g) => `<a class="game" href="#${g.id}">${icon(g.kind)}<span><b>${esc(g.name)}${g.user ? '<span class="tag">Ajouté</span>' : ""}</b><small>${g.kind} · ${nbJoueurs(g)} joueurs · ${g.time}</small></span></a>`).join("") + `<a class="add" href="#ajouter">+ Ajouter un jeu</a>` : `<div class="empty">Aucun jeu ne correspond. <a href="#ajouter">Ajoutez-le !</a></div>`; };
 /* ---------- Parties : le carnet de points de chaque jeu (gardé sur l'appareil) ---------- */
 // Une partie = le carnet « rj-<jeu> » qui a au moins un joueur. Les totaux sont de simples additions : aucun calcul par l'IA.
-const MAXENCE = INSTALLER.portrait;
+const MIREILLE = INSTALLER.portrait;
 const carnet = (g) => store.get("rj-" + g.id, { p: [], r: [] });
 const totaux = (d) => d.p.map((_, j) => d.r.reduce((s, r) => s + (+r[j] || 0), 0));
 const parties = () => all().filter((g) => g.score).map((g) => ({ g, d: carnet(g) })).filter((x) => x.d.p.length);
@@ -268,7 +268,7 @@ const lignePartie = ({ g, d }, choisi) => { const m = meneurs(g, d);
 function ecranParties() {
   const l = parties();
   app.innerHTML = `<div class="band"><div class="in"><h1>Parties</h1>
-  ${l.length ? `<div class="liste-cartes">${l.map((x) => lignePartie(x)).join("")}</div>` : `<div class="bulle"><span class="ini maxence" aria-hidden="true">M<img src="${MAXENCE}" alt="" onerror="this.remove()"></span><div><b class="qui">Maxence</b><p>Choisis un jeu, puis ajoute les joueurs dans son carnet de points. Je fais les additions, tu joues.</p></div></div>`}
+  ${l.length ? `<div class="liste-cartes">${l.map((x) => lignePartie(x)).join("")}</div>` : `<div class="bulle"><span class="ini mireille" aria-hidden="true">M<img src="${MIREILLE}" alt="" onerror="this.remove()"></span><div><b class="qui">Mireille</b><p>Choisis un jeu, puis ajoute les joueurs dans son carnet de points. Je fais les additions, tu joues.</p></div></div>`}
   <p style="margin-top:18px"><a class="btn ghost" href="#">Commencer une partie : choisir un jeu</a></p></div></div>`;
 }
 function ecranPartie(g) {
@@ -310,7 +310,7 @@ const doublons = () => { const vus = {}, d = new Set(); S.joueurs.forEach((j) =>
 /* ---------- Banque de jeux (comme la banque de terrains du Fanion, 2 décembre 2026) ----------
    Chaque jeu est une carte : photo, descriptif, chiffres et étiquettes. Un organisateur demande l'ajout d'un nouveau jeu
    (nom, site de l'éditeur, photos du livret) : la demande va dans la table jeux_proposes. L'équipe (admins) l'approuve
-   en écrivant les règles, puis Maxence (fonction fiche-jeu, IA) prépare un descriptif et une photo avec leur source :
+   en écrivant les règles, puis Mireille (fonction fiche-jeu, IA) prépare un descriptif et une photo avec leur source :
    rien ne s'affiche aux joueurs avant que l'équipe accepte la fiche. */
 S.demandesJ = []; S.estAdmin = false;
 async function chargerDemandes() {
@@ -345,25 +345,25 @@ async function preparerFiche(g) {
     const r = await fetch(C.supabaseUrl + "/functions/v1/fiche-jeu", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + jeton }, body: JSON.stringify({ nom: g.name, site: g.raw.site || "" }) });
     const f = await r.json().catch(() => ({})); if (!r.ok) throw new Error(f.erreur || "Erreur " + r.status);
     await enregistrerJeu({ ...g.raw, ficheProposee: { ...f, cree: Date.now() } });
-    toast(`Maxence propose ${f.photo && f.descriptif ? "une photo et un descriptif" : f.photo ? "une photo" : "un descriptif"} pour « ${g.name} » : à accepter dans Banque › Jeux.`);
-  } catch (e) { toast("Maxence n’a pas pu préparer la fiche : " + e.message); }
+    toast(`Mireille propose ${f.photo && f.descriptif ? "une photo et un descriptif" : f.photo ? "une photo" : "un descriptif"} pour « ${g.name} » : à accepter dans Banque › Jeux.`);
+  } catch (e) { toast("Mireille n’a pas pu préparer la fiche : " + e.message); }
   if (location.hash.slice(1) === "jeux") ecranBanqueJeux();
 }
 function carteJeu(g) {
   const x = g.raw || {}, fp = x.ficheProposee, adm = S.estAdmin && g.user;
   const lien = x.site ? (/^https?:/i.test(x.site) ? x.site : "https://" + x.site) : "";
-  const tags = [g.user ? "Partagé par un joueur" : "", g.tranche ? "Maxence tranche" : "", g.score ? "Carnet de points" : "", SCN[g.id] ? "En animation" : ""].filter(Boolean);
+  const tags = [g.user ? "Partagé par un joueur" : "", g.tranche ? "Mireille tranche" : "", g.score ? "Carnet de points" : "", SCN[g.id] ? "En animation" : ""].filter(Boolean);
   return `<article class="jc">
     ${x.photo ? `<img class="jc-photo" src="${esc(x.photo)}" alt="${esc(g.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'jc-photo jc-vide'}))">` : `<div class="jc-photo jc-vide" aria-hidden="true">${icon(g.kind)}</div>`}
     <div class="jc-corps"><div class="jc-haut"><h3>${esc(g.name)}</h3><span class="soft">${esc(g.kind)}</span></div>
     <p class="jc-desc">${esc(x.descriptif || g.quick || "")}</p>
     ${x.photo && x.photoSource && x.photoSource.page ? `<a class="jc-credit" href="${esc(x.photoSource.page)}" target="_blank" rel="noopener">Photo : ${esc(x.photoSource.credit || "source")}</a>` : ""}
-    ${adm && fp ? `<div class="jc-fiche"><b>Fiche proposée par Maxence</b>${fp.descriptif ? `<p>${esc(fp.descriptif)}</p>` : ""}${fp.photo ? `<img src="${esc(fp.photo.url)}" alt="Photo proposée"><small>Photo : ${esc(fp.photo.credit || fp.photo.page || "")}</small>` : ""}${(fp.sources || []).length ? `<small>Sources : ${fp.sources.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener">${esc(new URL(s).hostname)}</a>`).join(", ")}</small>` : ""}${fp.notes ? `<small>${esc(fp.notes)}</small>` : ""}
+    ${adm && fp ? `<div class="jc-fiche"><b>Fiche proposée par Mireille</b>${fp.descriptif ? `<p>${esc(fp.descriptif)}</p>` : ""}${fp.photo ? `<img src="${esc(fp.photo.url)}" alt="Photo proposée"><small>Photo : ${esc(fp.photo.credit || fp.photo.page || "")}</small>` : ""}${(fp.sources || []).length ? `<small>Sources : ${fp.sources.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener">${esc(new URL(s).hostname)}</a>`).join(", ")}</small>` : ""}${fp.notes ? `<small>${esc(fp.notes)}</small>` : ""}
       <div class="row"><button class="btn sm go" data-act="fiche-ok" data-id="${esc(x.id)}">Accepter</button><button class="btn sm ghost" data-act="fiche-non" data-id="${esc(x.id)}">Refuser</button></div></div>` : ""}
     <div class="jc-chiffres"><span><b>${nbJoueurs(g)}</b> joueurs</span><span><b>${g.time}</b></span></div>
     ${g.gear && g.gear !== "—" ? `<p class="jc-mat">${esc(g.gear)}</p>` : ""}
     <div class="jc-tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-    <div class="jc-actions"><a class="btn sm go" href="#${g.id}">Voir les règles</a>${lien ? `<a class="btn sm ghost" href="${esc(lien)}" target="_blank" rel="noopener">Site de l’éditeur</a>` : ""}${adm && !fp && !x.descriptif ? `<button class="btn sm ghost" data-act="fiche-prep" data-id="${esc(x.id)}">Maxence prépare la fiche</button>` : ""}</div></div>
+    <div class="jc-actions"><a class="btn sm go" href="#${g.id}">Voir les règles</a>${lien ? `<a class="btn sm ghost" href="${esc(lien)}" target="_blank" rel="noopener">Site de l’éditeur</a>` : ""}${adm && !fp && !x.descriptif ? `<button class="btn sm ghost" data-act="fiche-prep" data-id="${esc(x.id)}">Mireille prépare la fiche</button>` : ""}</div></div>
   </article>`;
 }
 function ecranBanqueJeux() {
@@ -399,7 +399,7 @@ async function banqueJeuxAction(act, el) {
     if (act === "demande-refuser" && d) { if (confirmer !== act + id) { confirmer = act + id; ecranBanqueJeux(); return; } confirmer = null; await decider(d, "refuse"); toast("Demande refusée."); ecranBanqueJeux(); return; }
     if (act === "demande-effacer" && d) { if (confirmer !== act + id) { confirmer = act + id; ecranBanqueJeux(); return; } confirmer = null;
       const { error } = await S.sb.from("jeux_proposes").delete().eq("id", id); if (error) throw error; S.demandesJ = S.demandesJ.filter((x) => x.id !== id); ecranBanqueJeux(); return; }
-    if (act === "fiche-prep" && g) { el.disabled = true; el.textContent = "Maxence cherche…"; await preparerFiche(g); return; }
+    if (act === "fiche-prep" && g) { el.disabled = true; el.textContent = "Mireille cherche…"; await preparerFiche(g); return; }
     if (act === "fiche-ok" && g && g.raw.ficheProposee) { const fp = g.raw.ficheProposee, { ficheProposee, ...reste } = g.raw;
       await enregistrerJeu({ ...reste, descriptif: fp.descriptif || reste.descriptif || "", ...(fp.photo ? { photo: fp.photo.url, photoSource: { page: fp.photo.page, credit: fp.photo.credit } } : {}) }); toast("Fiche acceptée."); ecranBanqueJeux(); return; }
     if (act === "fiche-non" && g) { const { ficheProposee, ...reste } = g.raw; await enregistrerJeu(reste); ecranBanqueJeux(); return; }
@@ -535,10 +535,10 @@ function accueil() {
   const banque = location.hash.slice(1) === "jeux";   // « Banque › Jeux » : le catalogue seul
   const prochaine = S.soirees.filter(aVenir).sort((a, b) => prochaineDate(a).localeCompare(prochaineDate(b)))[0];
   const enCours = parties();
-  // Première visite (sans compte, sans partie) : la promesse, Maxence et le bouton d'essai d'abord, puis les jeux (règles ouvertes à tous).
+  // Première visite (sans compte, sans partie) : la promesse, Mireille et le bouton d'essai d'abord, puis les jeux (règles ouvertes à tous).
   const haut = banque ? `<div class="band haut-retour"><div class="in"><h1>Banque de jeux</h1><p class="soft">Les 27 jeux de La Donne et ceux que les joueurs ont partagés. Les règles sont ouvertes à tous.</p></div></div>` : premiereVisite() ? `<section class="essai band"><div class="in essai-haut">
-    <img class="essai-portrait" src="${MAXENCE}" alt="Maxence" width="260" height="260">
-    <div class="essai-texte"><span class="essai-nom">Maxence</span><h1>Les règles en deux minutes, la soirée en prime.</h1>
+    <img class="essai-portrait" src="${MIREILLE}" alt="Mireille" width="260" height="260">
+    <div class="essai-texte"><span class="essai-nom">Mireille</span><h1>Les règles en deux minutes, la soirée en prime.</h1>
       <p>Retrouve les règles de 27 jeux et garde le pointage de la partie au même endroit. Sans compte, sans rien installer.</p>
       <button class="btn-essai" data-act="essai">Essayer le pointage <span aria-hidden="true">→</span></button></div>
     <div class="carte-resultat"><img class="cr-icone" src="icons/icon.svg" alt="" width="40" height="40"><div><div class="etiq">Résultat (exemple)</div><div class="quoi">Partie de Rami prête</div><div class="meta"><span>3 joueurs · Manche 3</span><span>Règles et pointage au même endroit</span></div></div></div>
@@ -568,14 +568,14 @@ function pad(g) { if (!g.score) return ""; const d = store.get("rj-" + g.id, { p
   <tfoot><tr><td>Total</td>${tot.map((t) => `<td class="${t === best ? "lead" : ""}">${t}</td>`).join("")}</tr></tfoot></table></div>
   ${lead ? `<p class="leader">En tête : ${lead.map(esc).join(" et ")}</p>` : ""}
   <div class="row" style="margin:12px 0 14px"><button class="go" id="addr">Ajouter la manche</button>${d.r.length ? `<button id="undo">Annuler la dernière</button>` : ""}<button id="clr">${confirmClear ? "Vraiment tout effacer ?" : "Nouvelle partie"}</button></div>` : '<p class="soft" style="margin-top:10px">Ajoutez au moins deux joueurs.</p>'}</div>`; }
-// « Maxence, tranche ça » : les questions qui causent des disputes, avec la réponse préparée dans jeux.js (TRANCHE).
+// « Mireille, tranche ça » : les questions qui causent des disputes, avec la réponse préparée dans jeux.js (TRANCHE).
 function tranche(g) { if (!g.tranche || g.user) return "";
-  return `<section class="sec tranche" id="tranche" hidden><h2>Maxence tranche</h2><p class="soft">Touchez la question qui fait débat à la table.</p>
-  ${g.tranche.map((t) => `<details class="qr"><summary>${esc(t.q)}</summary><div class="bulle"><span class="ini maxence" aria-hidden="true">M<img src="https://compte.letabli.ai/personnages/maxence.webp" alt="" loading="lazy" onerror="this.remove()"></span><div><b class="qui">Maxence</b><p>${esc(t.r)}</p>${t.variante ? `<p class="var">${esc(t.variante)}</p>` : ""}<p class="src">Source : ${esc(t.source)}</p></div></div></details>`).join("")}</section>`; }
+  return `<section class="sec tranche" id="tranche" hidden><h2>Mireille tranche</h2><p class="soft">Touchez la question qui fait débat à la table.</p>
+  ${g.tranche.map((t) => `<details class="qr"><summary>${esc(t.q)}</summary><div class="bulle"><span class="ini mireille" aria-hidden="true">M<img src="img/mireille.webp" alt="" loading="lazy" onerror="this.remove()"></span><div><b class="qui">Mireille</b><p>${esc(t.r)}</p>${t.variante ? `<p class="var">${esc(t.variante)}</p>` : ""}<p class="src">Source : ${esc(t.source)}</p></div></div></details>`).join("")}</section>`; }
 function fiche(g) { const secs = g.s.map(([t]) => t);
   app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="#">← Tous les jeux</a><h1 style="margin-top:6px">${esc(g.name)}</h1>
   <div class="facts"><div><span>Joueurs</span>${g.min === g.max ? g.min : g.min + " à " + g.max}</div><div><span>Durée</span>${g.time}</div><div><span>Matériel</span>${esc(g.gear)}</div></div>
-  <p class="quick">${esc(g.quick)}</p>${g.tranche && !g.user ? `<button class="tranche-btn" data-act="tranche" aria-expanded="false" aria-controls="tranche">Maxence, tranche ça</button>` : ""}${g.user ? `<p class="by">Ajouté par ${esc(g.author || "un joueur")}</p>` : ""}</div></div>
+  <p class="quick">${esc(g.quick)}</p>${g.tranche && !g.user ? `<button class="tranche-btn" data-act="tranche" aria-expanded="false" aria-controls="tranche">Mireille, tranche ça</button>` : ""}${g.user ? `<p class="by">Ajouté par ${esc(g.author || "un joueur")}</p>` : ""}</div></div>
   <nav class="nav scroll" aria-label="Sections">${SCN[g.id] ? `<a href="#${g.id}" data-go="animation">Animation</a>` : ""}${secs.map((t) => `<a href="#${g.id}" data-go="${slug(t)}">${esc(t)}</a>`).join("")}${g.score ? `<a href="#${g.id}" data-go="points">Points</a>` : ""}</nav>
   <div class="band"><div class="in">${mine(g) ? `<div class="row" style="margin-bottom:14px"><a class="btnl" href="#modifier-${g.id}">Modifier</a><button id="delg">${editConfirm ? "Vraiment supprimer ?" : "Supprimer"}</button></div>` : ""}
   ${S.lien ? `<div class="row" style="margin-bottom:14px"><a class="btn go" href="#nouvelle-soiree?jeu=${encodeURIComponent(g.id)}">Organiser une soirée de ${esc(g.name)}</a></div>` : ""}
@@ -608,13 +608,13 @@ function formJeu(g) { const dm = !g && demandeCourante(); const r = g ? g.raw : 
   <button class="go big2">${g ? "Enregistrer" : "Ajouter le jeu"}</button></form></div></div>`;
   $("#fn").focus(); }
 async function soumettreJeu() { const v = (id) => document.getElementById(id).value; const old = courant();
-  // On garde ce qui n'est pas dans le formulaire (descriptif, photo et fiche de Maxence de la banque de jeux)
+  // On garde ce qui n'est pas dans le formulaire (descriptif, photo et fiche de Mireille de la banque de jeux)
   const dm = demandeCourante();
   const raw = { ...(old && old.user ? old.raw : {}), id: old && old.user ? old.raw.id : nouvelId("j"), site: v("fsite").trim(), ...(dm ? { demande: dm.id } : {}), name: v("fn").trim(), kind: v("fk"), min: clampN(v("fmin"), 2), max: clampN(v("fmax"), 6), time: v("ft").trim(), gear: v("fg").trim(), quick: v("fq").trim(), setup: v("fs"), play: v("fp"), end: v("fe"), tip: v("fa").trim(), score: v("fsc") || null, author: v("fau").trim() };
   if (!raw.name || !raw.quick || !raw.play.trim()) { $("#fmsg").textContent = "Il faut au moins un nom, une phrase de résumé et le déroulement."; return; }
   const btn = $("#gform button.go"); btn.disabled = true; btn.textContent = "Enregistrement…";
   try { await enregistrerJeu(raw);
-    // Une demande de la banque de jeux devient un jeu : la demande est approuvée, puis Maxence prépare la fiche (équipe)
+    // Une demande de la banque de jeux devient un jeu : la demande est approuvée, puis Mireille prépare la fiche (équipe)
     if (dm) { await decider(dm, "approuve", { jeuId: raw.id }); const g = S.remote.find((x) => x.raw.id === raw.id); if (g && S.estAdmin) preparerFiche(g); }
     location.hash = "u-" + raw.id.replace(/[^A-Za-z0-9-]/g, ""); }
   catch (e) { btn.disabled = false; btn.textContent = "Réessayer"; $("#fmsg").textContent = erreurTexte(e); } }
@@ -914,10 +914,10 @@ function route(garder) {
   else if (base.startsWith("modifier-")) { const g = jeuParId(base.slice(9)); g && mine(g) ? formJeu(g) : accueil(); }
   else { const g = jeuParId(base); P = { g: g || null, k: 0, timer: null }; g ? (fiche(g), SCN[g.id] && draw()) : accueil(); }
   if (!garder) window.scrollTo(0, 0);
-  majMaxence();
+  majMireille();
   majBarre();
 }
-// La barre du haut, comme celle du Fanion : toujours le symbole, le visage de Maxence, le nom et une phrase.
+// La barre du haut, comme celle du Fanion : toujours le symbole, le visage de Mireille, le nom et une phrase.
 // Sur l'accueil (au retour), la phrase devient un salut ; ailleurs, la promesse.
 function majBarre() {
   const v = $("#entVisage"), p = $("#entPromesse"); if (!v || !p) return;
@@ -928,14 +928,14 @@ function majBarre() {
   p.innerHTML = accueilRetour ? `Salut${prenom ? " " + esc(prenom) : ""} ! C’est à qui la donne ?` : "Les règles en deux minutes<span class=\"pr-suite\">, la soirée en prime</span>.";
 }
 
-/* ---------- Maxence toujours présent (comme Samuel dans Le Fanion et Catherine dans Le Commis) ----------
-   Son visage dans le coin en bas à droite ; il dit bonjour une fois par visite sur l'accueil, et on le touche pour avoir de l'aide.
-   Pas d'IA : il montre où aller (« Maxence, tranche ça » sur la fiche d'un jeu, le pointage dans Parties). */
+/* ---------- Mireille toujours présente (comme Samuel dans Le Fanion et Catherine dans Le Commis) ----------
+   Son visage dans le coin en bas à droite ; elle dit bonjour une fois par visite sur l'accueil, et on le touche pour avoir de l'aide.
+   Pas d'IA : elle montre où aller (« Mireille, tranche ça » sur la fiche d'un jeu, le pointage dans Parties). */
 let mx = null;
-function presenceMaxence() {
+function presenceMireille() {
   if (mx) return mx;
   const box = document.createElement("div"); box.className = "mx-coin";
-  box.innerHTML = `<div class="mx-dit" role="status" hidden></div><button type="button" class="mx-mini" aria-label="Parler à Maxence, ton guide"><img src="${MAXENCE}" alt="" width="64" height="64" decoding="async"></button>`;
+  box.innerHTML = `<div class="mx-dit" role="status" hidden></div><button type="button" class="mx-mini" aria-label="Parler à Mireille, ta guide"><img src="${MIREILLE}" alt="" width="64" height="64" decoding="async"></button>`;
   document.body.appendChild(box);
   const dit = box.querySelector(".mx-dit");
   let minuterie = null;
@@ -948,32 +948,32 @@ function presenceMaxence() {
     const go = dit.querySelector(".mx-go"); if (go) go.onclick = () => { taire(); if (m.action) m.action(); };
     if (m.duree) minuterie = setTimeout(taire, m.duree);
   };
-  box.querySelector(".mx-mini").onclick = () => (dit.hidden ? dire(aideMaxence()) : taire());
+  box.querySelector(".mx-mini").onclick = () => (dit.hidden ? dire(aideMireille()) : taire());
   mx = { box, dire, taire };
   return mx;
 }
-function aideMaxence() {
+function aideMireille() {
   const h = location.hash.slice(1), g = jeuParId(h);
-  if (g && g.tranche) return { titre: "Une dispute à la table ?", texte: `Touche « Maxence, tranche ça » : je te donne la règle officielle du ${g.name}, avec sa source.`, bouton: "Voir les questions", action: () => { const b = $(".tranche-btn"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); else $("#tranche")?.scrollIntoView(); } };
+  if (g && g.tranche) return { titre: "Une dispute à la table ?", texte: `Touche « Mireille, tranche ça » : je te donne la règle officielle du ${g.name}, avec sa source.`, bouton: "Voir les questions", action: () => { const b = $(".tranche-btn"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); else $("#tranche")?.scrollIntoView(); } };
   if (g) return { titre: "Besoin d’un rappel ?", texte: `Regarde l’animation : le ${g.name} y est expliqué étape par étape.`, bouton: "Voir l’animation", action: () => $("#animation")?.scrollIntoView() };
   if (/^partie/.test(h)) return { titre: "Je fais les additions.", texte: "Inscris les points de chacun, puis touche « Ajouter une manche ». Tu joues, je compte." };
-  return { titre: "Salut, c’est Maxence !", texte: "Choisis un jeu : je t’explique les règles en deux minutes. Et s’il y a une dispute, je tranche.", bouton: "Voir les jeux", lien: "#jeux" };
+  return { titre: "Salut, c’est Mireille !", texte: "Choisis un jeu : je t’explique les règles en deux minutes. Et s’il y a une dispute, je tranche.", bouton: "Voir les jeux", lien: "#jeux" };
 }
-function salutMaxence() {
+function salutMireille() {
   const heure = new Date().getHours(), salut = heure < 12 ? "Bonjour" : heure < 18 ? "Bon après-midi" : "Bonsoir";
   const enCours = parties()[0], aRepondre = S.soirees.filter(sansReponse)[0];
   if (aRepondre) return { titre: `${salut} !`, texte: "Une soirée attend ta réponse.", bouton: "Répondre", lien: `#soiree-${aRepondre.id}`, duree: 9000 };
   if (enCours) return { titre: `${salut} !`, texte: `Ta partie de ${enCours.g.name} t’attend.`, bouton: "Reprendre la partie", lien: `#partie-${enCours.g.id}`, duree: 9000 };
   return { titre: `${salut} !`, texte: "Quel jeu ce soir ?", bouton: "Voir les jeux", lien: "#jeux", duree: 9000 };
 }
-function majMaxence() {
-  const p = presenceMaxence();
-  // À la première visite, Maxence est déjà en grand au centre : pas de deuxième visage dans le coin
+function majMireille() {
+  const p = presenceMireille();
+  // À la première visite, Mireille est déjà en grand au centre : pas de deuxième visage dans le coin
   const cacher = document.body.dataset.vue === "essai";
   p.box.hidden = cacher; if (cacher) { p.taire(); return; }
   if (!location.hash.slice(1) && S.pret) {
-    let deja = false; try { deja = !!sessionStorage.getItem("donne.maxence.salut"); sessionStorage.setItem("donne.maxence.salut", "1"); } catch (e) { deja = true; }
-    if (!deja) setTimeout(() => { if (!location.hash.slice(1) && !document.getElementById("inst")) p.dire(salutMaxence()); }, 1200);
+    let deja = false; try { deja = !!sessionStorage.getItem("donne.mireille.salut"); sessionStorage.setItem("donne.mireille.salut", "1"); } catch (e) { deja = true; }
+    if (!deja) setTimeout(() => { if (!location.hash.slice(1) && !document.getElementById("inst")) p.dire(salutMireille()); }, 1200);
   }
 }
 
@@ -1051,7 +1051,7 @@ addEventListener("hashchange", () => { S.sel = null; S.importJ = null; route(); 
   route();
   const jeuxP = chargerJeux().then(() => { const h = location.hash.slice(1); if (!h || h.startsWith("u-")) route(true); });
   let r = { session: null };
-  // « Résultat d'abord » (règle commune de L'Établi) : les règles et « Maxence, tranche ça » s'ouvrent sans compte ni installation.
+  // « Résultat d'abord » (règle commune de L'Établi) : les règles et « Mireille, tranche ça » s'ouvrent sans compte ni installation.
   // Le compte se demande quand on veut garder quelque chose (groupe, soirées, règles partagées). L'ami invité par texto
   // (?joueur=) va droit à la connexion, comme avant. Si la personne s'est déjà connectée ici, le compte suit tout seul.
   try { r = await HoldingAI.demarrer({ obligatoire: !!invite }); } catch (e) { r = { session: null, erreur: e }; }
@@ -1073,7 +1073,7 @@ addEventListener("hashchange", () => { S.sel = null; S.importJ = null; route(); 
   // Avec un compte, sur téléphone, l'app s'utilise depuis l'écran d'accueil. L'invité et le retour de connexion passent toujours.
   if (S.session && !Installer.verifier({ ...INSTALLER, exception: !!invite || retour })) { app.innerHTML = ""; return; }
   window.HOLDINGAI_PORTE = Object.assign(window.HOLDINGAI_PORTE || {}, {
-    app: "la-donne", nomApp: "La Donne", personnage: "Maxence",
+    app: "la-donne", nomApp: "La Donne", personnage: "Mireille",
     connecte: !!r.session, prenom: r.session ? r.session.nom : "",
     surDeconnexion: () => { HoldingAI.deconnexion(); location.reload(); },
   });

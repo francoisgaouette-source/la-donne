@@ -264,7 +264,7 @@ tip:"Au dernier tour, une frimée ou un joker qui ne sert à rien ? Défausse-le
 
 ];
 
-// « Maxence, tranche ça » : les questions qui causent des disputes à la table, avec la réponse préparée d'avance.
+// « Mireille, tranche ça » : les questions qui causent des disputes à la table, avec la réponse préparée d'avance.
 // Chaque réponse a été vérifiée dans le livret officiel de l'éditeur (ou, pour les jeux traditionnels, dans la règle classique).
 // q = question, r = la règle, source = d'où vient la règle, variante = ce que beaucoup de tables jouent quand même (facultatif).
 window.TRANCHE={

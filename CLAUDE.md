@@ -1,6 +1,6 @@
 # La Donne — consignes pour Claude Code
 
-La Donne (app.ladonne.ai) : les règles des jeux de cartes, de dominos, de dés et de société, expliquées en deux minutes et en animation, puis on invite les amis et on fixe la soirée de jeux. Personnage : **Maxence**.
+La Donne (app.ladonne.ai) : les règles des jeux de cartes, de dominos, de dés et de société, expliquées en deux minutes et en animation, puis on invite les amis et on fixe la soirée de jeux. Personnage : **Mireille** (remplace Maxence depuis le 4 décembre 2026 ; portrait servi par l'app : `img/mireille.webp`, et par le site : `site/img/mireille.webp`).
 
 Le dépôt s'appelle `la-donne` (autrefois `le-tapis`), et le projet Supabase « Le Tapis » (`uwfnwnreohdyaxainvna`) : ce sont des noms techniques. Le nom de l'app est **La Donne**, jamais « Le Tapis » dans ce que les gens voient.
 
