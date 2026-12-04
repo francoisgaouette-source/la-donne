@@ -499,7 +499,7 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 .top .aide-ico{border:0;background:none;padding:0;cursor:pointer;color:inherit;opacity:.9}
 .top .aide-ico:hover{opacity:1}
 .top .aide-ico:focus-visible,.rond:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.rond{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid rgb(250 243 230 / .55);background:rgb(250 243 230 / .12);color:#FAF3E6;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer;padding:0}
+.rond{flex:none;text-decoration:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid rgb(250 243 230 / .55);background:rgb(250 243 230 / .12);color:#FAF3E6;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer;padding:0}
 .rond:hover{background:rgb(250 243 230 / .22)}
 .rond .initiales:empty{display:none}
 .rond .initiales:not(:empty)+svg{display:none}
