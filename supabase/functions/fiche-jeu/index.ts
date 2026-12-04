@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
   if (adm.data !== true) return repondre({ erreur: "Réservé à l’équipe de La Donne." }, 403);
 
   const cle = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!cle) return repondre({ erreur: "Mireille n’est pas encore activé : la clé Anthropic manque dans les secrets du projet." }, 503);
+  if (!cle) return repondre({ erreur: "Mireille n’est pas encore activée : la clé Anthropic manque dans les secrets du projet." }, 503);
 
   let corps: { nom?: string; site?: string; editeur?: string };
   try { corps = await req.json(); } catch { return repondre({ erreur: "demande illisible" }, 400); }
