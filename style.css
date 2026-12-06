@@ -281,7 +281,7 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 .top .logo{min-height:44px}
 .top .hai-porte-btn{width:44px;height:44px}
 @media(min-width:900px){.nav{top:60px}}
-/* Les deux icônes communes (Une idée? · Questions et pépins) : icône seule, sans fond, cible de 44 px */
+/* Les deux icônes communes (Une idée? · Questions et problèmes) : icône seule, sans fond, cible de 44 px */
 .aides{display:flex;align-items:center;flex:none}
 .aide-ico{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;color:inherit;text-decoration:none}
 .top .aide-ico:hover,.menu-lateral .aide-ico:hover{background:rgb(250 243 230 / .12)}
