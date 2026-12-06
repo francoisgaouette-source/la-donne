@@ -107,7 +107,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .top .logo svg{width:32px;height:32px;flex:none}
 .top .grp{font-size:14px;opacity:.85;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hai-porte-btn{width:40px;height:40px;border-radius:50%;border:2px solid #D9662F;background:#89111E;padding:0;overflow:hidden;cursor:pointer;display:inline-grid;place-items:center;flex:none;min-height:0}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;text-decoration:none;font-size:13px;font-weight:500;color:var(--soft)}
 .tabs a svg{width:24px;height:24px}
 .tabs a.on{color:var(--ink);font-weight:700}
@@ -191,6 +191,7 @@ a.item:hover{border-color:var(--felt)}
 #app{min-width:0}
 .nav-entete a,.menu-lateral a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
 .nav-entete a svg,.menu-lateral a svg{width:20px;height:20px;flex:none}
+.menu-lateral a[data-tab=reglages]{margin-top:auto}
 .nav-entete a.on,.menu-lateral a.on{background:rgb(250 243 230 / .18)}
 .nav-entete a:hover,.menu-lateral a:hover{background:rgb(250 243 230 / .1)}
 .retour{display:inline-flex;align-items:center;min-height:44px;color:var(--felt);font-weight:700;text-decoration:none}

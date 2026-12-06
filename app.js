@@ -175,6 +175,7 @@ const sansReponse = (s) => { if (!S.lien || !aVenir(s)) return false; const r = 
 
 /* ---------- Coquille : barre du haut et onglets ---------- */
 const ICO = {
+  reglages: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>`,
   jeux: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-8 8 12)"/><rect x="10" y="4" width="11" height="15" rx="2" fill="currentColor" fill-opacity=".15"/></svg>`,
   soirees: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg>`,
   groupe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.1 4.3 1.8 5 4.8"/></svg>`,
@@ -185,10 +186,10 @@ const ICO = {
 };
 // « L'app selon l'appareil » (gabarit commun de L'Établi) : les onglets du téléphone et de l'iPad, dans l'ordre. Compte toujours en dernier.
 if (window.Aide) Aide.regler({ app: "La Donne", source: "app.ladonne.ai", marque: "#89111E", tu: true, portrait: "img/mireille.webp" });
-const ENTREES = [["accueil", "#", "Accueil"], ["parties", "#parties", "Parties"], ["jeux", "#jeux", "Jeux"], ["soirees", "#soirees", "Soirées"], ["compte", "#groupe", "Groupes"]];
+const ENTREES = [["accueil", "#", "Accueil"], ["parties", "#parties", "Parties"], ["jeux", "#jeux", "Jeux"], ["soirees", "#soirees", "Soirées"], ["compte", "#groupe", "Groupes"], ["reglages", "#reglages", "Réglages"]];   // Réglages : toujours en dernier (etabli-reglages, 6 décembre 2026)
 // Ordinateur : le menu de gauche comme celui du Fanion : Accueil, la Banque (Joueurs, Jeux) qui s'ouvre d'un clic, puis Groupes et Soirées (Parties retiré du menu à la demande de Francois, 2 décembre 2026 ; les parties restent sur l'accueil et les onglets du téléphone).
 const FLECHE = `<svg class="ml-fleche" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const MENU_GAUCHE = () => `${lienEntree(ENTREES[0])}<div class="ml-section" id="mlBanque"><button type="button" class="ml-rubrique" data-banque aria-expanded="false" aria-controls="mlBanqueItems">${ICO.banque}<span>Banque</span>${FLECHE}</button><div class="ml-items" id="mlBanqueItems"><a class="ml-item" href="#joueurs" data-tab="joueurs">Joueurs</a><a class="ml-item" href="#jeux" data-tab="jeux">Jeux</a></div></div><div class="ml-section" id="mlGroupes"><button type="button" class="ml-rubrique" data-rubrique="mlGroupes" aria-expanded="false" aria-controls="mlGroupesItems">${ICO.groupe}<span>Groupes</span>${FLECHE}</button><div class="ml-items" id="mlGroupesItems"></div></div>${lienEntree(ENTREES[3])}`;
+const MENU_GAUCHE = () => `${lienEntree(ENTREES[0])}<div class="ml-section" id="mlBanque"><button type="button" class="ml-rubrique" data-banque aria-expanded="false" aria-controls="mlBanqueItems">${ICO.banque}<span>Banque</span>${FLECHE}</button><div class="ml-items" id="mlBanqueItems"><a class="ml-item" href="#joueurs" data-tab="joueurs">Joueurs</a><a class="ml-item" href="#jeux" data-tab="jeux">Jeux</a></div></div><div class="ml-section" id="mlGroupes"><button type="button" class="ml-rubrique" data-rubrique="mlGroupes" aria-expanded="false" aria-controls="mlGroupesItems">${ICO.groupe}<span>Groupes</span>${FLECHE}</button><div class="ml-items" id="mlGroupesItems"></div></div>${lienEntree(ENTREES[3])}${lienEntree(ENTREES[5])}`;
 // La barre commune de L'Établi (3 décembre 2026) : l'ampoule (Une idée?) et le point d'interrogation (Questions et problèmes),
 // icônes seules, ouvrent la petite fenêtre commune (aide.js) sur place : on reste dans l'app.
 const AIDES = `<button type="button" class="aide-ico" data-aide="idee" aria-label="Une idée?" title="Une idée?"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="aide-ico" data-aide="question" aria-label="Questions et problèmes" title="Questions et problèmes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg></button>`;
@@ -219,7 +220,7 @@ function majMenuGroupes() {
 const ouvrirBanque = (o) => { const s = $("#mlBanque"); if (!s) return; s.classList.toggle("ouvert", o); s.querySelector("[data-banque]").setAttribute("aria-expanded", o); };
 function majOnglets() {
   const h = location.hash.slice(1);
-  const tab = !h ? "accueil" : /^(soiree|nouvelle-soiree)/.test(h) ? "soirees" : h === "groupe" ? "compte" : /^partie/.test(h) ? "parties" : h === "joueurs" ? "joueurs" : "jeux";
+  const tab = !h ? "accueil" : /^(soiree|nouvelle-soiree)/.test(h) ? "soirees" : h === "groupe" ? "compte" : h === "reglages" ? "reglages" : /^partie/.test(h) ? "parties" : h === "joueurs" ? "joueurs" : "jeux";
   ouvrirBanque(tab === "jeux" || tab === "joueurs");
   majMenuGroupes(); ouvrirRubrique("mlGroupes", tab === "compte");   // la Banque s'ouvre sur ses écrans, se referme ailleurs
   document.querySelectorAll("[data-tab]").forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
@@ -850,6 +851,14 @@ function ecranGroupe() {
   </div></div>`;
   S.nouveauJoueur = null;
 }
+// Réglages (compétence etabli-reglages, 6 décembre 2026) : le bloc commun de L’Établi (reglages.js), le même dans chaque app.
+// La Donne n'a pas de réglage propre pour l'instant : le groupe se règle dans Groupes.
+function ecranReglages() {
+  if (!S.session) return ecranConnexion("Réglages", "Connecte-toi pour voir ton forfait, tes factures et tes données.");
+  app.innerHTML = `<div class="felt band"><div class="in"><h1>Réglages</h1></div></div><div class="band"><div class="in"><div id="rg-communs"></div></div></div>`;
+  if (window.Reglages) Reglages.monter($("#rg-communs"), { app: "la-donne", nom: "La Donne", feminin: true, tu: true,
+    base: { url: APP_CONFIG.supabaseUrl, cle: APP_CONFIG.supabaseKey }, surDeconnexion: () => { location.hash = ""; location.reload(); } });
+}
 async function ajouterJoueur() {
   const nom = $("#jn").value.trim(), tel = $("#jt").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   const msg = $("#jmsg");
@@ -910,6 +919,7 @@ function route(garder) {
   else if (base.startsWith("modifier-soiree-")) { const s = S.soirees.find((x) => x.id === base.slice(16)); s ? formSoiree(s) : ecranSoirees(); }
   else if (base.startsWith("soiree-")) ecranSoiree(base.slice(7));
   else if (base === "groupe") ecranGroupe();
+  else if (base === "reglages") ecranReglages();
   else if (base === "ajouter") formJeu(null);
   else if (base.startsWith("modifier-")) { const g = jeuParId(base.slice(9)); g && mine(g) ? formJeu(g) : accueil(); }
   else { const g = jeuParId(base); P = { g: g || null, k: 0, timer: null }; g ? (fiche(g), SCN[g.id] && draw()) : accueil(); }
