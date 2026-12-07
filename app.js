@@ -185,7 +185,8 @@ const ICO = {
   banque: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/></svg>`,
 };
 // « L'app selon l'appareil » (gabarit commun de L'Établi) : les onglets du téléphone et de l'iPad, dans l'ordre. Compte toujours en dernier.
-if (window.Aide) Aide.regler({ app: "La Donne", slug: "la-donne", source: "app.ladonne.ai", marque: "#89111E", tu: true, portrait: "img/mireille.webp" });
+if (window.Aide) Aide.regler({ app: "La Donne", slug: "la-donne", source: "app.ladonne.ai", marque: "#89111E", tu: true, portrait: "img/mireille.webp",
+  installer: { nom: "La Donne", personnage: "Mireille", portrait: "img/mireille.webp", marque: "#89111E", douce: "#EBD6CC", tu: true, raison: "Pour nous écrire, mets d’abord La Donne sur ton écran d’accueil ; tu te connecteras en l’ouvrant." } });
 const ENTREES = [["accueil", "#", "Accueil"], ["parties", "#parties", "Parties"], ["jeux", "#jeux", "Jeux"], ["soirees", "#soirees", "Soirées"], ["compte", "#groupe", "Groupes"], ["reglages", "#reglages", "Réglages"]];   // Réglages : toujours en dernier (etabli-reglages, 6 décembre 2026)
 // Ordinateur : le menu de gauche comme celui du Fanion : Accueil, la Banque (Joueurs, Jeux) qui s'ouvre d'un clic, puis Groupes et Soirées (Parties retiré du menu à la demande de Francois, 2 décembre 2026 ; les parties restent sur l'accueil et les onglets du téléphone).
 const FLECHE = `<svg class="ml-fleche" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
