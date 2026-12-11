@@ -186,7 +186,6 @@ const ICO = {
 };
 // « L'app selon l'appareil » (gabarit commun de L'Établi) : les onglets du téléphone et de l'iPad, dans l'ordre. Compte toujours en dernier.
 if (window.Aide) Aide.regler({ app: "La Donne", slug: "la-donne", source: "app.ladonne.ai", marque: "#89111E", tu: true, portrait: "img/mireille.webp",
-  installer: { nom: "La Donne", personnage: "Mireille", portrait: "img/mireille.webp", marque: "#89111E", douce: "#EBD6CC", tu: true, raison: "Pour nous écrire, mets d’abord La Donne sur ton écran d’accueil ; tu te connecteras en l’ouvrant." },
   exemples: { idee: "Au chalet, on ne s’entend jamais sur qui brasse les cartes et qui commence.", question: "Le pointage de ma partie de Rami a disparu quand j’ai fermé l’app." } });
 const ENTREES = [["accueil", "#", "Accueil"], ["parties", "#parties", "Parties"], ["jeux", "#jeux", "Jeux"], ["soirees", "#soirees", "Soirées"], ["compte", "#groupe", "Groupes"], ["reglages", "#reglages", "Réglages"]];   // Réglages : toujours en dernier (etabli-reglages, 6 décembre 2026)
 // Ordinateur : le menu de gauche comme celui du Fanion : Accueil, la Banque (Joueurs, Jeux) qui s'ouvre d'un clic, puis Groupes et Soirées (Parties retiré du menu à la demande de Francois, 2 décembre 2026 ; les parties restent sur l'accueil et les onglets du téléphone).
@@ -232,8 +231,6 @@ function majOnglets() {
 }
 
 /* ---------- Écran : connexion requise ---------- */
-// Réglages de l'écran « Mets La Donne sur ton écran d'accueil » (installer.js, commun à L'Établi).
-const INSTALLER = { nom: "La Donne", personnage: "Mireille", portrait: "img/mireille.webp", marque: "#89111E", douce: "#EBD6CC", tu: true };
 function ecranConnexion(titre, texte) {
   app.innerHTML = `<div class="felt band"><div class="in"><h1>${esc(titre)}</h1><p class="lede">${esc(texte)}</p></div></div>
   <div class="band"><div class="in"><div class="sec"><h2>Un seul compte pour toutes les apps de L’Établi</h2>
@@ -258,7 +255,7 @@ function liste() { const q = F.q.toLowerCase(); return all().filter((g) => (F.ki
 const cartes = () => { const l = liste(); return l.length ? l.map((g) => `<a class="game" href="#${g.id}">${icon(g.kind)}<span><b>${esc(g.name)}${g.user ? '<span class="tag">Ajouté</span>' : ""}</b><small>${g.kind} · ${nbJoueurs(g)} joueurs · ${g.time}</small></span></a>`).join("") + `<a class="add" href="#ajouter">+ Ajouter un jeu</a>` : `<div class="empty">Aucun jeu ne correspond. <a href="#ajouter">Ajoutez-le !</a></div>`; };
 /* ---------- Parties : le carnet de points de chaque jeu (gardé sur l'appareil) ---------- */
 // Une partie = le carnet « rj-<jeu> » qui a au moins un joueur. Les totaux sont de simples additions : aucun calcul par l'IA.
-const MIREILLE = INSTALLER.portrait;
+const MIREILLE = "img/mireille.webp";
 const carnet = (g) => store.get("rj-" + g.id, { p: [], r: [] });
 const totaux = (d) => d.p.map((_, j) => d.r.reduce((s, r) => s + (+r[j] || 0), 0));
 const parties = () => all().filter((g) => g.score).map((g) => ({ g, d: carnet(g) })).filter((x) => x.d.p.length);
@@ -996,8 +993,6 @@ app.addEventListener("click", (e) => {
   if (actEl) {
     const act = actEl.dataset.act;
     if (act === "connecter") { e.preventDefault();
-      // Sur téléphone : d'abord l'écran d'accueil, puis le compte depuis l'icône (l'iPhone ne partage pas la connexion de Safari).
-      if (!Installer.demander({ ...INSTALLER, raison: "Pour garder ton groupe et tes soirées, mets d’abord La Donne sur ton écran d’accueil ; tu créeras ton compte en l’ouvrant." })) return;
       HoldingAI.connecter(); return; }
     if (["repondre", "fixer", "annuler", "reprendre", "effacer-soiree", "partager", "ics", "tables", "jouer", "rappel"].includes(act)) { e.preventDefault(); soireeAction(act, actEl); return; }
     if (["retirer", "orga", "relier", "nouveau-groupe"].includes(act)) { e.preventDefault(); groupeAction(act, actEl); return; }
@@ -1070,17 +1065,14 @@ addEventListener("hashchange", () => { S.sel = null; S.importJ = null; route(); 
   if (r.redirection) return;
   S.session = r.session;
   // « Se connecter » sur le site (app.ladonne.ai/?connexion=1) : sans compte, droit à la connexion, sans l'essai
-  // (sur téléphone, d'abord l'écran d'accueil).
   const qc = new URLSearchParams(location.search);
   if (qc.has("connexion")) {
     qc.delete("connexion");
     history.replaceState(null, "", location.pathname + (qc.toString() ? "?" + qc : "") + location.hash);
-    if (!S.session && Installer.demander({ ...INSTALLER, raison: "Pour te connecter, mets d’abord La Donne sur ton écran d’accueil ; tu retrouveras ton compte en l’ouvrant." })) {
+    if (!S.session) {
       try { await HoldingAI.connecter(); return; } catch (e) { toast(erreurTexte(e)); }
     }
   }
-  // Avec un compte, sur téléphone, l'app s'utilise depuis l'écran d'accueil. L'invité et le retour de connexion passent toujours.
-  if (S.session && !Installer.verifier({ ...INSTALLER, exception: !!invite || retour })) { app.innerHTML = ""; return; }
   window.HOLDINGAI_PORTE = Object.assign(window.HOLDINGAI_PORTE || {}, {
     app: "la-donne", nomApp: "La Donne", personnage: "Mireille",
     connecte: !!r.session, prenom: r.session ? r.session.nom : "",
