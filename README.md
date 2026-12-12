@@ -4,6 +4,18 @@ Les règles des jeux de cartes, de dominos, de dés et de société, expliquées
 
 App installable (iPhone, Android, ordinateur), en français. Une app de la famille HoldingAI; personnage : **Mireille** (remplace Maxence depuis le 4 décembre 2026 ; portrait `img/mireille.webp`). « C'est à qui la donne ? » : le moment où la partie commence.
 
+## Fermeture (depuis le 12 décembre 2026)
+
+**L’app est fermée jusqu’à la fin du bêta** (décision de Francois, 12 décembre 2026; marche à suivre commune : `equipe-produit/fermeture-des-apps.md`). app.ladonne.ai montre seulement « La Donne arrive bientôt. On la peaufine avec nos testeurs. » avec un lien vers letabli.ai. Seuls `index.html` (page fermée) et `sw.js` (retire l’ancien cache des téléphones) ont changé, dans le commit « Fermeture de app.ladonne.ai ». Le reste du code, la base, les comptes et le site ladonne.ai sont gardés tels quels.
+
+**Rouvrir** : annuler ce commit et publier (une commande, depuis le dépôt à jour) :
+
+```
+git revert --no-edit $(git log --format=%H --grep="^Fermeture de app.ladonne.ai" -1) && git push origin HEAD:main
+```
+
+Puis monter `CACHE` dans `sw.js` si on a changé l’app entre-temps.
+
 ## Ce que fait l'app
 
 - **Les règles** : 27 jeux (Rami, Petit train, Dame de pique, Five Crowns, Azul, Heat…), chacun avec une animation pas à pas, les sections de règles, une astuce et un **carnet de points** (gardé sur l'appareil). Ouvert à tous, sans compte.

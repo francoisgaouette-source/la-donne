@@ -3,30 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>La Donne</title>
-<meta name="description" content="Les règles des jeux de cartes, de dominos, de dés et de société, en animation, et les soirées de jeux entre amis.">
+<title>La Donne arrive bientôt</title>
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#89111E">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="La Donne">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Rubik:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<!-- App fermée jusqu'à la fin du bêta (décision de Francois, 12 décembre 2026). Rouvrir : voir le README, « Fermeture ». -->
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+    background: #89111E; color: #FAF3E6; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
+  .carte { max-width: 420px; }
+  img { width: 96px; height: 96px; border-radius: 50%; border: 3px solid #FAF3E6; object-fit: cover; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; line-height: 1.2; margin: 20px 0 12px; }
+  p { font-size: 1.125rem; line-height: 1.5; margin: 0 0 28px; }
+  a { display: inline-block; background: #FAF3E6; color: #89111E; font-weight: 700; text-decoration: none;
+    padding: 14px 24px; border-radius: 999px; }
+  a:hover, a:focus-visible { background: #fff; }
+</style>
 </head>
 <body>
-<main id="app" aria-live="polite"></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script src="holdingai.js"></script>
-<script src="reglages.js"></script>
-<script src="installer.js"></script>
-<script src="https://compte.letabli.ai/porte.js" charset="utf-8" defer></script>
-<script src="aide.js"></script>
-<script src="jeux.js"></script>
-<script src="app.js"></script>
+<main class="carte">
+  <img src="img/mireille.webp" alt="" width="96" height="96">
+  <h1>La Donne arrive bientôt.</h1>
+  <p>On la peaufine avec nos testeurs.</p>
+  <a href="https://letabli.ai">Découvrir L’Établi</a>
+</main>
+<script>
+  // Les téléphones qui avaient l'app en cache : on retire l'ancien service worker pour qu'ils voient cette page.
+  if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+  if (window.caches) caches.keys().then(function (k) { k.forEach(function (x) { caches.delete(x); }); });
+</script>
 </body>
 </html>
