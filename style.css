@@ -507,3 +507,7 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 .rond img{display:block;width:30px;height:30px}
 .top .aides-haut{display:flex!important}
 @media (max-width:699px){.top .aides-haut{gap:0}}
+/* Carnet par partie (14 décembre 2026) : corriger une manche, partie terminée */
+.pad .corriger{min-height:28px;padding:2px 8px;margin-left:6px;font-size:13px;background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:8px}
+.pad tr.corr td{background:var(--douce)}
+.carte-score .gagnant{font-size:22px;font-weight:800;margin:4px 0 10px}

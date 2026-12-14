@@ -257,43 +257,73 @@ ${[[248, 110], [274, 110], [261, 120], [248, 130], [274, 130]].map(([x, y]) => `
 const nbJoueurs = (g) => g.min === g.max ? g.min : g.min + "–" + g.max;
 function liste() { const q = F.q.toLowerCase(); return all().filter((g) => (F.kind === "Tous" || g.kind === F.kind) && (!F.n || (F.n >= g.min && (F.n <= g.max || (F.n >= 7 && g.max >= 7)))) && (!q || (g.name + " " + g.quick).toLowerCase().includes(q))); }
 const cartes = () => { const l = liste(); return l.length ? l.map((g) => `<a class="game" href="#${g.id}">${icon(g.kind)}<span><b>${esc(g.name)}${aApprouver(g) ? '<span class="tag attente">À approuver</span>' : g.user ? '<span class="tag">Ajouté</span>' : ""}</b><small>${g.kind} · ${nbJoueurs(g)} joueurs · ${g.time}</small></span></a>`).join("") + `<a class="add" href="#ajouter">+ Ajouter un jeu</a>` : `<div class="empty">Aucun jeu ne correspond. <a href="#ajouter">Ajoutez-le !</a></div>`; };
-/* ---------- Parties : le carnet de points de chaque jeu (gardé sur l'appareil) ---------- */
-// Une partie = le carnet « rj-<jeu> » qui a au moins un joueur. Les totaux sont de simples additions : aucun calcul par l'IA.
+/* ---------- Parties : un carnet de points par partie (gardé sur l'appareil) ---------- */
+// Depuis le 14 décembre 2026 (cahier des charges : « séparer le jeu de la partie ») : chaque partie a son identifiant, et deux tables
+// du même jeu ne partagent plus leur carnet. « donne.parties » = [{ id, jeu, p: [prénoms], r: [[points]], cree, maj, fin, ex, table, soiree, revancheDe }].
+// fin : null tant que la partie est ouverte. Les anciens carnets « rj-<jeu> » sont repris une seule fois, sans être modifiés ni effacés.
+// Les totaux sont de simples additions : aucun calcul par l'IA.
 const MIREILLE = "img/mireille.webp";
-const carnet = (g) => store.get("rj-" + g.id, { p: [], r: [] });
+const CLE_PARTIES = "donne.parties";
+// Une sauvegarde ratée (mémoire pleine, navigation privée) se dit, au lieu de passer sous silence
+const sauver = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast("Le pointage n’a pas pu être gardé sur cet appareil (mémoire pleine ou navigation privée)."); return false; } };
+function lesParties() {
+  let l = store.get(CLE_PARTIES, null);
+  if (Array.isArray(l)) return l;
+  l = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/^rj-/.test(k)) continue;
+    const d = store.get(k, null), jeu = k.slice(3); if (!d || !Array.isArray(d.p) || !d.p.length) continue;
+    l.push({ id: "import-" + jeu, jeu, p: d.p.slice(0, 8), r: Array.isArray(d.r) ? d.r : [], ex: !!d.ex, cree: Date.now(), maj: Date.now(), fin: null }); } } catch (e) { /* rien */ }
+  sauver(CLE_PARTIES, l);
+  return l;
+}
+const partieParId = (id) => lesParties().find((x) => x.id === id) || null;
+function majPartie(pt) { const l = lesParties(), i = l.findIndex((x) => x.id === pt.id); pt.maj = Date.now(); if (i < 0) l.unshift(pt); else l[i] = pt; return sauver(CLE_PARTIES, l); }
+function nouvellePartie(g, p, plus) { const pt = { id: nouvelId("pt"), jeu: g.id, p: p || [], r: [], cree: Date.now(), maj: Date.now(), fin: null, ...(plus || {}) }; majPartie(pt); return pt; }
+// La partie ouverte la plus récente de ce jeu : le carnet de la fiche du jeu
+const partieOuverte = (g) => lesParties().filter((x) => x.jeu === g.id && !x.fin).sort((a, b) => b.maj - a.maj)[0] || null;
 const totaux = (d) => d.p.map((_, j) => d.r.reduce((s, r) => s + (+r[j] || 0), 0));
-const parties = () => all().filter((g) => g.score).map((g) => ({ g, d: carnet(g) })).filter((x) => x.d.p.length);
+const avecJeu = (d) => { const g = jeuParId(d.jeu); return g && g.score ? { g, d } : null; };
+const parties = () => lesParties().filter((x) => x.p.length && !x.fin).map(avecJeu).filter(Boolean).sort((a, b) => b.d.maj - a.d.maj);
+const terminees = () => lesParties().filter((x) => x.fin).map(avecJeu).filter(Boolean).sort((a, b) => b.d.fin - a.d.fin).slice(0, 30);
 const meneurs = (g, d) => { const t = totaux(d); if (!d.r.length) return []; const b = g.score === "low" ? Math.min(...t) : Math.max(...t); return d.p.filter((_, j) => t[j] === b); };
-const premiereVisite = () => !S.session && !parties().length;
-// L'exemple de la première visite : une vraie partie de Rami, déjà commencée, que la personne peut continuer ou effacer.
+const premiereVisite = () => !S.session && !lesParties().some((x) => x.p.length);
+// L'exemple de la première visite : une vraie partie de Rami, déjà commencée, que la personne peut continuer ou terminer.
 const EXEMPLE = { p: ["Alex", "Mélanie", "Gabriel"], r: [[40, 35, 25], [30, 40, 20]], ex: true };
-const lignePartie = ({ g, d }, choisi) => { const m = meneurs(g, d);
-  return `<a class="ld${choisi ? " choisi" : ""}" href="#partie-${g.id}"${choisi ? ' aria-current="page"' : ""}><b>Partie de ${esc(g.name)}${d.ex ? ' <span class="tag">Exemple</span>' : ""}</b><small>${d.p.length} joueurs · ${d.r.length ? `${d.r.length} manche${d.r.length > 1 ? "s" : ""} jouée${d.r.length > 1 ? "s" : ""}` : "pas encore de manche"}${m.length ? ` · ${esc(m.join(" et "))} mène` : ""}</small></a>`; };
+const nomPartie = (g, d) => `Partie de ${esc(g.name)}${d.table ? ` · ${esc(d.table)}` : ""}${d.revancheDe ? " · revanche" : ""}`;
+const lignePartie = ({ g, d }, choisi) => { const m = meneurs(g, d), n = d.r.length;
+  return `<a class="ld${choisi ? " choisi" : ""}" href="#partie-${esc(d.id)}"${choisi ? ' aria-current="page"' : ""}><b>${nomPartie(g, d)}${d.ex ? ' <span class="tag">Exemple</span>' : ""}</b><small>${d.p.length} joueurs · ${n ? `${n} manche${n > 1 ? "s" : ""}` : "pas encore de manche"}${m.length ? ` · ${esc(m.join(" et "))} ${d.fin ? (m.length > 1 ? "gagnent" : "gagne") : "mène"}` : ""}</small></a>`; };
 function ecranParties() {
-  const l = parties();
+  const l = parties(), f = terminees();
   app.innerHTML = `<div class="band"><div class="in"><h1>Parties</h1>
   ${l.length ? `<div class="liste-cartes">${l.map((x) => lignePartie(x)).join("")}</div>` : `<div class="bulle"><span class="ini mireille" aria-hidden="true">M<img src="${MIREILLE}" alt="" onerror="this.remove()"></span><div><b class="qui">Mireille</b><p>Choisis un jeu, puis ajoute les joueurs dans son carnet de points. Je fais les additions, tu joues.</p></div></div>`}
-  <p style="margin-top:18px"><a class="btn ghost" href="#">Commencer une partie : choisir un jeu</a></p></div></div>`;
+  <p style="margin-top:18px"><a class="btn ghost" href="#">Commencer une partie : choisir un jeu</a></p>
+  ${f.length ? `<section class="sec"><h2>Parties terminées</h2><div class="liste-cartes">${f.map((x) => lignePartie(x)).join("")}</div></section>` : ""}</div></div>`;
 }
-function ecranPartie(g) {
-  const d = carnet(g), t = totaux(d), m = meneurs(g, d), l = parties();
+function ecranPartie(d) {
+  const g = jeuParId(d.jeu), t = totaux(d), m = meneurs(g, d), l = parties();
   app.innerHTML = `<div class="band ecran-partie"><div class="in">
   <a class="retour" href="#parties">← Parties</a>
-  <h1>Partie de ${esc(g.name)}${d.ex ? ' <span class="tag">Exemple</span>' : ""}</h1>
-  ${d.p.length ? `<section class="carte-score" aria-label="Pointage"><div class="etiq">Manche ${d.r.length + 1}</div>
+  <h1>${nomPartie(g, d)}${d.ex ? ' <span class="tag">Exemple</span>' : ""}${d.fin ? ' <span class="tag">Terminée</span>' : ""}</h1>
+  ${d.fin ? `<section class="carte-score fin" aria-label="Résultat"><div class="etiq">Partie terminée</div>
+    <p class="gagnant">${m.length ? `${esc(m.join(" et "))} ${m.length > 1 ? "gagnent" : "gagne"}` : "Aucune manche jouée"}</p>
+    <table class="totaux"><tbody>${d.p.map((p, j) => `<tr${m.includes(p) ? ' class="mene"' : ""}><th scope="row">${esc(p)}</th><td>${t[j]} point${Math.abs(t[j]) > 1 ? "s" : ""}</td></tr>`).join("")}</tbody></table>
+    <div class="row" style="margin-top:14px"><button class="go" data-act="revanche">Revanche</button><button data-act="rouvrir">Rouvrir la partie</button></div>
+    <p class="soft">La revanche garde les mêmes joueurs et repart à zéro. Cette partie reste dans l’historique.</p></section>`
+  : d.p.length ? `<section class="carte-score" aria-label="Pointage"><div class="etiq">Manche ${d.r.length + 1}</div>
     <table class="totaux"><tbody>${d.p.map((p, j) => `<tr${m.includes(p) ? ' class="mene"' : ""}><th scope="row">${esc(p)}</th><td>${t[j]} point${Math.abs(t[j]) > 1 ? "s" : ""}</td></tr>`).join("")}
     ${d.r.length ? `<tr class="prec"><th scope="row">Manche précédente</th><td>${d.r[d.r.length - 1].join(" · ")}</td></tr>` : ""}</tbody></table>
     <p class="soft">${g.score === "low" ? "Le total le plus bas mène." : "Le total le plus haut mène."}${m.length ? ` En tête : ${esc(m.join(" et "))}.` : ""}</p></section>` : ""}
-  <div id="padw">${pad(g)}</div>
-  ${d.p.length ? `<div class="barre-action"><button class="btn-manche" data-act="ajout-manche">Ajouter une manche</button></div>` : ""}
+  <div id="padw">${d.fin ? "" : pad(g, d)}</div>
+  ${d.p.length && !d.fin ? `<div class="barre-action"><button class="btn-manche" data-act="ajout-manche">Ajouter une manche</button></div>` : ""}
   <section class="sec hist-main">${historique(g, d)}</section>
   </div></div>`;
   $("#detail").innerHTML = historique(g, d);
-  $("#listeParties").innerHTML = `<h2>Parties</h2>${l.map((x) => lignePartie(x, x.g.id === g.id)).join("")}<a class="btn ghost" href="#">+ Nouvelle partie</a>`;
+  $("#listeParties").innerHTML = `<h2>Parties</h2>${l.map((x) => lignePartie(x, x.d.id === d.id)).join("")}<a class="btn ghost" href="#">+ Nouvelle partie</a>`;
 }
 function historique(g, d) {
   return `<h2>Historique</h2><p>${d.r.length ? `${d.r.length} manche${d.r.length > 1 ? "s" : ""} jouée${d.r.length > 1 ? "s" : ""}` : "Aucune manche jouée pour l’instant."}</p>
   ${d.r.length ? `<ol class="manches">${d.r.map((r, i) => `<li><b>Manche ${i + 1}</b><span>${r.map((v, j) => `${esc(d.p[j] || "")} ${+v || 0}`).join(" · ")}</span></li>`).join("")}</ol>` : ""}
+  ${d.revancheDe && partieParId(d.revancheDe) ? `<p><a href="#partie-${esc(d.revancheDe)}">Voir la partie d’avant</a></p>` : ""}
   <p><a href="#${g.id}">Consulter les règles du ${esc(g.name)}</a></p>`;
 }
 /* ---------- Banque de joueurs (comme Le Fanion, 2 décembre 2026) ----------
@@ -563,19 +593,26 @@ function accueil() {
 }
 const corps = (x) => (Array.isArray(x) ? x : [x]).map((p) => typeof p === "string" ? `<p>${p}</p>` : p.ol ? `<ol>${p.ol.map((i) => `<li>${i}</li>`).join("")}</ol>` : p.ul ? `<ul>${p.ul.map((i) => `<li>${i}</li>`).join("")}</ul>` : "").join("");
 const slug = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-function pad(g) { if (!g.score) return ""; const d = store.get("rj-" + g.id, { p: [], r: [] }); const tot = d.p.map((_, j) => d.r.reduce((s, r) => s + (+r[j] || 0), 0));
+// Le carnet d'une partie (d), ou un carnet vide quand le jeu n'a pas encore de partie ouverte (d null). corrige : la manche en correction.
+let corrige = null;
+function pad(g, d) { if (!g.score) return ""; d = d || { p: [], r: [] }; const tot = totaux(d);
   const best = tot.length && d.r.length ? (g.score === "low" ? Math.min(...tot) : Math.max(...tot)) : null;
   const lead = best == null ? "" : d.p.filter((_, j) => tot[j] === best);
   const suggestion = !d.p.length && S.joueurs.length ? `<p class="soft" style="margin-top:8px"><button class="btn sm ghost" data-act="pad-groupe">Ajouter les joueurs du groupe</button></p>` : "";
+  const enCorr = corrige != null && d.r[corrige] ? corrige : null;
+  const ligne = (r, i) => i === enCorr
+    ? `<tr class="entry corr"><td>${i + 1}</td>${d.p.map((_, j) => `<td><input inputmode="numeric" type="number" data-c="${j}" value="${+r[j] || 0}" aria-label="Points de ${esc(d.p[j])}, manche ${i + 1}"></td>`).join("")}</tr>`
+    : `<tr><td>${i + 1}${enCorr == null ? ` <button type="button" class="corriger" data-act="corriger" data-i="${i}" aria-label="Corriger la manche ${i + 1}">Corriger</button>` : ""}</td>${r.map((v) => `<td>${+v || 0}</td>`).join("")}</tr>`;
   return `<div class="sec pad" id="points"><h2>Carnet de points</h2><p class="soft">${g.score === "low" ? "Le total le plus bas mène." : "Le total le plus haut mène."}</p>
   ${!d.r.length ? `<div class="names">${d.p.map((p, j) => `<span>${esc(p)}<button data-rmp="${j}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("")}</div>
   <form class="row" id="addp"><input id="pn" placeholder="Prénom du joueur" maxlength="16" autocomplete="off"><button>Ajouter</button></form>${suggestion}` : ""}
   ${d.p.length ? `<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Manche</th>${d.p.map((p) => `<th>${esc(p)}</th>`).join("")}</tr></thead><tbody>
-  ${d.r.map((r, i) => `<tr><td>${i + 1}</td>${r.map((v) => `<td>${+v || 0}</td>`).join("")}</tr>`).join("")}
-  <tr class="entry"><td>${d.r.length + 1}</td>${d.p.map((_, j) => `<td><input inputmode="numeric" type="number" data-e="${j}" aria-label="Points de ${esc(d.p[j])}"></td>`).join("")}</tr></tbody>
+  ${d.r.map(ligne).join("")}
+  ${enCorr == null ? `<tr class="entry"><td>${d.r.length + 1}</td>${d.p.map((_, j) => `<td><input inputmode="numeric" type="number" data-e="${j}" aria-label="Points de ${esc(d.p[j])}"></td>`).join("")}</tr>` : ""}</tbody>
   <tfoot><tr><td>Total</td>${tot.map((t) => `<td class="${t === best ? "lead" : ""}">${t}</td>`).join("")}</tr></tfoot></table></div>
   ${lead ? `<p class="leader">En tête : ${lead.map(esc).join(" et ")}</p>` : ""}
-  <div class="row" style="margin:12px 0 14px"><button class="go" id="addr">Ajouter la manche</button>${d.r.length ? `<button id="undo">Annuler la dernière</button>` : ""}<button id="clr">${confirmClear ? "Vraiment tout effacer ?" : "Nouvelle partie"}</button></div>` : '<p class="soft" style="margin-top:10px">Ajoutez au moins deux joueurs.</p>'}</div>`; }
+  ${enCorr != null ? `<div class="row" style="margin:12px 0 14px"><button class="go" data-act="corr-ok">Enregistrer la correction</button><button data-act="corr-del">${confirmClear ? "Vraiment supprimer ?" : "Supprimer cette manche"}</button><button data-act="corr-non">Annuler</button></div>`
+  : `<div class="row" style="margin:12px 0 14px"><button class="go" id="addr">Ajouter la manche</button>${d.r.length ? `<button id="undo">Annuler la dernière</button><button data-act="terminer">${confirmClear ? "Vraiment terminer ?" : "Terminer la partie"}</button>` : ""}</div>`}` : '<p class="soft" style="margin-top:10px">Ajoutez au moins deux joueurs.</p>'}</div>`; }
 // « Mireille, tranche ça » : les questions qui causent des disputes, avec la réponse préparée dans jeux.js (TRANCHE).
 function tranche(g) { if (!g.tranche || g.user) return "";
   return `<section class="sec tranche" id="tranche" hidden><h2>Mireille tranche</h2><p class="soft">Touchez la question qui fait débat à la table.</p>
@@ -591,7 +628,7 @@ function fiche(g) { const secs = g.s.map(([t]) => t);
   ${SCN[g.id] ? `<section class="sec anim" id="animation"><h2>En animation</h2><div class="stage" id="stg" role="img" aria-label="Démonstration animée"></div><p class="cap" id="cap" aria-live="polite"></p><div class="ctrl"><button id="prv">Précédent</button><button id="ply" class="go">Lecture</button><button id="nxt">Suivant</button><span id="cnt"></span></div></section>` : ""}
   ${g.s.map(([t, b]) => `<section class="sec" id="${slug(t)}"><h2>${esc(t)}</h2>${corps(b)}</section>`).join("")}
   ${g.tip ? `<div class="tip"><h2>Astuce</h2><p>${esc(g.tip)}</p></div>` : ""}
-  <div id="padw">${pad(g)}</div>
+  <div id="padw">${pad(g, partieOuverte(g))}</div>
   <p class="note">Les règles varient d'une table à l'autre : entendez‑vous sur les variantes avant de brasser.</p></div></div>`; }
 function formJeu(g) { const dm = !g && demandeCourante(); const r = g ? g.raw : dm ? { name: dm.data.nom, site: dm.data.site } : {}; editConfirm = false;
   if (!S.pret) return attendre();
@@ -626,7 +663,12 @@ async function soumettreJeu() { const v = (id) => document.getElementById(id).va
     if (dm) { await decider(dm, "approuve", { jeuId: raw.id }); const g = S.remote.find((x) => x.raw.id === raw.id); if (g && S.estAdmin) preparerFiche(g); }
     location.hash = "u-" + raw.id.replace(/[^A-Za-z0-9-]/g, ""); }
   catch (e) { btn.disabled = false; btn.textContent = "Réessayer"; $("#fmsg").textContent = erreurTexte(e); } }
-const courant = () => { const h = location.hash.slice(1).replace(/^(modifier-|partie-)/, ""); return jeuParId(h); };
+const courant = () => { const h = location.hash.slice(1).split("?")[0];
+  if (h.startsWith("partie-")) { const pt = partieParId(h.slice(7)); return jeuParId(pt ? pt.jeu : h.slice(7)); }
+  return jeuParId(h.replace(/^modifier-/, "")); };
+// La partie dont on parle : celle de l'écran « partie-<id> », sinon la partie ouverte du jeu de la fiche (null s'il n'y en a pas)
+const ptCourante = () => { const h = location.hash.slice(1).split("?")[0]; if (h.startsWith("partie-")) return partieParId(h.slice(7));
+  const g = courant(); return g ? partieOuverte(g) : null; };
 
 /* ---------- Écrans : soirées ---------- */
 function ecranSansGroupe() {
@@ -811,9 +853,11 @@ async function soireeAction(act, el) {
       await maj({ tables: { date: dRef, jeu: g.id, tables, attente } }); toast(tables.length + (tables.length > 1 ? " tables formées." : " table formée.")); }
     else if (act === "jouer") { const t = s.data.tables, g = t && jeuParId(t.jeu), tb = t && t.tables[+el.dataset.t]; if (!g || !tb) return;
       if (!g.score) { location.hash = g.id; return; }   // jeu sans carnet de points : on ouvre ses règles
-      const noms = tb.map((id) => nomJoueur(id).slice(0, 16)).filter(Boolean).slice(0, 8), vieux = carnet(g);
-      if (vieux.p.length && vieux.r.length && confirmer !== act + el.dataset.t) { confirmer = act + el.dataset.t; el.textContent = "Remplacer la partie en cours ?"; return; }
-      store.set("rj-" + g.id, { p: noms, r: [] }); location.hash = "partie-" + g.id; }
+      const noms = tb.map((id) => nomJoueur(id).slice(0, 16)).filter(Boolean).slice(0, 8), table = "Table " + (+el.dataset.t + 1);
+      // La partie de cette table (si elle est déjà commencée, on la reprend) ; les autres tables gardent la leur
+      const deja = lesParties().find((x) => !x.fin && x.soiree === s.id && x.table === table && x.jeu === g.id);
+      const pt = deja || nouvellePartie(g, noms, { soiree: s.id, table });
+      location.hash = "partie-" + pt.id; }
     else if (act === "rappel") { const d = s.data, moi = S.lien.player_id;
       const sans = S.joueurs.filter((j) => j.id !== moi && !Object.keys(d["rep_" + j.id] || {}).length);
       const t = `Petit rappel : ${d.titre || "la soirée de jeux"}${d.limite ? ", réponds avant le " + new Date(d.limite + "T12:00").toLocaleDateString("fr-CA", { day: "numeric", month: "long" }) : ""}. Oui, peut-être ou non : ${ADRESSE}#soiree-${s.id}`;
@@ -908,16 +952,19 @@ async function creerGroupe() {
 
 /* ---------- Navigation ---------- */
 function route(garder) {
-  confirmClear = false; editConfirm = false; confirmer = null; stopAnim();
+  confirmClear = false; editConfirm = false; confirmer = null; corrige = null; stopAnim();
   const h = location.hash.slice(1), base = h.split("?")[0];
   if (S.lienAvant && base !== "groupe") { S.lien = S.lien || S.lienAvant; S.lienAvant = null; }
   majOnglets();
-  const pg = base.startsWith("partie-") ? jeuParId(base.slice(7)) : null;
+  let pg = base.startsWith("partie-") ? partieParId(base.slice(7)) : null;
+  if (!pg && base.startsWith("partie-")) { const vg = jeuParId(base.slice(7)), o = vg && partieOuverte(vg);
+    if (o) { history.replaceState(null, "", "#partie-" + o.id); pg = o; } else if (vg) { location.replace("#" + vg.id); return; } }
+  if (pg && !avecJeu(pg)) pg = null;
   document.body.classList.toggle("avec-detail", !!pg);
   document.body.classList.toggle("avec-liste", !!pg);
   document.body.dataset.vue = pg ? "partie" : base === "parties" ? "parties" : (!base && premiereVisite()) ? "essai" : "autre";
   if (!pg) { $("#detail").innerHTML = ""; $("#listeParties").innerHTML = ""; }
-  if (pg && pg.score) ecranPartie(pg);
+  if (pg) ecranPartie(pg);
   else if (base === "parties" || base.startsWith("partie-")) ecranParties();
   else if (base === "jeux") ecranBanqueJeux();
   else if (base === "joueurs") ecranJoueurs();
@@ -980,7 +1027,7 @@ function salutMireille() {
   const heure = new Date().getHours(), salut = heure < 12 ? "Bonjour" : heure < 18 ? "Bon après-midi" : "Bonsoir";
   const enCours = parties()[0], aRepondre = S.soirees.filter(sansReponse)[0];
   if (aRepondre) return { titre: `${salut} !`, texte: "Une soirée attend ta réponse.", bouton: "Répondre", lien: `#soiree-${aRepondre.id}`, duree: 9000 };
-  if (enCours) return { titre: `${salut} !`, texte: `Ta partie de ${enCours.g.name} t’attend.`, bouton: "Reprendre la partie", lien: `#partie-${enCours.g.id}`, duree: 9000 };
+  if (enCours) return { titre: `${salut} !`, texte: `Ta partie de ${enCours.g.name} t’attend.`, bouton: "Reprendre la partie", lien: `#partie-${enCours.d.id}`, duree: 9000 };
   return { titre: `${salut} !`, texte: "Quel jeu ce soir ?", bouton: "Voir les jeux", lien: "#jeux", duree: 9000 };
 }
 function majMireille() {
@@ -995,7 +1042,12 @@ function majMireille() {
 }
 
 // Sur l'écran d'une partie, on redessine tout (pointage, historique); sur la fiche du jeu, seulement le carnet.
-const repad = (g) => { if (document.body.dataset.vue === "partie") ecranPartie(g); else $("#padw").innerHTML = pad(g); };
+const repad = (g) => { const pt = ptCourante(); if (document.body.dataset.vue === "partie" && pt) ecranPartie(pt); else $("#padw").innerHTML = pad(g, pt); };
+// Les points d'une ligne de saisie : null (et un mot) si un champ est vide, pour qu'un oubli ne compte pas pour 0
+function lirePoints(sel, d) {
+  const ch = [...document.querySelectorAll(sel)], vide = ch.find((i) => i.value.trim() === "");
+  if (vide) { vide.focus(); toast(`Il manque les points de ${d.p[+(vide.dataset.e ?? vide.dataset.c)] || "un joueur"}. Inscris 0 si c’est voulu.`); return null; }
+  return ch.map((i) => Math.round(+i.value || 0)); }
 app.addEventListener("click", (e) => {
   const actEl = e.target.closest("[data-act]");
   if (actEl) {
@@ -1009,11 +1061,24 @@ app.addEventListener("click", (e) => {
     if (act === "ajout-date") { const w = $("#dates"); if (w.children.length < 5) w.insertAdjacentHTML("beforeend", `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" aria-label="Autre date"><button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button></div>`); w.lastElementChild.querySelector("input").focus(); return; }
     if (act === "retirer-date") { actEl.parentElement.remove(); return; }
     if (act === "tranche") { const p = $("#tranche"); if (!p) return; const ouvrir = p.hidden; p.hidden = !ouvrir; actEl.setAttribute("aria-expanded", ouvrir); if (ouvrir) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
-    if (act === "essai") { const r = jeuParId("rami"); if (!r) return; if (!carnet(r).p.length) store.set("rj-rami", EXEMPLE); location.hash = "partie-rami"; return; }
+    if (act === "essai") { const r = jeuParId("rami"); if (!r) return;
+      const ex = lesParties().find((x) => x.ex && !x.fin) || nouvellePartie(r, EXEMPLE.p.slice(), { r: EXEMPLE.r.map((x) => x.slice()), ex: true });
+      location.hash = "partie-" + ex.id; return; }
     if (act === "ajout-manche") { const champs = [...document.querySelectorAll("[data-e]")];
       if (champs.some((i) => i.value !== "")) { $("#addr")?.click(); return; }
       champs[0]?.focus(); toast("Inscris les points de chacun, puis touche « Ajouter une manche »."); return; }
-    if (act === "pad-groupe") { const g = courant(); if (!g) return; const d = store.get("rj-" + g.id, { p: [], r: [] }); d.p = S.joueurs.map((j) => (j.data.nom || "").slice(0, 16)).filter(Boolean).slice(0, 8); store.set("rj-" + g.id, d); repad(g); return; }
+    if (act === "pad-groupe") { const g = courant(); if (!g) return; const d = ptCourante() || nouvellePartie(g, []);
+      d.p = [...new Set(S.joueurs.map((j) => (j.data.nom || "").slice(0, 16)).filter(Boolean))].slice(0, 8); majPartie(d); repad(g); return; }
+    if (["terminer", "revanche", "rouvrir", "corriger", "corr-ok", "corr-del", "corr-non"].includes(act)) { const g = courant(), d = ptCourante(); if (!g || !d) return;
+      if (act === "terminer") { if (!confirmClear) { confirmClear = true; repad(g); return; } confirmClear = false; d.fin = Date.now();
+        if (majPartie(d)) { if (location.hash === "#partie-" + d.id) repad(g); else location.hash = "partie-" + d.id; } return; }
+      if (act === "revanche") { const n = nouvellePartie(g, d.p.slice(), { revancheDe: d.id, ...(d.table ? { table: d.table } : {}), ...(d.soiree ? { soiree: d.soiree } : {}) });
+        location.hash = "partie-" + n.id; return; }
+      if (act === "rouvrir") { d.fin = null; majPartie(d); repad(g); return; }
+      if (act === "corriger") { corrige = +actEl.dataset.i; confirmClear = false; repad(g); document.querySelector("[data-c]")?.focus(); return; }
+      if (act === "corr-non") { corrige = null; confirmClear = false; repad(g); return; }
+      if (act === "corr-del") { if (!confirmClear) { confirmClear = true; repad(g); return; } confirmClear = false; d.r.splice(corrige, 1); corrige = null; majPartie(d); repad(g); return; }
+      if (act === "corr-ok") { const v = lirePoints("[data-c]", d); if (!v) return; d.r[corrige] = v; corrige = null; majPartie(d); repad(g); toast("Manche corrigée."); return; } }
   }
   const k = e.target.closest("[data-k]"), n = e.target.closest("[data-n]"), go = e.target.closest("[data-go]");
   if (k) { F.kind = k.dataset.k; route(true); return; }
@@ -1024,12 +1089,11 @@ app.addEventListener("click", (e) => {
   if (e.target.id === "prv") { stopAnim(); if (P.k > 0) P.k--; draw(); return; }
   if (e.target.id === "nxt") { stopAnim(); if (P.k < SCN[g.id].length - 1) P.k++; draw(); return; }
   if (e.target.id === "ply") { playAnim(); return; }
-  const key = "rj-" + g.id, d = store.get(key, { p: [], r: [] });
+  const d = ptCourante();
   const rm = e.target.closest("[data-rmp]");
-  if (rm) { d.p.splice(+rm.dataset.rmp, 1); store.set(key, d); repad(g); return; }
-  if (e.target.id === "addr") { const v = [...document.querySelectorAll("[data-e]")].map((i) => Math.round(+i.value || 0)); d.r.push(v); store.set(key, d); confirmClear = false; repad(g); document.querySelector("[data-e]")?.focus(); return; }
-  if (e.target.id === "undo") { d.r.pop(); store.set(key, d); repad(g); return; }
-  if (e.target.id === "clr") { if (!confirmClear) { confirmClear = true; repad(g); return; } confirmClear = false; store.set(key, { p: d.p, r: [] }); repad(g); }
+  if (rm && d) { d.p.splice(+rm.dataset.rmp, 1); majPartie(d); repad(g); return; }
+  if (e.target.id === "addr" && d) { const v = lirePoints("[data-e]", d); if (!v) return; d.r.push(v); majPartie(d); confirmClear = false; repad(g); document.querySelector("[data-e]")?.focus(); return; }
+  if (e.target.id === "undo" && d) { d.r.pop(); majPartie(d); confirmClear = false; repad(g); return; }
 });
 app.addEventListener("submit", (e) => {
   const id = e.target.id;
@@ -1041,9 +1105,15 @@ app.addEventListener("submit", (e) => {
   if (id === "fgroupe") return creerGroupe();
   if (id === "fmoi") { const v = $("#mn").value.trim(); if (!v) return;
     S.sb.rpc("joueur_maj", { p_id: S.lien.player_id, p_patch: { nom: v } }).then(({ error }) => { if (error) throw error; const j = moiJoueur(); if (j) j.data.nom = v; toast("Nom enregistré."); route(true); }).catch((x) => toast(erreurTexte(x))); return; }
-  if (id === "addp") { const g = courant(), key = "rj-" + g.id, d = store.get(key, { p: [], r: [] }); const v = $("#pn").value.trim(); if (v && !d.p.includes(v) && d.p.length < 8) { d.p.push(v); store.set(key, d); } repad(g); $("#pn")?.focus(); }
+  if (id === "addp") { const g = courant(); if (!g) return; const v = $("#pn").value.trim().replace(/\s+/g, " "); if (!v) return;
+    const d = ptCourante() || { p: [] }, norme = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (d.p.some((x) => norme(x) === norme(v))) { toast(`« ${v} » est déjà dans la partie. Ajoute une initiale, par exemple « ${v} B. ».`); $("#pn")?.select(); return; }
+    if (d.p.length >= 8) { toast("Le carnet compte 8 joueurs au plus."); return; }
+    const pt = d.id ? d : nouvellePartie(g, []); pt.p.push(v); majPartie(pt); repad(g); $("#pn")?.focus(); }
 });
-app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.e != null) { e.preventDefault(); $("#addr").click(); } });
+app.addEventListener("keydown", (e) => { if (e.key !== "Enter" || !e.target.dataset) return;
+  if (e.target.dataset.e != null) { e.preventDefault(); $("#addr").click(); }
+  else if (e.target.dataset.c != null) { e.preventDefault(); document.querySelector('[data-act="corr-ok"]')?.click(); } });
 app.addEventListener("change", (e) => {
   const t = e.target;
   if (t.id === "djp" && t.files) { const fs = [...t.files].slice(0, 3); Promise.all(fs.map(reduirePhoto)).then((ph) => { S.photosDJ = ph; const ap = $("#djApercus"); if (ap) ap.innerHTML = ph.map((p, i) => `<img src="${p}" alt="Photo ${i + 1}">`).join(""); }).catch(() => toast("Photo illisible.")); return; }
