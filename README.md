@@ -33,7 +33,8 @@ Décision de Francois (14 décembre 2026) : mettre La Donne en bêta le plus vit
   5 amis fictifs (514-555-01xx) et une soirée proposée à deux dates; `beta_recommencer` (pastille) efface seulement ses essais.
 - **Tout changement va d'abord sur `beta`** : faire le changement sur `beta`, l'envoyer, puis `bash outils/deployer-beta.sh`.
   **Attention : tant qu'app.ladonne.ai est fermée, ne jamais fusionner `beta` dans `main`** : la fusion rouvrirait la vraie app. Rouvrir est une décision de Francois.
-- Pas encore : visite guidée de Mireille et missions (programme bêta), Francois dans `admins` de la base d'essai.
+- Francois est dans `admins` de la base d'essai (14 décembre 2026) : il approuve les jeux partagés par les testeurs. « Recommencer à neuf » ne l'en retire pas.
+- Pas encore : visite guidée de Mireille et missions (programme bêta).
 
 ## Ce que fait l'app
 
