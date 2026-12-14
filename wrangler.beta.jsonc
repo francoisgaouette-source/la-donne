@@ -1,0 +1,13 @@
+// Le bêta de La Donne : beta.ladonne.ai, réservé aux testeurs (décision de Francois, 14 décembre 2026).
+// Même app que app.ladonne.ai (fichiers à la racine du dépôt), servie depuis la branche « beta ».
+// Mise en ligne : bash outils/deployer-beta.sh (recopie l'enveloppe commune, puis npx wrangler deploy -c wrangler.beta.jsonc).
+// La vraie app reste sur GitHub Pages (branche main), fermée jusqu'à la fin du bêta.
+{
+  "name": "donne-beta",
+  "main": "worker-beta.js",
+  "compatibility_date": "2026-10-23",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [{ "pattern": "beta.ladonne.ai", "custom_domain": true }],
+  "workers_dev": false,
+  "previews": {}
+}

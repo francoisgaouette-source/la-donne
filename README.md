@@ -23,9 +23,15 @@ Décision de Francois (14 décembre 2026) : mettre La Donne en bêta le plus vit
 - **Base d'essai** : projet Supabase « La Donne bêta » (`yeunemayvjikivhykzjg`, 10 $ par mois, accord de Francois du 14 décembre 2026), à côté de la vraie base « Le Tapis ».
   Même structure que la vraie base (schema.sql + migrations `mes_donnees` et `jeux_a_approuver`, comparée le 14 décembre), aucune donnée.
   **Toute migration se fait dans les deux bases** : d'abord la base d'essai, puis la vraie au moment de « publie ».
-- Reste à faire avant d'ouvrir : connexion du compte commun sur la base d'essai (Third-Party Auth > Custom OIDC, comme la vraie), adresse `beta.ladonne.ai`
-  (Worker, sur le modèle de `le-fanion/wrangler.beta.jsonc`), branche `beta`, enveloppe bêta commune (porte, filet, pastille), monde d'essai
-  (`beta_accueillir`, `beta_recommencer`), Francois dans `admins` de la base d'essai.
+- **beta.ladonne.ai** : Worker `donne-beta` (`wrangler.beta.jsonc`, `worker-beta.js`), servi depuis la branche **`beta`**, qui contient la vraie app
+  (la fermeture d'app.ladonne.ai y est annulée). `config.js` choisit la base d'essai et le retour de connexion selon l'adresse.
+  Réservé aux testeurs (code de testeur, console de L'Établi, onglet Comptes). L'**enveloppe bêta commune** (porte, filet, pastille, avis) vient du dépôt
+  `le-fanion` (source unique) : `bash outils/deployer-beta.sh` la recopie dans `enveloppe-beta/` (ignoré par Git), puis met en ligne. La fiche : `beta-fiche.js`.
+- **Monde d'essai** (`supabase/beta/20261214_monde_essai.sql`, base d'essai seulement) : `beta_accueillir` donne à chaque testeur « La gang de <prénom> »,
+  5 amis fictifs (514-555-01xx) et une soirée proposée à deux dates; `beta_recommencer` (pastille) efface seulement ses essais.
+- **Tout changement va d'abord sur `beta`** : faire le changement sur `beta`, l'envoyer, puis `bash outils/deployer-beta.sh`.
+  **Attention : tant qu'app.ladonne.ai est fermée, ne jamais fusionner `beta` dans `main`** : la fusion rouvrirait la vraie app. Rouvrir est une décision de Francois.
+- Pas encore : visite guidée de Mireille et missions (programme bêta), Francois dans `admins` de la base d'essai.
 
 ## Ce que fait l'app
 

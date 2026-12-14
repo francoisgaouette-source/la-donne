@@ -1,0 +1,18 @@
+# Fichiers du dépôt qui ne sont pas servis par le bêta (wrangler.beta.jsonc sert la racine)
+.git
+.github
+.wrangler
+.claude
+node_modules
+outils
+supabase
+docs
+site
+*.md
+*.jsonc
+worker-beta.js
+enveloppe-beta/serveur.js
+CNAME
+.assetsignore
+.gitignore
+pages-legales.json
