@@ -16,6 +16,17 @@ git revert --no-edit $(git log --format=%H --grep="^Fermeture de app.ladonne.ai"
 
 Puis monter `CACHE` dans `sw.js` si on a changé l’app entre-temps.
 
+## Le bêta (en préparation depuis le 14 décembre 2026)
+
+Décision de Francois (14 décembre 2026) : mettre La Donne en bêta le plus vite possible. Plan du PM : `equipe-produit/produits/donne/plan-beta.md`.
+
+- **Base d'essai** : projet Supabase « La Donne bêta » (`yeunemayvjikivhykzjg`, 10 $ par mois, accord de Francois du 14 décembre 2026), à côté de la vraie base « Le Tapis ».
+  Même structure que la vraie base (schema.sql + migrations `mes_donnees` et `jeux_a_approuver`, comparée le 14 décembre), aucune donnée.
+  **Toute migration se fait dans les deux bases** : d'abord la base d'essai, puis la vraie au moment de « publie ».
+- Reste à faire avant d'ouvrir : connexion du compte commun sur la base d'essai (Third-Party Auth > Custom OIDC, comme la vraie), adresse `beta.ladonne.ai`
+  (Worker, sur le modèle de `le-fanion/wrangler.beta.jsonc`), branche `beta`, enveloppe bêta commune (porte, filet, pastille), monde d'essai
+  (`beta_accueillir`, `beta_recommencer`), Francois dans `admins` de la base d'essai.
+
 ## Ce que fait l'app
 
 - **Les règles** : 27 jeux (Rami, Petit train, Dame de pique, Five Crowns, Azul, Heat…), chacun avec une animation pas à pas, les sections de règles, une astuce et un **carnet de points** (gardé sur l'appareil). Ouvert à tous, sans compte.
