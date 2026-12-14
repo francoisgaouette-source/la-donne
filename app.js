@@ -88,20 +88,24 @@ const estProprio = () => !!(S.lien && S.groupe && S.groupe.owner === S.lien.play
 /* ---------- Jeux : catalogue + jeux ajoutés ---------- */
 const KINDS = ["Cartes", "Dominos", "Dés", "Société"];
 const clampN = (v, d) => { v = Math.round(+v); return v >= 1 && v <= 20 ? v : d; };
-function normUser(x, owner, rowId) { const t = (v, n) => String(v == null ? "" : v).slice(0, n); const paras = (v) => t(v, 4000).split(/\n+/).map((s) => s.trim()).filter(Boolean).map(esc);
+function normUser(x, owner, rowId, statut) { const t = (v, n) => String(v == null ? "" : v).slice(0, n); const paras = (v) => t(v, 4000).split(/\n+/).map((s) => s.trim()).filter(Boolean).map(esc);
   const s = [["Mise en place", paras(x.setup)], ["Déroulement", paras(x.play)], ["Fin et points", paras(x.end)]].filter((a) => a[1].length);
   const mn = clampN(x.min, 2), mx = Math.max(mn, clampN(x.max, mn));
   return { id: "u-" + t(rowId || x.id, 40).replace(/[^A-Za-z0-9-]/g, ""), name: t(x.name, 60).trim() || "Sans nom", kind: KINDS.includes(x.kind) ? x.kind : "Société", min: mn, max: mx,
     time: esc(t(x.time, 30).trim() || "—"), gear: t(x.gear, 140).trim() || "—", score: x.score === "low" || x.score === "high" ? x.score : null, quick: t(x.quick, 220).trim(),
-    s: s.length ? s : [["Règles", ['<span class="soft">Pas encore de règles.</span>']]], tip: t(x.tip, 300).trim(), user: true, author: t(x.author, 40).trim(), owner, raw: { ...x, id: rowId || x.id } }; }
-const all = () => G.concat(S.remote);
+    s: s.length ? s : [["Règles", ['<span class="soft">Pas encore de règles.</span>']]], tip: t(x.tip, 300).trim(), user: true, author: t(x.author, 40).trim(), owner, statut: statut === "approuve" ? "approuve" : "a_approuver", raw: { ...x, id: rowId || x.id } }; }
+// Un jeu partagé par un joueur reste « à approuver » tant que l'équipe ne l'a pas approuvé (correction du 14 décembre 2026) :
+// seuls son auteur et l'équipe le voient. La base applique la même règle (migration 20261214_jeux_a_approuver).
+const visible = (g) => g.statut === "approuve" || mine(g) || S.estAdmin;
+const all = () => G.concat(S.remote.filter(visible));
+const aApprouver = (g) => g.user && g.statut !== "approuve";
 const jeuParId = (id) => all().find((g) => g.id === id);
 const mine = (g) => g.user && S.session && g.owner === S.session.uid;
 async function chargerJeux() {
   try {
-    const { data, error } = await S.sb.from("jeux").select("id,auteur,data").order("cree", { ascending: true }).limit(500);
+    const { data, error } = await S.sb.from("jeux").select("id,auteur,statut,data").order("cree", { ascending: true }).limit(500);
     if (error) throw error;
-    S.remote = (data || []).map((r) => normUser(r.data || {}, r.auteur, r.id));
+    S.remote = (data || []).map((r) => normUser(r.data || {}, r.auteur, r.id, r.statut));
   } catch (e) { /* le catalogue reste utilisable */ }
 }
 async function enregistrerJeu(raw, effacer) {
@@ -252,7 +256,7 @@ ${[[-24, "♠", "#18201c"], [-8, "♦", "#d7263d"], [8, "♣", "#18201c"], [24, 
 ${[[248, 110], [274, 110], [261, 120], [248, 130], [274, 130]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#18201c"/>`).join("")}${[[248, 162], [274, 162], [248, 184], [274, 184], [261, 173]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#d7263d"/>`).join("")}</g></svg>`;
 const nbJoueurs = (g) => g.min === g.max ? g.min : g.min + "–" + g.max;
 function liste() { const q = F.q.toLowerCase(); return all().filter((g) => (F.kind === "Tous" || g.kind === F.kind) && (!F.n || (F.n >= g.min && (F.n <= g.max || (F.n >= 7 && g.max >= 7)))) && (!q || (g.name + " " + g.quick).toLowerCase().includes(q))); }
-const cartes = () => { const l = liste(); return l.length ? l.map((g) => `<a class="game" href="#${g.id}">${icon(g.kind)}<span><b>${esc(g.name)}${g.user ? '<span class="tag">Ajouté</span>' : ""}</b><small>${g.kind} · ${nbJoueurs(g)} joueurs · ${g.time}</small></span></a>`).join("") + `<a class="add" href="#ajouter">+ Ajouter un jeu</a>` : `<div class="empty">Aucun jeu ne correspond. <a href="#ajouter">Ajoutez-le !</a></div>`; };
+const cartes = () => { const l = liste(); return l.length ? l.map((g) => `<a class="game" href="#${g.id}">${icon(g.kind)}<span><b>${esc(g.name)}${aApprouver(g) ? '<span class="tag attente">À approuver</span>' : g.user ? '<span class="tag">Ajouté</span>' : ""}</b><small>${g.kind} · ${nbJoueurs(g)} joueurs · ${g.time}</small></span></a>`).join("") + `<a class="add" href="#ajouter">+ Ajouter un jeu</a>` : `<div class="empty">Aucun jeu ne correspond. <a href="#ajouter">Ajoutez-le !</a></div>`; };
 /* ---------- Parties : le carnet de points de chaque jeu (gardé sur l'appareil) ---------- */
 // Une partie = le carnet « rj-<jeu> » qui a au moins un joueur. Les totaux sont de simples additions : aucun calcul par l'IA.
 const MIREILLE = "img/mireille.webp";
@@ -384,6 +388,8 @@ function ecranBanqueJeux() {
   ${recues.length ? `<section class="sec"><h2>Demandes reçues (${recues.length})</h2><p class="soft" style="margin-top:0">Équipe de La Donne : écris les règles à partir des photos du livret, ou refuse la demande.</p>
     ${recues.map((d) => `<div class="dj-ligne"><div><b>${esc(d.data.nom)}</b><small>${d.data.site ? `<a href="${esc(/^https?:/i.test(d.data.site) ? d.data.site : "https://" + d.data.site)}" target="_blank" rel="noopener">${esc(d.data.site)}</a> · ` : ""}proposé par ${esc(d.data.proposePar || "un joueur")}${d.data.groupeNom ? " (" + esc(d.data.groupeNom) + ")" : ""}</small></div>${photosDemande(d)}
       <div class="row"><a class="btn sm go" href="#ajouter?demande=${esc(d.id)}">Écrire les règles et approuver</a><button class="btn sm ghost" data-act="demande-refuser" data-id="${esc(d.id)}">${confirmer === "demande-refuser" + d.id ? "Vraiment refuser ?" : "Refuser"}</button></div></div>`).join("")}</section>` : ""}
+  ${S.estAdmin && S.remote.some(aApprouver) ? `<section class="sec"><h2>Règles à approuver (${S.remote.filter(aApprouver).length})</h2><p class="soft" style="margin-top:0">Jeux partagés par des joueurs : personne d’autre ne les voit avant ton approbation.</p>
+    ${S.remote.filter(aApprouver).map((g) => `<div class="dj-ligne"><div><b>${esc(g.name)}</b><small>Partagé par ${esc(g.author || "un joueur")}</small></div><div class="row"><a class="btn sm ghost" href="#${g.id}">Lire les règles</a><button class="btn sm go" data-act="jeu-approuver" data-id="${esc(g.raw.id)}">Approuver</button></div></div>`).join("")}</section>` : ""}
   ${miennes.length && !S.estAdmin ? `<section class="sec"><h2>Vos demandes</h2>${miennes.map((d) => `<div class="dj-ligne"><div><b>${esc(d.data.nom)}</b><small>${etat(d)}</small></div>${d.statut === "propose" && d.data.proposeUid === moiUid ? `<button class="btn sm ghost" data-act="demande-effacer" data-id="${esc(d.id)}">${confirmer === "demande-effacer" + d.id ? "Effacer ?" : "Effacer"}</button>` : ""}</div>`).join("")}</section>` : ""}
   <div class="tools"><input id="q" type="search" placeholder="Chercher un jeu" value="${esc(F.q)}" aria-label="Chercher un jeu">
   ${["Tous", ...KINDS].map((k) => `<button class="chip${F.kind === k ? " on" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
@@ -400,6 +406,8 @@ async function banqueJeuxAction(act, el) {
     if (act === "demande-effacer" && d) { if (confirmer !== act + id) { confirmer = act + id; ecranBanqueJeux(); return; } confirmer = null;
       const { error } = await S.sb.from("jeux_proposes").delete().eq("id", id); if (error) throw error; S.demandesJ = S.demandesJ.filter((x) => x.id !== id); ecranBanqueJeux(); return; }
     if (act === "fiche-prep" && g) { el.disabled = true; el.textContent = "Mireille cherche…"; await preparerFiche(g); return; }
+    if (act === "jeu-approuver" && g && S.estAdmin) { const { error } = await S.sb.from("jeux").update({ statut: "approuve" }).eq("id", id); if (error) throw error;
+      g.statut = "approuve"; toast(`« ${g.name} » est maintenant visible par tous.`); route(true); return; }
     if (act === "fiche-ok" && g && g.raw.ficheProposee) { const fp = g.raw.ficheProposee, { ficheProposee, ...reste } = g.raw;
       await enregistrerJeu({ ...reste, descriptif: fp.descriptif || reste.descriptif || "", ...(fp.photo ? { photo: fp.photo.url, photoSource: { page: fp.photo.page, credit: fp.photo.credit } } : {}) }); toast("Fiche acceptée."); ecranBanqueJeux(); return; }
     if (act === "fiche-non" && g) { const { ficheProposee, ...reste } = g.raw; await enregistrerJeu(reste); ecranBanqueJeux(); return; }
@@ -577,7 +585,7 @@ function fiche(g) { const secs = g.s.map(([t]) => t);
   <div class="facts"><div><span>Joueurs</span>${g.min === g.max ? g.min : g.min + " à " + g.max}</div><div><span>Durée</span>${g.time}</div><div><span>Matériel</span>${esc(g.gear)}</div></div>
   <p class="quick">${esc(g.quick)}</p>${g.tranche && !g.user ? `<button class="tranche-btn" data-act="tranche" aria-expanded="false" aria-controls="tranche">Mireille, tranche ça</button>` : ""}${g.user ? `<p class="by">Ajouté par ${esc(g.author || "un joueur")}</p>` : ""}</div></div>
   <nav class="nav scroll" aria-label="Sections">${SCN[g.id] ? `<a href="#${g.id}" data-go="animation">Animation</a>` : ""}${secs.map((t) => `<a href="#${g.id}" data-go="${slug(t)}">${esc(t)}</a>`).join("")}${g.score ? `<a href="#${g.id}" data-go="points">Points</a>` : ""}</nav>
-  <div class="band"><div class="in">${mine(g) ? `<div class="row" style="margin-bottom:14px"><a class="btnl" href="#modifier-${g.id}">Modifier</a><button id="delg">${editConfirm ? "Vraiment supprimer ?" : "Supprimer"}</button></div>` : ""}
+  <div class="band"><div class="in">${aApprouver(g) ? `<div class="msg attente"><b>À approuver.</b> ${S.estAdmin ? "Vérifie ces règles avant de les montrer à tous les joueurs." : "Seul toi le vois pour l’instant : l’équipe de La Donne vérifie les règles avant de les montrer à tous les joueurs."}${S.estAdmin ? `<div class="row" style="margin-top:10px"><button class="btn sm go" data-act="jeu-approuver" data-id="${esc(g.raw.id)}">Approuver et montrer à tous</button></div>` : ""}</div>` : ""}${mine(g) ? `<div class="row" style="margin-bottom:14px"><a class="btnl" href="#modifier-${g.id}">Modifier</a><button id="delg">${editConfirm ? "Vraiment supprimer ?" : "Supprimer"}</button></div>` : ""}
   ${S.lien ? `<div class="row" style="margin-bottom:14px"><a class="btn go" href="#nouvelle-soiree?jeu=${encodeURIComponent(g.id)}">Organiser une soirée de ${esc(g.name)}</a></div>` : ""}
   ${tranche(g)}
   ${SCN[g.id] ? `<section class="sec anim" id="animation"><h2>En animation</h2><div class="stage" id="stg" role="img" aria-label="Démonstration animée"></div><p class="cap" id="cap" aria-live="polite"></p><div class="ctrl"><button id="prv">Précédent</button><button id="ply" class="go">Lecture</button><button id="nxt">Suivant</button><span id="cnt"></span></div></section>` : ""}
@@ -604,7 +612,7 @@ function formJeu(g) { const dm = !g && demandeCourante(); const r = g ? g.raw : 
   ${f("fa", "Astuce", r.tip, "Un conseil pour bien jouer", 0, 300)}
   <label for="fsc">Carnet de points</label><select id="fsc"><option value=""${!r.score ? " selected" : ""}>Pas de carnet</option><option value="high"${r.score === "high" ? " selected" : ""}>Le plus haut total gagne</option><option value="low"${r.score === "low" ? " selected" : ""}>Le plus bas total gagne</option></select>
   ${f("fau", "Votre prénom (facultatif)", r.author != null ? r.author : (S.session.nom || ""), "Affiché sur la fiche", 0, 40)}
-  <p class="soft" id="fmsg" style="margin-top:14px">Le jeu sera visible par tous les joueurs de La Donne. Vous seul pourrez le modifier.</p>
+  <p class="soft" id="fmsg" style="margin-top:14px">${S.estAdmin ? "Le jeu sera visible par tous les joueurs de La Donne." : "L’équipe de La Donne vérifie les règles avant de les montrer à tous les joueurs. Vous seul pourrez le modifier; chaque modification est vérifiée de nouveau."}</p>
   <button class="go big2">${g ? "Enregistrer" : "Ajouter le jeu"}</button></form></div></div>`;
   $("#fn").focus(); }
 async function soumettreJeu() { const v = (id) => document.getElementById(id).value; const old = courant();
@@ -997,7 +1005,7 @@ app.addEventListener("click", (e) => {
     if (["repondre", "fixer", "annuler", "reprendre", "effacer-soiree", "partager", "ics", "tables", "jouer", "rappel"].includes(act)) { e.preventDefault(); soireeAction(act, actEl); return; }
     if (["retirer", "orga", "relier", "nouveau-groupe"].includes(act)) { e.preventDefault(); groupeAction(act, actEl); return; }
     if (["sel-mode", "sel-tout", "sel-retirer", "remettre", "oublier", "imp-go", "imp-annuler"].includes(act)) { e.preventDefault(); banqueAction(act, actEl); return; }
-    if (["demande-jeu", "demande-annuler", "demande-refuser", "demande-effacer", "fiche-prep", "fiche-ok", "fiche-non"].includes(act)) { e.preventDefault(); banqueJeuxAction(act, actEl); return; }
+    if (["demande-jeu", "demande-annuler", "demande-refuser", "demande-effacer", "fiche-prep", "fiche-ok", "fiche-non", "jeu-approuver"].includes(act)) { e.preventDefault(); banqueJeuxAction(act, actEl); return; }
     if (act === "ajout-date") { const w = $("#dates"); if (w.children.length < 5) w.insertAdjacentHTML("beforeend", `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" aria-label="Autre date"><button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button></div>`); w.lastElementChild.querySelector("input").focus(); return; }
     if (act === "retirer-date") { actEl.parentElement.remove(); return; }
     if (act === "tranche") { const p = $("#tranche"); if (!p) return; const ouvrir = p.hidden; p.hidden = !ouvrir; actEl.setAttribute("aria-expanded", ouvrir); if (ouvrir) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
