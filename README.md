@@ -23,6 +23,8 @@ Décision de Francois (14 décembre 2026) : mettre La Donne en bêta le plus vit
 - **Base d'essai** : projet Supabase « La Donne bêta » (`yeunemayvjikivhykzjg`, 10 $ par mois, accord de Francois du 14 décembre 2026), à côté de la vraie base « Le Tapis ».
   Même structure que la vraie base (schema.sql + migrations `mes_donnees` et `jeux_a_approuver`, comparée le 14 décembre), aucune donnée.
   **Toute migration se fait dans les deux bases** : d'abord la base d'essai, puis la vraie au moment de « publie ».
+  Elle accepte le compte commun (Third-Party Auth > Custom OIDC, émetteur `https://wwakxuzuhmdmweluafiz.supabase.co/auth/v1`, réglé par Francois le 14 décembre 2026).
+  Le client OAuth « La Donne » du compte commun accepte le retour sur `https://beta.ladonne.ai/` (accord de Francois, 14 décembre 2026).
 - **beta.ladonne.ai** : Worker `donne-beta` (`wrangler.beta.jsonc`, `worker-beta.js`), servi depuis la branche **`beta`**, qui contient la vraie app
   (la fermeture d'app.ladonne.ai y est annulée). `config.js` choisit la base d'essai et le retour de connexion selon l'adresse.
   Réservé aux testeurs (code de testeur, console de L'Établi, onglet Comptes). L'**enveloppe bêta commune** (porte, filet, pastille, avis) vient du dépôt
