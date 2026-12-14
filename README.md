@@ -34,6 +34,7 @@ Décision de Francois (14 décembre 2026) : mettre La Donne en bêta le plus vit
 - **Tout changement va d'abord sur `beta`** : faire le changement sur `beta`, l'envoyer, puis `bash outils/deployer-beta.sh`.
   **Attention : tant qu'app.ladonne.ai est fermée, ne jamais fusionner `beta` dans `main`** : la fusion rouvrirait la vraie app. Rouvrir est une décision de Francois.
 - Francois est dans `admins` de la base d'essai (14 décembre 2026) : il approuve les jeux partagés par les testeurs. « Recommencer à neuf » ne l'en retire pas.
+- Carnet par partie (14 décembre 2026, cahier des charges) : les parties sont gardées sur l'appareil dans `donne.parties` (une entrée par partie, avec son identifiant). Deux tables du même jeu ont chacune leur carnet ; on peut corriger une manche, terminer, faire une revanche, et un champ vide n'est plus compté pour 0. Les anciens carnets `rj-<jeu>` sont repris une seule fois, sans être effacés.
 - Pas encore : visite guidée de Mireille et missions (programme bêta).
 
 ## Ce que fait l'app
