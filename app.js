@@ -1162,6 +1162,8 @@ addEventListener("hashchange", () => { S.sel = null; S.importJ = null; route(); 
   if (S.session) { try { const a = await S.sb.rpc("est_admin"); S.estAdmin = a.data === true; } catch (e) { S.estAdmin = false; } await chargerDemandes(); }
   await jeuxP;
   if (S.inviteRatee || S.bienvenue) { if (!/^#soiree/.test(location.hash)) location.hash = "soirees"; }
+  // Bêta seulement (beta.ladonne.ai) : l'app prête ses outils à l'enveloppe, qui vérifie les missions. Ailleurs, rien.
+  if (window.EnveloppeBeta && window.EnveloppeBeta.prise) window.EnveloppeBeta.prise({ S, lesParties }, q);
   route(true);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

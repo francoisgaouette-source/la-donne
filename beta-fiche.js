@@ -1,6 +1,6 @@
 // La fiche bêta de La Donne : tout ce qui est propre à La Donne dans l'enveloppe bêta commune (enveloppe-beta/, source unique : dépôt le-fanion).
 // Chargée seulement par le serveur du bêta (worker-beta.js), jamais par app.ladonne.ai.
-// Pas encore de visite guidée ni de programme (missions) : l'app telle qu'elle est, la porte, le filet, la pastille et l'avis (plan du PM, 14 décembre 2026).
+// Le programme (concept de Mireille, bénéfices, missions, questions) : beta-programme.js. Pas de visite guidée (la Pratique) : les missions se font dans la gang fournie.
 window.BETA_FICHE = {
   // Identité
   app: "la-donne", nom: "La Donne", tu: true,
@@ -21,6 +21,15 @@ window.BETA_FICHE = {
       return !!(d && d.nouveau);
     },
     recommencer: (E) => E.rpc("beta_recommencer"),
+    // Le départ après les missions : une app vide, comme un nouvel utilisateur (Francois, 13 décembre 2026). La base d'essai efface
+    // la gang fournie (beta_vider) ; l'appareil oublie les parties du carnet.
+    async vierge(E) {
+      const r = await E.rpc("beta_vider"); if (!(r && r.ok)) return false;
+      try { localStorage.removeItem("donne.parties"); Object.keys(localStorage).filter((k) => /^rj-/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* rien */ }
+      return true;
+    },
   },
+  // L'app prête ses outils (S, lesParties) : le programme vérifie les missions avec eux. Pas d'écran à prendre en charge.
+  prise(app, params, E) { E.outils = app; return false; },
   choix: async () => ({ note: "La gang, les amis et la soirée sont fictifs." }),
 };
