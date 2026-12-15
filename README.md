@@ -27,15 +27,15 @@ Décision de Francois (14 décembre 2026) : mettre La Donne en bêta le plus vit
   Le client OAuth « La Donne » du compte commun accepte le retour sur `https://beta.ladonne.ai/` (accord de Francois, 14 décembre 2026).
 - **beta.ladonne.ai** : Worker `donne-beta` (`wrangler.beta.jsonc`, `worker-beta.js`), servi depuis la branche **`beta`**, qui contient la vraie app
   (la fermeture d'app.ladonne.ai y est annulée). `config.js` choisit la base d'essai et le retour de connexion selon l'adresse.
-  Réservé aux testeurs (code de testeur, console de L'Établi, onglet Comptes). L'**enveloppe bêta commune** (porte, filet, pastille, avis) vient du dépôt
-  `le-fanion` (source unique) : `bash outils/deployer-beta.sh` la recopie dans `enveloppe-beta/` (ignoré par Git), puis met en ligne. La fiche : `beta-fiche.js`.
+  Réservé aux testeurs (code de testeur, console de L'Établi, onglet Comptes). L'**enveloppe bêta commune** (porte, filet, pastille, avis, accueil et missions)
+  est servie par enveloppe.letabli.ai (dépôt `letabli-enveloppe`), branchée le 14 décembre 2026 : `worker-beta.js` importe `enveloppe-serveur.js` (copié tel quel). Fiches : `beta-fiche.js` et `beta-programme.js`. Mise en ligne : `bash outils/deployer-beta.sh`.
 - **Monde d'essai** (`supabase/beta/20261214_monde_essai.sql`, base d'essai seulement) : `beta_accueillir` donne à chaque testeur « La gang de <prénom> »,
   5 amis fictifs (514-555-01xx) et une soirée proposée à deux dates; `beta_recommencer` (pastille) efface seulement ses essais.
 - **Tout changement va d'abord sur `beta`** : faire le changement sur `beta`, l'envoyer, puis `bash outils/deployer-beta.sh`.
   **Attention : tant qu'app.ladonne.ai est fermée, ne jamais fusionner `beta` dans `main`** : la fusion rouvrirait la vraie app. Rouvrir est une décision de Francois.
 - Francois est dans `admins` de la base d'essai (14 décembre 2026) : il approuve les jeux partagés par les testeurs. « Recommencer à neuf » ne l'en retire pas.
 - Carnet par partie (14 décembre 2026, cahier des charges) : les parties sont gardées sur l'appareil dans `donne.parties` (une entrée par partie, avec son identifiant). Deux tables du même jeu ont chacune leur carnet ; on peut corriger une manche, terminer, faire une revanche, et un champ vide n'est plus compté pour 0. Les anciens carnets `rj-<jeu>` sont repris une seule fois, sans être effacés.
-- Pas encore : visite guidée de Mireille et missions (programme bêta).
+- Accueil des testeurs (essai du 19 décembre) : concept de Mireille, 3 bénéfices, 3 missions (choisir la date, former les tables, compter la première manche), 3 questions, puis départ dans une app vide (`beta_vider`, `supabase/beta/20261215_depart_vierge.sql`, base d'essai seulement). Pas de visite guidée (Pratique).
 
 ## Ce que fait l'app
 
