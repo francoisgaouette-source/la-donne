@@ -1037,7 +1037,7 @@ function majMireille() {
   p.box.hidden = cacher; if (cacher) { p.taire(); return; }
   if (!location.hash.slice(1) && S.pret) {
     let deja = false; try { deja = !!sessionStorage.getItem("donne.mireille.salut"); sessionStorage.setItem("donne.mireille.salut", "1"); } catch (e) { deja = true; }
-    if (!deja) setTimeout(() => { if (!location.hash.slice(1) && !document.getElementById("inst")) p.dire(salutMireille()); }, 1200);
+    if (!deja) setTimeout(() => { if (!location.hash.slice(1) && !document.getElementById("inst") && !document.querySelector(".eb-accueil")) p.dire(salutMireille()); }, 1200);
   }
 }
 
