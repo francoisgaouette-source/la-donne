@@ -60,9 +60,11 @@
       { titre: "Fini la chaîne de textos", texte: "Une soirée proposée, et toute la gang répond au même endroit." },
       { titre: "Les points sans calculatrice", texte: "Chaque table a son carnet : Mireille fait les additions et dit qui mène." },
     ],
+    // Clés permises par beta_reponses (compte commun) : expliquer, aide, hesite, facilite, deception, pourquoi. Une autre clé est perdue.
+    // « sourire » n'y est pas encore : la question du sourire passe sous « pourquoi » en attendant le oui de Francois.
     questions: [
       ["expliquer", "Comment expliquerais-tu La Donne à un ami ?"],
-      ["sourire", "Qu’est-ce qui t’a fait sourire dans les 2 premières minutes ? (Rien, c’est une réponse aussi.)"],
+      ["pourquoi", "Qu’est-ce qui t’a fait sourire dans les 2 premières minutes ? (Rien, c’est une réponse aussi.)"],
       ["hesite", "Où as-tu hésité ou décidé d’arrêter ?"],
     ],
     missions: {

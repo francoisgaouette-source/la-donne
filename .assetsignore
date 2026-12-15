@@ -11,7 +11,7 @@ site
 *.md
 *.jsonc
 worker-beta.js
-enveloppe-beta/serveur.js
+enveloppe-serveur.js
 CNAME
 .assetsignore
 .gitignore

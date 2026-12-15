@@ -1,4 +1,4 @@
-// La fiche bêta de La Donne : tout ce qui est propre à La Donne dans l'enveloppe bêta commune (enveloppe-beta/, source unique : dépôt le-fanion).
+// La fiche bêta de La Donne : tout ce qui est propre à La Donne dans l'enveloppe bêta commune (enveloppe.letabli.ai, dépôt letabli-enveloppe).
 // Chargée seulement par le serveur du bêta (worker-beta.js), jamais par app.ladonne.ai.
 // Le programme (concept de Mireille, bénéfices, missions, questions) : beta-programme.js. Pas de visite guidée (la Pratique) : les missions se font dans la gang fournie.
 window.BETA_FICHE = {
