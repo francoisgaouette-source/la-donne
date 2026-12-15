@@ -21,7 +21,7 @@
     trace: /^(localhost|127\.0\.0\.1)$/.test(location.hostname),
     // Un seul rôle : celui qui organise la soirée (pas de question)
     roles: { organisateur: "Organiser la soirée" },
-    // Le concept, dit par Mireille (à approuver par Francois)
+    // Le concept, dit par Mireille, les bénéfices, les missions et les questions : textes approuvés par Francois le 14 décembre 2026 (« Oui, approuvés »)
     concept: [
       "Salut, moi c’est Mireille.",
       "La Donne, c’est ta soirée de jeux au complet : les règles en deux minutes, la gang invitée et les points sans papier.",
