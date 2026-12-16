@@ -109,7 +109,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .top .logo svg{width:32px;height:32px;flex:none}
 .top .grp{font-size:14px;opacity:.85;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hai-porte-btn{width:40px;height:40px;border-radius:50%;border:2px solid #D9662F;background:#89111E;padding:0;overflow:hidden;cursor:pointer;display:inline-grid;place-items:center;flex:none;min-height:0}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(7,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;text-decoration:none;font-size:13px;font-weight:500;color:var(--soft)}
 .tabs a svg{width:24px;height:24px}
 .tabs a.on{color:var(--ink);font-weight:700}
@@ -577,3 +577,90 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 .sans-compte{color:var(--redT)}
 .pl-sec{font-size:20px;margin:22px 0 8px}.pl-sec small{font:600 15px Rubik,system-ui,sans-serif;color:var(--soft);margin-left:6px}
 .pl-head .pl-sec{margin:0}
+/* ---------- Partie (comme « Mes rondes ») et Pari, comme Le Fanion (Francois, 16 décembre 2026) ---------- */
+.mr-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 18px; }
+.mr-tete h1 { font: 800 34px/1.05 Fraunces,Georgia,serif; margin: 0; color: var(--ink); }
+.mr-tete p { margin: 6px 0 0; color: var(--soft); }
+.mr-creer { white-space: nowrap; }
+.mr-moi-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; position: relative; z-index: 1; }
+.mr-inv { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.mr-inv:hover { border-color: rgba(255,255,255,.4); }
+.mr-inv.urgent { background: #fff; color: var(--ink); border: 2px solid var(--orange); cursor: default; }
+.mr-inv-txt { flex: 1; min-width: 0; background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; cursor: pointer; display: block; }
+.mr-inv .q { display: block; font: 700 12px Rubik,system-ui,sans-serif; letter-spacing: .6px; text-transform: uppercase; color: var(--orange); }
+.mr-inv b { display: block; font: 600 16px Rubik,system-ui,sans-serif; }
+.mr-inv small { display: block; color: #d9c3bb; font-size: 13px; } .mr-inv.urgent small { color: var(--soft); }
+.mr-act { display: flex; gap: 6px; flex: none; } .mr-oui { background: var(--felt); }
+.mr-etiq { font: 700 12px Rubik,system-ui,sans-serif; letter-spacing: .5px; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex: none; }
+.mr-etiq.oui { background: #e3f0dc; color: var(--felt); } .mr-etiq.non { background: rgba(255,255,255,.12); color: #cfd8d2; }
+.mr-vide { color: #d9c3bb; margin: 0; position: relative; z-index: 1; }
+.mr-sauts { display: none; }
+.mr-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+.mr-col { background: var(--douce); border-radius: 14px; padding: 12px; min-width: 0; scroll-margin-top: 80px; }
+.mr-col h3 { display: flex; align-items: center; gap: 8px; font: 700 17px Rubik,system-ui,sans-serif; letter-spacing: .3px; margin: 2px 4px 10px; text-transform: uppercase; color: var(--ink); }
+.mr-point { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.mr-pastille { min-width: 24px; height: 24px; border-radius: 999px; background: var(--feltD); color: #fff; display: inline-grid; place-items: center; font: 700 13px Rubik,system-ui,sans-serif; padding: 0 7px; }
+.mr-col-vide { margin: 4px 6px 8px; }
+.mr-carte { width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; grid-template-columns: 54px 1fr; gap: 12px; margin: 0 0 10px; cursor: pointer; text-align: left; font: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.mr-carte:hover { border-color: var(--felt); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(12,36,22,.08); }
+.mr-date { background: var(--felt); color: #fff; border-radius: 10px; text-align: center; padding: 7px 0; line-height: 1; align-self: start; }
+.mr-date .j { font: 800 24px Fraunces,Georgia,serif; display: block; } .mr-date .m { font: 700 11px Rubik,system-ui,sans-serif; letter-spacing: .8px; text-transform: uppercase; opacity: .85; }
+.mr-date.orange { background: var(--bouton); } .mr-date.gris { background: #9aa69e; }
+.mr-corps { min-width: 0; display: block; }
+.mr-corps b { font: 600 16px Rubik,system-ui,sans-serif; display: block; }
+.mr-h { display: block; color: var(--soft); font-size: 13px; }
+.mr-rang { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.mr-avs { display: flex; } .mr-avs i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px; display: grid; place-items: center; font: 700 10px Rubik,system-ui,sans-serif; color: #fff; font-style: normal; }
+.mr-avs i:first-child { margin-left: 0; }
+.mr-jauge { flex: 1; height: 6px; background: var(--line); border-radius: 9px; overflow: hidden; min-width: 30px; } .mr-jauge span { display: block; height: 100%; background: var(--felt); border-radius: 9px; }
+.mr-rang small { color: var(--soft); font: 600 13px Rubik,system-ui,sans-serif; white-space: nowrap; }
+.mr-bas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+.mr-compte { font: 700 13px Rubik,system-ui,sans-serif; color: var(--bouton); letter-spacing: .3px; } .mr-compte.plus { color: var(--felt); } .mr-compte.moins { color: var(--red); }
+.mr-note { font-size: 13px; color: var(--soft); }
+.mr-gagnant { font-size: 13px; color: var(--soft); } .mr-gagnant b { display: inline; font-size: 13px; color: var(--ink); }
+@media (max-width: 1099px) { .mr-cols { grid-template-columns: 1fr; } .mr-col { background: none; padding: 0; } }
+@media (max-width: 760px) {
+  .mr-tete { flex-direction: column; align-items: stretch; } .mr-tete h1 { font-size: 30px; } .mr-creer { width: 100%; }
+  .mr-moi-tete { flex-wrap: wrap; } .mr-cpts { margin-left: 0; width: 100%; justify-content: flex-start; } .mr-moi { padding: 16px; } .mr-moi-grille { grid-template-columns: 1fr; }
+  .mr-sauts { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 12px; }
+  .mr-sauts button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: 600 14px Rubik,system-ui,sans-serif; }
+}
+.mr-tete .btn.mr-creer { width: auto; flex: none; }
+body .mr-act .btn.mr-oui, body .mr-act .btn.mr-oui:hover { background: var(--felt); color: #fff; border-color: var(--felt); }
+@media (min-width: 1100px) { .mr-inv.urgent { grid-column: span 2; } }
+@media (max-width: 760px) { .mr-tete .btn.mr-creer { width: 100%; } }
+/* Design « Mes rondes » dans les autres sections (Francois, 7 décembre 2026) */
+.mr-tete-btns { display: flex; gap: 8px; flex: none; }
+.mr-cols.mr-cols-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1099px) { .mr-cols.mr-cols-2 { grid-template-columns: 1fr; } }
+div.mr-carte { display: grid; }
+.mr-carte:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.mr-tuile-montant .j { font-size: 18px; } .mr-tuile-montant .m { font-size: 9px; }
+.mr-tuile-ico { display: grid; place-items: center; padding: 12px 0; } .mr-tuile-ico svg { width: 26px; height: 26px; }
+.mr-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mr-grille-app { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.mr-grille-app .mr-carte { margin: 0; }
+@media (max-width: 760px) { .mr-tete-btns { flex-direction: column; } .mr-tete-btns .btn { width: 100%; } }
+.mr-moi-tete:last-child { margin-bottom: 0; }
+.mr-fin { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+.mr-poursuivre { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: var(--orange-fonce, #C4511B); color: #fff; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.mr-carte:hover .mr-poursuivre, .mr-carte:focus-visible .mr-poursuivre { filter: brightness(1.08); }
+.mr-moi-tete+*{margin-top:14px}
+a.mr-carte,a.mr-inv{text-decoration:none}
+.mr-carte .mr-h{margin-bottom:2px}
+.mr-inv.urgent .mr-inv-txt{color:var(--ink)}
+.mr-inv .btn.ghost{background:rgba(255,255,255,.1);color:inherit;border:1px solid rgba(255,255,255,.25)}
+.mr-inv.urgent .btn.ghost{background:var(--line);color:var(--ink);border:0}
+.mr-act .btn{min-height:40px}
+.mr-tete .btn{min-height:46px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.seg button{flex:1 1 140px;border:2px solid var(--line);background:var(--card);border-radius:12px}
+.seg button[aria-pressed=true]{border-color:var(--felt);background:var(--douce);color:var(--felt)}
+#fpari select,#pgagnant{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:420px}
+#fpari label{display:block;font-weight:600;margin:12px 0 6px}
+.pari-joueurs{border:0;padding:0;margin:14px 0 6px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.pari-joueurs legend{font-weight:600;margin-bottom:6px}
+#fpari .pari-joueurs label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;min-height:40px}
+.pari-joueurs input{width:20px;min-height:20px}
+.li-pot{font-size:18px}.li-pot b{font:800 26px Fraunces,Georgia,serif;color:var(--felt)}
+button.retour{background:none;border:0;padding:0;min-height:40px;margin-bottom:6px}
