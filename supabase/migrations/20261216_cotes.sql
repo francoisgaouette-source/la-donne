@@ -32,7 +32,7 @@ end $$;
 create or replace function public.classement_groupe(p_group text)
 returns table (jeu text, moyenne numeric, n int, noms text[])
 language sql stable security definer set search_path = public as $$
-  select c.jeu, round(avg(c.note)::numeric, 1), count(*)::int, array_agg(coalesce(j.data->>'nom', '') order by c.note desc)
+  select c.jeu, round(avg(c.note)::numeric, 1), count(*)::int, array_agg(case when j.acct <> '' and j.acct = public.moi() then 'toi' else coalesce(j.data->>'nom', '') end order by c.note desc)
   from joueurs j join cotes c on c.qui = case when coalesce(j.acct, '') <> '' then j.acct else j.id end
   where j.group_id = p_group and public.dans_groupe(p_group)
   group by c.jeu
