@@ -409,7 +409,7 @@ function ecranBanqueJeux() {
   const miennes = S.demandesJ.filter((d) => S.lien && d.groupe === S.lien.group_id && (d.statut === "propose" || Date.now() - (d.data.decideLe || 0) < 30 * 864e5));
   app.innerHTML = `<div class="band"><div class="in">
   <section class="sec banque-tete"><div><h1 style="margin:0 0 4px">Banque de jeux</h1><p class="soft" style="margin:0">${all().length} jeux : les ${G.length} de La Donne et ceux que les joueurs ont partagés. Les règles sont ouvertes à tous.</p></div>
-    ${orga ? `<button class="btn go" data-act="demande-jeu">Demander l’ajout d’un nouveau jeu</button>` : S.session ? "" : `<button class="btn ghost" data-act="connecter">Demander un jeu : continuer</button>`}</section>
+    ${orga ? `<button class="btn go" data-act="demande-jeu">Demander l’ajout d’un nouveau jeu</button>` : S.session ? (S.lien ? `<p class="soft">Seul un organisateur du groupe demande un nouveau jeu.</p>` : `<a class="btn go" href="#groupe">Demander un nouveau jeu : crée d’abord ton groupe</a>`) : `<button class="btn ghost" data-act="connecter">Demander un jeu : continuer</button>`}</section>
   ${ouvert ? `<form class="sec form edit" id="fdemande"><h2>Demander l’ajout d’un nouveau jeu</h2><p class="soft" style="margin-top:0">Le nom, le site de l’éditeur et des photos du livret de règles : l’équipe de La Donne écrit les règles et ajoute le jeu à la banque.</p>
     <label for="djn">Nom du jeu *</label><input id="djn" required maxlength="80" placeholder="Ex. : Skyjo">
     <label for="djs">Site de l’éditeur</label><input id="djs" type="text" inputmode="url" autocapitalize="off" maxlength="300" placeholder="Ex. : magilano.com/skyjo">
