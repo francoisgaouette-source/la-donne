@@ -109,7 +109,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .top .logo svg{width:32px;height:32px;flex:none}
 .top .grp{font-size:14px;opacity:.85;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hai-porte-btn{width:40px;height:40px;border-radius:50%;border:2px solid #D9662F;background:#89111E;padding:0;overflow:hidden;cursor:pointer;display:inline-grid;place-items:center;flex:none;min-height:0}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(8,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;text-decoration:none;font-size:13px;font-weight:500;color:var(--soft)}
 .tabs a svg{width:24px;height:24px}
 .tabs a.on{color:var(--ink);font-weight:700}
@@ -507,3 +507,179 @@ a.ld:not(.choisi):hover{border-color:var(--felt)}
 .rond img{display:block;width:30px;height:30px}
 .top .aides-haut{display:flex!important}
 @media (max-width:699px){.top .aides-haut{gap:0}}
+/* Carnet par partie (14 décembre 2026) : corriger une manche, partie terminée */
+.pad .corriger{min-height:28px;padding:2px 8px;margin-left:6px;font-size:13px;background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:8px}
+.pad tr.corr td{background:var(--douce)}
+.carte-score .gagnant{font-size:22px;font-weight:800;margin:4px 0 10px}
+/* Menu de gauche comme celui du Fanion (16 décembre 2026) : une entrée par section, Réglages en bas, sous un trait */
+@media (min-width:1100px){
+  .menu-lateral a[data-tab="compte"]{margin-top:0}
+  .menu-lateral a[data-tab="reglages"]{margin-top:auto;border-top:1px solid rgb(250 243 230 / .18);border-radius:0;padding-top:14px;min-height:56px}
+  .menu-lateral a[data-tab]:not([data-tab="reglages"]){min-height:52px;font-size:17px}
+  .menu-lateral a.on:not([data-tab="reglages"]){background:rgb(250 243 230 / .16);border-radius:12px}
+}
+/* ---------- Accueil et Mes joueurs, comme Le Fanion (Francois, 16 décembre 2026) ---------- */
+.in.large{max-width:1100px}
+.mr-moi{background:var(--feltD);color:#f6ece6;border-radius:16px;padding:20px 22px;margin:0 0 18px;position:relative;overflow:hidden}
+.mr-moi::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(217,102,47,.35),transparent 70%);pointer-events:none}
+.mr-moi-tete{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.mr-moi-tete h2{font:800 22px Fraunces,Georgia,serif;margin:0;color:#fff}
+.mr-moi-tete small{display:block;color:#d9c3bb;font-size:13px}
+.mr-av{width:42px;height:42px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+.mr-cpts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mr-cpt{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.mr-cpt b{font-size:16px}.mr-cpt.chaud{background:var(--orange);border-color:var(--orange)}
+.acc-grille{display:flex;flex-direction:column;gap:14px;min-width:0}
+.acc-col{display:contents}
+.acc-grille .sec{margin:0}
+.acc-grille .mp-action{order:1}.acc-repondre{order:2}.acc-manquantes{order:3}.acc-sorties{order:4}.acc-nouvelles{order:5}
+.acc-carte{display:grid;gap:10px;align-content:start;padding-bottom:16px}
+.acc-carte h2{font-size:20px;margin:0}.acc-carte>.soft{margin:-4px 0 0}
+.mp-action{border-left:5px solid var(--felt);padding-bottom:18px}
+.mp-action h2{font-size:24px;margin:4px 0 6px}
+.mp-action-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mp-action-h small{color:var(--soft);font-weight:600}
+.mp-etat{margin-left:auto;background:var(--douce);color:var(--felt);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.mp-action-btns{display:flex;flex-wrap:wrap;gap:8px}
+.mp-liste{display:grid;gap:8px}
+.mp-partie{display:grid;grid-template-columns:1fr auto;grid-template-areas:"quand aller" "titre aller" "qui aller";align-items:center;gap:2px 12px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;min-height:64px}
+.mp-partie:hover{border-color:var(--felt)}
+.mp-partie.mp-urgent{border-color:var(--orange)}
+.mp-quand{grid-area:quand;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--redT)}
+.mp-partie b{grid-area:titre;font-size:17px}.mp-partie small{grid-area:qui;color:var(--soft);font-size:14px}
+.mp-aller{grid-area:aller;font-size:24px;color:var(--soft)}
+.mp-nouvelles-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.mp-jours{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.mp-jours input{width:76px;min-height:40px}
+.mp-neufs{display:grid}
+.mp-neuf{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border-top:1px solid var(--line);padding:10px 2px}
+.mp-neuf:first-child{border-top:0}
+.mp-neuf:hover{background:color-mix(in srgb,var(--douce) 35%,transparent)}
+.mp-neuf-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--douce);color:var(--felt)}
+.mp-neuf-ic svg{width:20px;height:20px}
+.mp-neuf>span:last-child{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+.mp-neuf small{grid-column:1;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--redT)}
+.mp-neuf b{grid-column:1;font-size:16px;font-weight:600}
+.mp-neuf-quand{grid-column:2;grid-row:1/span 2;align-self:center;font-style:normal;font-size:13px;color:var(--soft);white-space:nowrap}
+.acc-noms{list-style:none;margin:0;padding:0}
+.acc-noms li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);margin:0}
+.acc-noms li:first-child{border-top:0}
+.acc-noms .lien-act,.acc-noms small{margin-left:auto}.acc-noms small{color:var(--soft)}
+.lien-act{color:var(--redT);font-weight:700}
+.acc-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--douce);color:var(--feltD);font-size:12.5px;font-weight:700}
+@media (min-width:1100px){
+  .acc-grille{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+  .acc-col{display:grid;gap:14px;min-width:0}.acc-grille .acc-col>*{order:0}
+}
+.mj-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.mj-tete h1{margin:0 0 4px}.mj-tete p{margin:0}
+.mj-ajout{flex:none}
+.sans-compte{color:var(--redT)}
+.pl-sec{font-size:20px;margin:22px 0 8px}.pl-sec small{font:600 15px Rubik,system-ui,sans-serif;color:var(--soft);margin-left:6px}
+.pl-head .pl-sec{margin:0}
+/* ---------- Partie (comme « Mes rondes ») et Pari, comme Le Fanion (Francois, 16 décembre 2026) ---------- */
+.mr-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 18px; }
+.mr-tete h1 { font: 800 34px/1.05 Fraunces,Georgia,serif; margin: 0; color: var(--ink); }
+.mr-tete p { margin: 6px 0 0; color: var(--soft); }
+.mr-creer { white-space: nowrap; }
+.mr-moi-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; position: relative; z-index: 1; }
+.mr-inv { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.mr-inv:hover { border-color: rgba(255,255,255,.4); }
+.mr-inv.urgent { background: #fff; color: var(--ink); border: 2px solid var(--orange); cursor: default; }
+.mr-inv-txt { flex: 1; min-width: 0; background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; cursor: pointer; display: block; }
+.mr-inv .q { display: block; font: 700 12px Rubik,system-ui,sans-serif; letter-spacing: .6px; text-transform: uppercase; color: var(--orange); }
+.mr-inv b { display: block; font: 600 16px Rubik,system-ui,sans-serif; }
+.mr-inv small { display: block; color: #d9c3bb; font-size: 13px; } .mr-inv.urgent small { color: var(--soft); }
+.mr-act { display: flex; gap: 6px; flex: none; } .mr-oui { background: var(--felt); }
+.mr-etiq { font: 700 12px Rubik,system-ui,sans-serif; letter-spacing: .5px; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex: none; }
+.mr-etiq.oui { background: #e3f0dc; color: var(--felt); } .mr-etiq.non { background: rgba(255,255,255,.12); color: #cfd8d2; }
+.mr-vide { color: #d9c3bb; margin: 0; position: relative; z-index: 1; }
+.mr-sauts { display: none; }
+.mr-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+.mr-col { background: var(--douce); border-radius: 14px; padding: 12px; min-width: 0; scroll-margin-top: 80px; }
+.mr-col h3 { display: flex; align-items: center; gap: 8px; font: 700 17px Rubik,system-ui,sans-serif; letter-spacing: .3px; margin: 2px 4px 10px; text-transform: uppercase; color: var(--ink); }
+.mr-point { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.mr-pastille { min-width: 24px; height: 24px; border-radius: 999px; background: var(--feltD); color: #fff; display: inline-grid; place-items: center; font: 700 13px Rubik,system-ui,sans-serif; padding: 0 7px; }
+.mr-col-vide { margin: 4px 6px 8px; }
+.mr-carte { width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; grid-template-columns: 54px 1fr; gap: 12px; margin: 0 0 10px; cursor: pointer; text-align: left; font: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.mr-carte:hover { border-color: var(--felt); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(12,36,22,.08); }
+.mr-date { background: var(--felt); color: #fff; border-radius: 10px; text-align: center; padding: 7px 0; line-height: 1; align-self: start; }
+.mr-date .j { font: 800 24px Fraunces,Georgia,serif; display: block; } .mr-date .m { font: 700 11px Rubik,system-ui,sans-serif; letter-spacing: .8px; text-transform: uppercase; opacity: .85; }
+.mr-date.orange { background: var(--bouton); } .mr-date.gris { background: #9aa69e; }
+.mr-corps { min-width: 0; display: block; }
+.mr-corps b { font: 600 16px Rubik,system-ui,sans-serif; display: block; }
+.mr-h { display: block; color: var(--soft); font-size: 13px; }
+.mr-rang { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.mr-avs { display: flex; } .mr-avs i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px; display: grid; place-items: center; font: 700 10px Rubik,system-ui,sans-serif; color: #fff; font-style: normal; }
+.mr-avs i:first-child { margin-left: 0; }
+.mr-jauge { flex: 1; height: 6px; background: var(--line); border-radius: 9px; overflow: hidden; min-width: 30px; } .mr-jauge span { display: block; height: 100%; background: var(--felt); border-radius: 9px; }
+.mr-rang small { color: var(--soft); font: 600 13px Rubik,system-ui,sans-serif; white-space: nowrap; }
+.mr-bas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+.mr-compte { font: 700 13px Rubik,system-ui,sans-serif; color: var(--bouton); letter-spacing: .3px; } .mr-compte.plus { color: var(--felt); } .mr-compte.moins { color: var(--red); }
+.mr-note { font-size: 13px; color: var(--soft); }
+.mr-gagnant { font-size: 13px; color: var(--soft); } .mr-gagnant b { display: inline; font-size: 13px; color: var(--ink); }
+@media (max-width: 1099px) { .mr-cols { grid-template-columns: 1fr; } .mr-col { background: none; padding: 0; } }
+@media (max-width: 760px) {
+  .mr-tete { flex-direction: column; align-items: stretch; } .mr-tete h1 { font-size: 30px; } .mr-creer { width: 100%; }
+  .mr-moi-tete { flex-wrap: wrap; } .mr-cpts { margin-left: 0; width: 100%; justify-content: flex-start; } .mr-moi { padding: 16px; } .mr-moi-grille { grid-template-columns: 1fr; }
+  .mr-sauts { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 12px; }
+  .mr-sauts button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: 600 14px Rubik,system-ui,sans-serif; }
+}
+.mr-tete .btn.mr-creer { width: auto; flex: none; }
+body .mr-act .btn.mr-oui, body .mr-act .btn.mr-oui:hover { background: var(--felt); color: #fff; border-color: var(--felt); }
+@media (min-width: 1100px) { .mr-inv.urgent { grid-column: span 2; } }
+@media (max-width: 760px) { .mr-tete .btn.mr-creer { width: 100%; } }
+/* Design « Mes rondes » dans les autres sections (Francois, 7 décembre 2026) */
+.mr-tete-btns { display: flex; gap: 8px; flex: none; }
+.mr-cols.mr-cols-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1099px) { .mr-cols.mr-cols-2 { grid-template-columns: 1fr; } }
+div.mr-carte { display: grid; }
+.mr-carte:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.mr-tuile-montant .j { font-size: 18px; } .mr-tuile-montant .m { font-size: 9px; }
+.mr-tuile-ico { display: grid; place-items: center; padding: 12px 0; } .mr-tuile-ico svg { width: 26px; height: 26px; }
+.mr-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mr-grille-app { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.mr-grille-app .mr-carte { margin: 0; }
+@media (max-width: 760px) { .mr-tete-btns { flex-direction: column; } .mr-tete-btns .btn { width: 100%; } }
+.mr-moi-tete:last-child { margin-bottom: 0; }
+.mr-fin { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+.mr-poursuivre { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: var(--orange-fonce, #C4511B); color: #fff; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.mr-carte:hover .mr-poursuivre, .mr-carte:focus-visible .mr-poursuivre { filter: brightness(1.08); }
+.mr-moi-tete+*{margin-top:14px}
+a.mr-carte,a.mr-inv{text-decoration:none}
+.mr-carte .mr-h{margin-bottom:2px}
+.mr-inv.urgent .mr-inv-txt{color:var(--ink)}
+.mr-inv .btn.ghost{background:rgba(255,255,255,.1);color:inherit;border:1px solid rgba(255,255,255,.25)}
+.mr-inv.urgent .btn.ghost{background:var(--line);color:var(--ink);border:0}
+.mr-act .btn{min-height:40px}
+.mr-tete .btn{min-height:46px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.seg button{flex:1 1 140px;border:2px solid var(--line);background:var(--card);border-radius:12px}
+.seg button[aria-pressed=true]{border-color:var(--felt);background:var(--douce);color:var(--felt)}
+#fpari select,#pgagnant{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:420px}
+#fpari label{display:block;font-weight:600;margin:12px 0 6px}
+.pari-joueurs{border:0;padding:0;margin:14px 0 6px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.pari-joueurs legend{font-weight:600;margin-bottom:6px}
+#fpari .pari-joueurs label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;min-height:40px}
+.pari-joueurs input{width:20px;min-height:20px}
+.li-pot{font-size:18px}.li-pot b{font:800 26px Fraunces,Georgia,serif;color:var(--felt)}
+button.retour{background:none;border:0;padding:0;min-height:40px;margin-bottom:6px}
+/* Classement : la cote d'un jeu (sur sa fiche) et les trois classements (Francois, 16 décembre) */
+.cote{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:12px 0 0}
+.cote-titre{font-weight:700;margin-right:6px;color:inherit}
+.cote-et{background:none;border:0;padding:4px;min-width:44px;min-height:44px;font-size:30px;line-height:1;color:rgb(250 243 230 / .35);cursor:pointer}
+.cote-et.on{color:#F2B33D}
+.cote-et:focus-visible,.cote-ote:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:8px}
+.cote-ote{background:none;border:0;color:inherit;text-decoration:underline;font-size:15px;min-height:44px;cursor:pointer;margin-left:6px}
+.etoiles{color:#D99A1E;letter-spacing:1px;font-size:18px;white-space:nowrap}
+.etoiles span{color:var(--line)}
+.cl-vues{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.cl-ligne{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.cl-rang{font-weight:800;font-size:20px;min-width:26px;text-align:center;color:var(--redT)}
+.cl-nom{flex:1;min-width:0;display:flex;flex-direction:column}
+.cl-nom small{color:var(--soft);font-size:14px}
+.cl-note{display:flex;flex-direction:column;align-items:flex-end}
+.cl-note small{color:var(--soft);font-size:14px}
+@media (max-width:420px){.tabs a{font-size:11px}}
+.tabs .nom-long{display:none}
+.menu-lateral .nom-court{display:none}
