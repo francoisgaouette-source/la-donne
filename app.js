@@ -187,12 +187,13 @@ const ICO = {
   parties: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
   compte: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5"/></svg>`,
   accueil: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg>`,
+  classement: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>`,
   banque: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/></svg>`,
 };
 // « L'app selon l'appareil » (gabarit commun de L'Établi) : les onglets du téléphone et de l'iPad, dans l'ordre. Compte toujours en dernier.
 if (window.Aide) Aide.regler({ app: "La Donne", slug: "la-donne", source: "app.ladonne.ai", marque: "#89111E", tu: true, portrait: "img/mireille.webp",
   exemples: { idee: "Au chalet, on ne s’entend jamais sur qui brasse les cartes et qui commence.", question: "Le pointage de ma partie de Rami a disparu quand j’ai fermé l’app." } });
-const ENTREES = [["accueil", "#", "Accueil"], ["compte", "#groupe", "Groupe"], ["soirees", "#soirees", "Soirée"], ["parties", "#parties", "Partie"], ["pari", "#pari", "Pari"], ["jeux", "#jeux", "Jeu"], ["reglages", "#reglages", "Réglage"]];   // Réglages : toujours en dernier (etabli-reglages, 6 décembre 2026)
+const ENTREES = [["accueil", "#", "Accueil"], ["compte", "#groupe", "Groupe"], ["soirees", "#soirees", "Soirée"], ["parties", "#parties", "Partie"], ["pari", "#pari", "Pari"], ["jeux", "#jeux", "Jeu"], ["classement", "#classement", "Classement"], ["reglages", "#reglages", "Réglage"]];   // Réglages : toujours en dernier (etabli-reglages, 6 décembre 2026)
 // Ordinateur : le menu de gauche comme celui du Fanion (Francois, 16 décembre 2026) : une entrée par section, icône et nom, Réglages en bas.
 // Accueil, Groupe, Soirée, Parties, Jeux. Plus d’accordéon « Banque » : les joueurs sont sous Groupe, les jeux ont leur entrée.
 const ICO_ENTREE = { compte: "groupe" };
@@ -229,7 +230,7 @@ function majMenuGroupes() {
 const ouvrirBanque = (o) => { const s = $("#mlBanque"); if (!s) return; s.classList.toggle("ouvert", o); s.querySelector("[data-banque]").setAttribute("aria-expanded", o); };
 function majOnglets() {
   const h = location.hash.slice(1);
-  const tab = !h ? "accueil" : /^(soiree|nouvelle-soiree)/.test(h) ? "soirees" : (h === "groupe" || h === "joueurs") ? "compte" : h === "reglages" ? "reglages" : h === "pari" ? "pari" : /^partie/.test(h) ? "parties" : "jeux";
+  const tab = !h ? "accueil" : /^(soiree|nouvelle-soiree)/.test(h) ? "soirees" : (h === "groupe" || h === "joueurs") ? "compte" : h === "reglages" ? "reglages" : h === "pari" ? "pari" : h === "classement" ? "classement" : /^partie/.test(h) ? "parties" : "jeux";
   ouvrirBanque(tab === "jeux" || tab === "joueurs");
   majMenuGroupes(); ouvrirRubrique("mlGroupes", tab === "compte");   // la Banque s'ouvre sur ses écrans, se referme ailleurs
   document.querySelectorAll("[data-tab]").forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
@@ -914,7 +915,7 @@ function tranche(g) { if (!g.tranche || g.user) return "";
 function fiche(g) { const secs = g.s.map(([t]) => t);
   app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="#jeux">← Tous les jeux</a><h1 style="margin-top:6px">${esc(g.name)}</h1>
   <div class="facts"><div><span>Joueurs</span>${g.min === g.max ? g.min : g.min + " à " + g.max}</div><div><span>Durée</span>${g.time}</div><div><span>Matériel</span>${esc(g.gear)}</div></div>
-  <p class="quick">${esc(g.quick)}</p>${g.tranche && !g.user ? `<button class="tranche-btn" data-act="tranche" aria-expanded="false" aria-controls="tranche">Mireille, tranche ça</button>` : ""}${g.user ? `<p class="by">Ajouté par ${esc(g.author || "un joueur")}</p>` : ""}</div></div>
+  <p class="quick">${esc(g.quick)}</p>${g.tranche && !g.user ? `<button class="tranche-btn" data-act="tranche" aria-expanded="false" aria-controls="tranche">Mireille, tranche ça</button>` : ""}${g.user ? `<p class="by">Ajouté par ${esc(g.author || "un joueur")}</p>` : ""}<div id="coteJeu">${coteJeu(g)}</div></div></div>
   <nav class="nav scroll" aria-label="Sections">${SCN[g.id] ? `<a href="#${g.id}" data-go="animation">Animation</a>` : ""}${secs.map((t) => `<a href="#${g.id}" data-go="${slug(t)}">${esc(t)}</a>`).join("")}${g.score ? `<a href="#${g.id}" data-go="points">Points</a>` : ""}</nav>
   <div class="band"><div class="in">${aApprouver(g) ? `<div class="msg attente"><b>À approuver.</b> ${S.estAdmin ? "Vérifie ces règles avant de les montrer à tous les joueurs." : "Seul toi le vois pour l’instant : l’équipe de La Donne vérifie les règles avant de les montrer à tous les joueurs."}${S.estAdmin ? `<div class="row" style="margin-top:10px"><button class="btn sm go" data-act="jeu-approuver" data-id="${esc(g.raw.id)}">Approuver et montrer à tous</button></div>` : ""}</div>` : ""}${mine(g) ? `<div class="row" style="margin-bottom:14px"><a class="btnl" href="#modifier-${g.id}">Modifier</a><button id="delg">${editConfirm ? "Vraiment supprimer ?" : "Supprimer"}</button></div>` : ""}
   ${S.lien ? `<div class="row" style="margin-bottom:14px"><a class="btn go" href="#nouvelle-soiree?jeu=${encodeURIComponent(g.id)}">Organiser une soirée de ${esc(g.name)}</a></div>` : ""}
@@ -1224,6 +1225,56 @@ async function creerGroupe() {
   } catch (e) { btn.disabled = false; btn.textContent = "Créer le groupe"; toast(erreurTexte(e)); if (S.lienAvant) S.lien = S.lienAvant; }
 }
 
+/* ---------- Classement (Francois, 16 décembre 2026) : on cote les jeux de 1 à 5 ----------
+   Trois classements : mes jeux (mes cotes), ma gang (les membres de mon groupe), tout le monde (la moyenne de tous, sans nom).
+   Base : table cotes, fonctions coter, classement_groupe, classement_tous (supabase/migrations/20261216_cotes.sql). */
+async function chargerCotes() {
+  S.cotes = {}; if (!S.session) return;
+  try { const { data, error } = await S.sb.from("cotes").select("jeu,note"); if (error) throw error; (data || []).forEach((c) => { S.cotes[c.jeu] = c.note; }); } catch (e) { /* le classement attendra */ }
+}
+const etoiles = (n, max = 5) => `<span class="etoiles" aria-hidden="true">${"★".repeat(Math.round(n))}<span>${"★".repeat(max - Math.round(n))}</span></span>`;
+function coteJeu(g) {
+  if (aApprouver(g)) return "";
+  const n = (S.cotes || {})[g.id] || 0;
+  if (!S.session) return `<p class="cote"><span class="cote-titre">Ta cote</span> <button class="btn sm ghost" data-act="connecter">Continuer pour coter ce jeu</button></p>`;
+  return `<div class="cote" role="group" aria-label="Ta cote du ${esc(g.name)}"><span class="cote-titre">Ta cote</span>${[1, 2, 3, 4, 5].map((i) => `<button type="button" class="cote-et${i <= n ? " on" : ""}" data-act="coter" data-jeu="${esc(g.id)}" data-n="${i}" aria-label="${i} sur 5" aria-pressed="${i === n}">★</button>`).join("")}${n ? `<button type="button" class="cote-ote" data-act="coter" data-jeu="${esc(g.id)}" data-n="0">Retirer</button>` : ""}</div>`;
+}
+async function coter(jeu, n) {
+  if (!S.session) return HoldingAI.connecter();
+  const avant = S.cotes[jeu];
+  if (n) S.cotes[jeu] = n; else delete S.cotes[jeu];
+  const maj = () => { const w = $("#coteJeu"), g = jeuParId(jeu); if (w && g) w.innerHTML = coteJeu(g); if (location.hash === "#classement") ecranClassement(); };
+  maj();
+  try { const { error } = await S.sb.rpc("coter", { p_jeu: jeu, p_note: n || null }); if (error) throw error; toast(n ? `Ta cote : ${n} sur 5.` : "Cote retirée."); }
+  catch (e) { if (avant) S.cotes[jeu] = avant; else delete S.cotes[jeu]; maj(); toast(erreurTexte(e)); }
+}
+const nomJeu = (id) => { const g = jeuParId(id); return g ? g.name : id; };
+async function ecranClassement() {
+  const v = S.vueClassement || "moi";
+  const onglets = `<div class="tools cl-vues" role="tablist">${[["moi", "Mes jeux"], ["gang", "Ma gang"], ["tous", "Tout le monde"]].map(([k, t]) => `<button class="chip${v === k ? " on" : ""}" role="tab" aria-selected="${v === k}" data-act="cl-vue" data-v="${k}">${t}</button>`).join("")}</div>`;
+  const cadre = (corps) => { app.innerHTML = `<div class="band"><div class="in"><h1>Classement</h1><p class="soft">Donne une cote de 1 à 5 aux jeux, sur la fiche de chaque jeu.</p>${onglets}<div id="clCorps">${corps}</div></div></div>`; };
+  if (!S.session) return cadre(`<div class="sec"><p>Connecte-toi pour coter les jeux et voir les classements de ta gang et de tout le monde.</p><button class="btn go" data-act="connecter">Continuer</button></div>`);
+  const ligne = (i, id, droite, sous) => `<a class="item cl-ligne" href="#${esc(id)}"><span class="cl-rang">${i + 1}</span><span class="cl-nom"><b>${esc(nomJeu(id))}</b>${sous ? `<small>${sous}</small>` : ""}</span><span class="cl-note">${droite}</span></a>`;
+  const vide = (t) => `<div class="sec"><p>${t}</p><p><a class="btn ghost" href="#jeux">Voir les jeux</a></p></div>`;
+  if (v === "moi") {
+    const l = Object.entries(S.cotes || {}).filter(([id]) => jeuParId(id)).sort((a, b) => b[1] - a[1] || nomJeu(a[0]).localeCompare(nomJeu(b[0]), "fr"));
+    return cadre(l.length ? `<div class="liste-cartes">${l.map(([id, n], i) => ligne(i, id, etoiles(n))).join("")}</div>` : vide("Tu n’as encore coté aucun jeu. Ouvre un jeu et touche les étoiles de « Ta cote »."));
+  }
+  cadre(`<p class="soft">Un instant…</p>`);
+  try {
+    if (v === "gang") {
+      if (!S.lien) return cadre(vide("Crée ou rejoins un groupe pour voir le classement de ta gang."));
+      const { data, error } = await S.sb.rpc("classement_groupe", { p_group: S.lien.group_id }); if (error) throw error;
+      const l = (data || []).filter((x) => jeuParId(x.jeu));
+      cadre(l.length ? `<p class="soft">${esc((S.groupe && S.groupe.data.nom) || "Ton groupe")}</p><div class="liste-cartes">${l.map((x, i) => ligne(i, x.jeu, `${etoiles(+x.moyenne)}<small>${String(x.moyenne).replace(".", ",")}</small>`, `${x.n} cote${x.n > 1 ? "s" : ""} : ${(x.noms || []).map(esc).join(", ")}`)).join("")}</div>` : vide("Personne de ta gang n’a encore coté de jeu."));
+    } else {
+      const { data, error } = await S.sb.rpc("classement_tous"); if (error) throw error;
+      const l = (data || []).filter((x) => jeuParId(x.jeu));
+      cadre(l.length ? `<div class="liste-cartes">${l.map((x, i) => ligne(i, x.jeu, `${etoiles(+x.moyenne)}<small>${String(x.moyenne).replace(".", ",")}</small>`, `${x.n} cote${x.n > 1 ? "s" : ""}`)).join("")}</div>` : vide("Aucun jeu n’a encore été coté."));
+    }
+  } catch (e) { cadre(vide(esc(erreurTexte(e)))); }
+}
+
 /* ---------- Navigation ---------- */
 function route(garder) {
   confirmClear = false; editConfirm = false; confirmer = null; corrige = null; stopAnim();
@@ -1250,6 +1301,7 @@ function route(garder) {
   else if (base.startsWith("soiree-")) ecranSoiree(base.slice(7));
   else if (base === "groupe") ecranJoueurs();
   else if (base === "reglages") ecranReglages();
+  else if (base === "classement") ecranClassement();
   else if (base === "ajouter") formJeu(null);
   else if (base.startsWith("modifier-")) { const g = jeuParId(base.slice(9)); g && mine(g) ? formJeu(g) : accueil(); }
   else { const g = jeuParId(base); P = { g: g || null, k: 0, timer: null }; g ? (fiche(g), SCN[g.id] && draw()) : accueil(); }
@@ -1339,6 +1391,8 @@ app.addEventListener("click", (e) => {
     if (act === "mr-rep") { e.preventDefault(); repondreSoiree(actEl); return; }
     if (act.startsWith("pari-")) { e.preventDefault(); pariAction(act, actEl); return; }
     if (act === "ajout-j") { S.ajoutJ = !S.ajoutJ; route(true); if (S.ajoutJ) { const f = $("#fjoueur"); if (f) { f.scrollIntoView({ block: "center" }); $("#jn")?.focus(); } } return; }
+    if (act === "coter") { e.preventDefault(); coter(actEl.dataset.jeu, +actEl.dataset.n); return; }
+    if (act === "cl-vue") { S.vueClassement = actEl.dataset.v; ecranClassement(); return; }
     if (act === "tranche") { const p = $("#tranche"); if (!p) return; const ouvrir = p.hidden; p.hidden = !ouvrir; actEl.setAttribute("aria-expanded", ouvrir); if (ouvrir) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
     if (act === "essai") { const r = jeuParId("rami"); if (!r) return;
       const ex = lesParties().find((x) => x.ex && !x.fin) || nouvellePartie(r, EXEMPLE.p.slice(), { r: EXEMPLE.r.map((x) => x.slice()), ex: true });
@@ -1440,6 +1494,7 @@ addEventListener("hashchange", () => { S.sel = null; S.importJ = null; route(); 
   });
   if (r.erreur) toast(erreurTexte(r.erreur));
   await chargerGroupe();
+  await chargerCotes();
   // Banque de jeux : l'équipe (admins) voit les demandes de tous les groupes ; les autres, celles de leur groupe
   if (S.session) { try { const a = await S.sb.rpc("est_admin"); S.estAdmin = a.data === true; } catch (e) { S.estAdmin = false; } await chargerDemandes(); }
   await jeuxP;
