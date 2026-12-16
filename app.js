@@ -209,6 +209,8 @@ function coquille() {
   $(".cadre").insertAdjacentHTML("beforeend", `<aside class="detail" id="detail" aria-label="Détail"></aside>`);
   document.body.insertAdjacentHTML("beforeend", `<nav class="tabs" aria-label="Sections">${ENTREES.map(lienEntree).join("")}</nav>`);
   // La Banque s'ouvre et se referme d'un clic (une rubrique en accordéon, comme dans Le Fanion)
+  // Toucher l'entrée de l'écran déjà ouvert ramène à sa page de départ (ex. : d'un pari à la liste des paris)
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("a[data-tab]"); if (t && t.getAttribute("href") === (location.hash || "#") && (S.pariSel || S.pariForm)) { S.pariSel = null; S.pariForm = null; route(true); window.scrollTo(0, 0); } });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-banque]"); if (b) ouvrirBanque(b.getAttribute("aria-expanded") !== "true");
     const r = e.target.closest && e.target.closest("[data-rubrique]"); if (r) ouvrirRubrique(r.dataset.rubrique, r.getAttribute("aria-expanded") !== "true");
     // Groupes (comme Le Fanion) : passer à un autre groupe, ou en créer un
