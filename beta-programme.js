@@ -75,12 +75,12 @@
           async reussie(ctx) { const s = await soiree(ctx); return !!(s && s.data.fixee); } },
         { id: "tables", titre: "Forme les tables",
           resultat: "Les « oui » de la date choisie sont répartis en tables pour un jeu.",
-          indice: "Dans ta soirée, section « Les tables » : choisis un jeu (la Dame de pique, par exemple), puis touche « Former les tables ».",
+          indice: "Dans ta soirée, section « Plan de table » : choisis un jeu (la Dame de pique, par exemple), puis touche « Faire le plan de table ».",
           valeur: "teams_saved", bravo: "Les tables sont formées.",
           async reussie(ctx) { const s = await soiree(ctx); return !!(s && s.data.tables && (s.data.tables.tables || []).length); } },
         { id: "points", titre: "Compte la première manche",
           resultat: "La partie de ta table est ouverte et sa première manche est inscrite.",
-          indice: "Dans « Les tables », touche « Jouer » à ta table. Inscris les points de chacun, puis « Ajouter une manche ».",
+          indice: "Dans « Plan de table », touche « Jouer » à ta table. Inscris les points de chacun, puis « Ajouter une manche ».",
           valeur: "meaningful_action", bravo: "Première manche comptée : je fais les additions pour la suite.",
           // Le carnet est gardé sur l'appareil : la partie de cette soirée, commencée pendant le parcours, avec au moins une manche
           async reussie(ctx) {

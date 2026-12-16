@@ -87,6 +87,8 @@ const estProprio = () => !!(S.lien && S.groupe && S.groupe.owner === S.lien.play
 
 /* ---------- Jeux : catalogue + jeux ajoutés ---------- */
 const KINDS = ["Cartes", "Dominos", "Dés", "Société"];
+// Le nom affiché de chaque famille, au singulier (règle U13, 16 décembre 2026). Les valeurs de KINDS restent celles de la base.
+const famille = (k) => ({ Tous: "Tout", Cartes: "Jeu de cartes", Dominos: "Domino", "Dés": "Jeu de dés", "Société": "Jeu de société" })[k] || k;
 const clampN = (v, d) => { v = Math.round(+v); return v >= 1 && v <= 20 ? v : d; };
 function normUser(x, owner, rowId, statut) { const t = (v, n) => String(v == null ? "" : v).slice(0, n); const paras = (v) => t(v, 4000).split(/\n+/).map((s) => s.trim()).filter(Boolean).map(esc);
   const s = [["Mise en place", paras(x.setup)], ["Déroulement", paras(x.play)], ["Fin et points", paras(x.end)]].filter((a) => a[1].length);
@@ -198,15 +200,15 @@ const ENTREES = [["accueil", "#", "Accueil"], ["compte", "#groupe", "Groupe"], [
 // Accueil, Groupe, Soirée, Parties, Jeux. Plus d’accordéon « Banque » : les joueurs sont sous Groupe, les jeux ont leur entrée.
 const ICO_ENTREE = { compte: "groupe" };
 const MENU_GAUCHE = () => ENTREES.map(lienEntree).join("");
-// La barre commune de L'Établi (3 décembre 2026) : l'ampoule (Une idée?) et le point d'interrogation (Questions et problèmes),
+// La barre commune de L'Établi (3 décembre 2026) : l'ampoule (Une idée?) et le point d'interrogation (Question ou problème),
 // icônes seules, ouvrent la petite fenêtre commune (aide.js) sur place : on reste dans l'app.
-const AIDES = `<button type="button" class="aide-ico" data-aide="idee" aria-label="Une idée?" title="Une idée?"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="aide-ico" data-aide="question" aria-label="Questions et problèmes" title="Questions et problèmes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg></button>`;
-const COURT = { classement: "Cotes" };   // au téléphone, 8 onglets : un nom court pour qu'ils ne se chevauchent pas
+const AIDES = `<button type="button" class="aide-ico" data-aide="idee" aria-label="Une idée?" title="Une idée?"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="aide-ico" data-aide="question" aria-label="Question ou problème" title="Question ou problème"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg></button>`;
+const COURT = { classement: "Cote" };   // au téléphone, 8 onglets : un nom court pour qu'ils ne se chevauchent pas
 const lienEntree = ([k, h, t]) => { const ico = ICO[ICO_ENTREE[k] || k]; return `<a href="${h}" data-tab="${k}"${COURT[k] ? ` aria-label="${t}"` : ""}>${k === "soirees" ? `<span class="pt">${ico}<i class="badge" hidden></i></span>` : ico}${COURT[k] ? `<span class="nom-long">${t}</span><span class="nom-court" aria-hidden="true">${COURT[k]}</span>` : `<span>${t}</span>`}</a>`; };
 function coquille() {
   document.body.insertAdjacentHTML("afterbegin", `<header class="top"><a class="logo" href="#" aria-label="La Donne, accueil"><span class="ent-symbole" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><g><g transform="rotate(14 44 34)"><rect x="30" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><path d="M43 26c-3 4-6 6-6 9a3 3 0 0 0 5 2l-1 4h4l-1-4a3 3 0 0 0 5-2c0-3-3-5-6-9z" fill="#89111E"/></g><g transform="rotate(-10 22 32)"><rect x="8" y="12" width="26" height="38" rx="4" fill="#FAF3E6" stroke="#89111E" stroke-width="2.6"/><text x="12" y="23" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#89111E">A</text><path d="M21 42c-4-3-8-6-8-10a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 4-4 7-8 10z" fill="#89111E"/></g></g></svg></span><img class="ent-visage" id="entVisage" src="img/mireille.webp" alt="" width="40" height="40"><span class="ent-id"><span class="ent-nom">La Donne</span><span class="ent-promesse" id="entPromesse">Les règles en deux minutes, la soirée en prime.</span></span></a><span class="grp" id="grpNom"></span><span class="aides aides-haut">${AIDES}</span><nav class="nav-entete" aria-label="Sections">${ENTREES.map(lienEntree).join("")}</nav><a class="rond" href="https://compte.letabli.ai/compte?app=la-donne" aria-label="Votre compte" title="Votre compte"><img src="etabli-symbole.svg" alt="" width="30" height="30"></a></header>`);
   // Ordinateur : menu latéral à gauche, espace de travail au centre, détail à droite. iPad paysage : liste des parties à gauche.
-  app.insertAdjacentHTML("beforebegin", `<div class="cadre"><nav class="menu-lateral" aria-label="Sections"><a class="ml-marque" href="#"><b>La Donne</b><i>Fait à L’Établi</i></a>${MENU_GAUCHE()}</nav><nav class="liste-parties" id="listeParties" aria-label="Parties en cours"></nav></div>`);
+  app.insertAdjacentHTML("beforebegin", `<div class="cadre"><nav class="menu-lateral" aria-label="Sections"><a class="ml-marque" href="#"><b>La Donne</b><i>Fait à L’Établi</i></a>${MENU_GAUCHE()}</nav><nav class="liste-parties" id="listeParties" aria-label="Partie en cours"></nav></div>`);
   $(".cadre").append(app);
   $(".cadre").insertAdjacentHTML("beforeend", `<aside class="detail" id="detail" aria-label="Détail"></aside>`);
   document.body.insertAdjacentHTML("beforeend", `<nav class="tabs" aria-label="Sections">${ENTREES.map(lienEntree).join("")}</nav>`);
@@ -262,7 +264,7 @@ ${[[-24, "♠", "#18201c"], [-8, "♦", "#d7263d"], [8, "♣", "#18201c"], [24, 
 ${[[248, 110], [274, 110], [261, 120], [248, 130], [274, 130]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#18201c"/>`).join("")}${[[248, 162], [274, 162], [248, 184], [274, 184], [261, 173]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#d7263d"/>`).join("")}</g></svg>`;
 const nbJoueurs = (g) => g.min === g.max ? g.min : g.min + "–" + g.max;
 function liste() { const q = F.q.toLowerCase(); return all().filter((g) => (F.kind === "Tous" || g.kind === F.kind) && (!F.n || (F.n >= g.min && (F.n <= g.max || (F.n >= 7 && g.max >= 7)))) && (!q || (g.name + " " + g.quick).toLowerCase().includes(q))); }
-const cartes = () => { const l = liste(); return l.length ? l.map((g) => `<a class="game" href="#${g.id}">${icon(g.kind)}<span><b>${esc(g.name)}${aApprouver(g) ? '<span class="tag attente">À approuver</span>' : g.user ? '<span class="tag">Ajouté</span>' : ""}</b><small>${g.kind} · ${nbJoueurs(g)} joueurs · ${g.time}</small></span></a>`).join("") + `<a class="add" href="#ajouter">+ Ajouter un jeu</a>` : `<div class="empty">Aucun jeu ne correspond. <a href="#ajouter">Ajoutez-le !</a></div>`; };
+const cartes = () => { const l = liste(); return l.length ? l.map((g) => `<a class="game" href="#${g.id}">${icon(g.kind)}<span><b>${esc(g.name)}${aApprouver(g) ? '<span class="tag attente">À approuver</span>' : g.user ? '<span class="tag">Ajouté</span>' : ""}</b><small>${famille(g.kind)} · ${nbJoueurs(g)} joueurs · ${g.time}</small></span></a>`).join("") + `<a class="add" href="#ajouter">+ Ajouter un jeu</a>` : `<div class="empty">Aucun jeu ne correspond. <a href="#ajouter">Ajoutez-le !</a></div>`; };
 /* ---------- Parties : un carnet de points par partie (gardé sur l'appareil) ---------- */
 // Depuis le 14 décembre 2026 (cahier des charges : « séparer le jeu de la partie ») : chaque partie a son identifiant, et deux tables
 // du même jeu ne partagent plus leur carnet. « donne.parties » = [{ id, jeu, p: [prénoms], r: [[points]], cree, maj, fin, ex, table, soiree, revancheDe }].
@@ -433,9 +435,9 @@ function pagePari(x, orga) {
   ${mrTete(x.nom, `${esc(porteePari(x))} · ${argentFr(x.montant)} chacun`, "")}
   <section class="sec"><p class="li-pot"><b>${argentFr(cagnotte(x))}</b> dans la cagnotte · ${joueursPari(x).length} joueur${joueursPari(x).length > 1 ? "s" : ""}</p>
     <p class="soft">${so.regle}</p>
-    ${x.gagnant ? `<div class="msg">🏆 <b>${esc(x.gagnant.nom)}</b> gagne${x.gagnant.quand ? ", " + esc(new Date(x.gagnant.quand).toLocaleDateString("fr-CA", { day: "numeric", month: "long" })) : ""}. Chacun des autres lui doit ${argentFr(x.montant)} (dans « Les comptes »).</div>` : `<p>${so.attente}</p>`}
+    ${x.gagnant ? `<div class="msg">🏆 <b>${esc(x.gagnant.nom)}</b> gagne${x.gagnant.quand ? ", " + esc(new Date(x.gagnant.quand).toLocaleDateString("fr-CA", { day: "numeric", month: "long" })) : ""}. Chacun des autres lui doit ${argentFr(x.montant)} (dans « Bilan »).</div>` : `<p>${so.attente}</p>`}
     ${!x.gagnant && etatPari(x, moi) === "attente" && (x.joueurs || []).includes(moi) ? `<div class="row">${boutonsPari(x)}</div>` : ""}</section>
-  <section class="sec"><h2>Les joueurs</h2><div class="pl-liste">${(x.joueurs || []).map((id) => `<div class="pl-carte"><div class="pl-id"><b class="pl-nom">${esc(nomJoueur(id))}${id === moi ? " (toi)" : ""}</b> ${etat(id)}</div></div>`).join("")}</div></section>
+  <section class="sec"><h2>Joueur</h2><div class="pl-liste">${(x.joueurs || []).map((id) => `<div class="pl-carte"><div class="pl-id"><b class="pl-nom">${esc(nomJoueur(id))}${id === moi ? " (toi)" : ""}</b> ${etat(id)}</div></div>`).join("")}</div></section>
   ${orga ? `<section class="sec"><h2>Le gagnant</h2>${x.gagnant ? `<div class="row"><button class="btn ghost" data-act="pari-sans-gagnant" data-id="${esc(x.id)}">${confirmer === "pari-sans-gagnant" + x.id ? "Vraiment annuler ?" : "Annuler le gagnant"}</button></div>`
     : joueursPari(x).length < 2 ? `<p class="soft">Il faut au moins deux joueurs qui acceptent.</p>`
     : `${suggere ? `<p>Selon le carnet de points : <b>${esc(suggere.data.nom)}</b>.</p>` : ""}<div class="row"><select id="pgagnant" aria-label="Le gagnant">${joueursPari(x).map((id) => `<option value="${esc(id)}"${suggere && suggere.id === id ? " selected" : ""}>${esc(nomJoueur(id))}</option>`).join("")}</select><button class="btn go" data-act="pari-gagnant" data-id="${esc(x.id)}">Déclarer le gagnant</button></div>`}
@@ -470,7 +472,7 @@ function ecranPari() {
     { k: "encours", titre: "En cours", couleur: "var(--bouton)", n: enCours.length, html: enCours.map(carte).join(""), vide: orga ? "Aucun pari en cours. Touche « Créer un pari »." : "Aucun pari en cours pour toi." },
     { k: "termines", titre: "Terminés", couleur: "#9aa69e", n: finis.length, html: finis.map(carte).join(""), vide: "Un pari passe ici quand son gagnant est déclaré." },
   ])}
-  <h2 class="pl-sec">Les comptes</h2><section class="sec">${comptes.length ? `<p class="soft">Ce qui reste à régler entre vous, tous paris additionnés. L’argent se donne entre amis (Interac, comptant) ; touche « Réglé » ensuite.</p>
+  <h2 class="pl-sec">Bilan</h2><section class="sec">${comptes.length ? `<p class="soft">Ce qui reste à régler entre vous, tous paris additionnés. L’argent se donne entre amis (Interac, comptant) ; touche « Réglé » ensuite.</p>
     <div class="pl-liste">${comptes.map((c) => `<div class="pl-carte"><div class="pl-id"><b>${esc(nomJoueur(c.de))}</b> doit <b>${argentFr(c.m)}</b> à <b>${esc(nomJoueur(c.a))}</b></div>${orga || c.de === moi || c.a === moi ? `<div class="pl-act"><button class="btn sm go" data-act="pari-regle" data-cles="${esc(c.cles.join(","))}">Réglé</button></div>` : ""}</div>`).join("")}</div>` : `<p class="soft">Personne ne doit rien. Quand un pari a son gagnant, les comptes apparaissent ici.</p>`}</section>`}
   </div></div>`;
 }
@@ -526,7 +528,7 @@ function ecranPartie(d) {
   <section class="sec hist-main">${historique(g, d)}</section>
   </div></div>`;
   $("#detail").innerHTML = historique(g, d);
-  $("#listeParties").innerHTML = `<h2>Parties</h2>${l.map((x) => lignePartie(x, x.d.id === d.id)).join("")}<a class="btn ghost" href="#jeux">+ Nouvelle partie</a>`;
+  $("#listeParties").innerHTML = `<h2>Partie</h2>${l.map((x) => lignePartie(x, x.d.id === d.id)).join("")}<a class="btn ghost" href="#jeux">+ Nouvelle partie</a>`;
 }
 function historique(g, d) {
   return `<h2>Historique</h2><p>${d.r.length ? `${d.r.length} manche${d.r.length > 1 ? "s" : ""} jouée${d.r.length > 1 ? "s" : ""}` : "Aucune manche jouée pour l’instant."}</p>
@@ -597,7 +599,7 @@ function carteJeu(g) {
   const tags = [g.user ? "Partagé par un joueur" : "", g.tranche ? "Mireille tranche" : "", g.score ? "Carnet de points" : "", SCN[g.id] ? "En animation" : ""].filter(Boolean);
   return `<article class="jc">
     ${x.photo ? `<img class="jc-photo" src="${esc(x.photo)}" alt="${esc(g.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'jc-photo jc-vide'}))">` : `<div class="jc-photo jc-vide" aria-hidden="true">${icon(g.kind)}</div>`}
-    <div class="jc-corps"><div class="jc-haut"><h3>${esc(g.name)}</h3><span class="soft">${esc(g.kind)}</span></div>
+    <div class="jc-corps"><div class="jc-haut"><h3>${esc(g.name)}</h3><span class="soft">${esc(famille(g.kind))}</span></div>
     <p class="jc-desc">${esc(x.descriptif || g.quick || "")}</p>
     ${x.photo && x.photoSource && x.photoSource.page ? `<a class="jc-credit" href="${esc(x.photoSource.page)}" target="_blank" rel="noopener">Photo : ${esc(x.photoSource.credit || "source")}</a>` : ""}
     ${adm && fp ? `<div class="jc-fiche"><b>Fiche proposée par Mireille</b>${fp.descriptif ? `<p>${esc(fp.descriptif)}</p>` : ""}${fp.photo ? `<img src="${esc(fp.photo.url)}" alt="Photo proposée"><small>Photo : ${esc(fp.photo.credit || fp.photo.page || "")}</small>` : ""}${(fp.sources || []).length ? `<small>Sources : ${fp.sources.map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener">${esc(new URL(s).hostname)}</a>`).join(", ")}</small>` : ""}${fp.notes ? `<small>${esc(fp.notes)}</small>` : ""}
@@ -605,7 +607,7 @@ function carteJeu(g) {
     <div class="jc-chiffres"><span><b>${nbJoueurs(g)}</b> joueurs</span><span><b>${g.time}</b></span></div>
     ${g.gear && g.gear !== "—" ? `<p class="jc-mat">${esc(g.gear)}</p>` : ""}
     <div class="jc-tags">${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-    <div class="jc-actions"><a class="btn sm go" href="#${g.id}">Voir les règles</a>${lien ? `<a class="btn sm ghost" href="${esc(lien)}" target="_blank" rel="noopener">Site de l’éditeur</a>` : ""}${adm && !fp && !x.descriptif ? `<button class="btn sm ghost" data-act="fiche-prep" data-id="${esc(x.id)}">Mireille prépare la fiche</button>` : ""}</div></div>
+    <div class="jc-actions"><a class="btn sm go" href="#${g.id}">Voir le jeu</a>${lien ? `<a class="btn sm ghost" href="${esc(lien)}" target="_blank" rel="noopener">Site de l’éditeur</a>` : ""}${adm && !fp && !x.descriptif ? `<button class="btn sm ghost" data-act="fiche-prep" data-id="${esc(x.id)}">Mireille prépare la fiche</button>` : ""}</div></div>
   </article>`;
 }
 function ecranBanqueJeux() {
@@ -623,14 +625,14 @@ function ecranBanqueJeux() {
     <label for="djp">Photos du livret de règles (3 au plus)</label><input id="djp" type="file" accept="image/*" multiple>
     <div class="dj-photos" id="djApercus"></div><p class="soft" id="djmsg"></p>
     <div class="row"><button class="go">Envoyer la demande</button><button type="button" class="btn ghost" data-act="demande-annuler">Annuler</button></div></form>` : ""}
-  ${recues.length ? `<section class="sec"><h2>Demandes reçues (${recues.length})</h2><p class="soft" style="margin-top:0">Équipe de La Donne : écris les règles à partir des photos du livret, ou refuse la demande.</p>
+  ${recues.length ? `<section class="sec"><h2>Demande reçue (${recues.length})</h2><p class="soft" style="margin-top:0">Équipe de La Donne : écris les règles à partir des photos du livret, ou refuse la demande.</p>
     ${recues.map((d) => `<div class="dj-ligne"><div><b>${esc(d.data.nom)}</b><small>${d.data.site ? `<a href="${esc(/^https?:/i.test(d.data.site) ? d.data.site : "https://" + d.data.site)}" target="_blank" rel="noopener">${esc(d.data.site)}</a> · ` : ""}proposé par ${esc(d.data.proposePar || "un joueur")}${d.data.groupeNom ? " (" + esc(d.data.groupeNom) + ")" : ""}</small></div>${photosDemande(d)}
-      <div class="row"><a class="btn sm go" href="#ajouter?demande=${esc(d.id)}">Écrire les règles et approuver</a><button class="btn sm ghost" data-act="demande-refuser" data-id="${esc(d.id)}">${confirmer === "demande-refuser" + d.id ? "Vraiment refuser ?" : "Refuser"}</button></div></div>`).join("")}</section>` : ""}
-  ${S.estAdmin && S.remote.some(aApprouver) ? `<section class="sec"><h2>Règles à approuver (${S.remote.filter(aApprouver).length})</h2><p class="soft" style="margin-top:0">Jeux partagés par des joueurs : personne d’autre ne les voit avant ton approbation.</p>
-    ${S.remote.filter(aApprouver).map((g) => `<div class="dj-ligne"><div><b>${esc(g.name)}</b><small>Partagé par ${esc(g.author || "un joueur")}</small></div><div class="row"><a class="btn sm ghost" href="#${g.id}">Lire les règles</a><button class="btn sm go" data-act="jeu-approuver" data-id="${esc(g.raw.id)}">Approuver</button></div></div>`).join("")}</section>` : ""}
-  ${miennes.length && !S.estAdmin ? `<section class="sec"><h2>Vos demandes</h2>${miennes.map((d) => `<div class="dj-ligne"><div><b>${esc(d.data.nom)}</b><small>${etat(d)}</small></div>${d.statut === "propose" && d.data.proposeUid === moiUid ? `<button class="btn sm ghost" data-act="demande-effacer" data-id="${esc(d.id)}">${confirmer === "demande-effacer" + d.id ? "Effacer ?" : "Effacer"}</button>` : ""}</div>`).join("")}</section>` : ""}
+      <div class="row"><a class="btn sm go" href="#ajouter?demande=${esc(d.id)}">Écrire la fiche et approuver</a><button class="btn sm ghost" data-act="demande-refuser" data-id="${esc(d.id)}">${confirmer === "demande-refuser" + d.id ? "Vraiment refuser ?" : "Refuser"}</button></div></div>`).join("")}</section>` : ""}
+  ${S.estAdmin && S.remote.some(aApprouver) ? `<section class="sec"><h2>Jeu à approuver (${S.remote.filter(aApprouver).length})</h2><p class="soft" style="margin-top:0">Jeux partagés par des joueurs : personne d’autre ne les voit avant ton approbation.</p>
+    ${S.remote.filter(aApprouver).map((g) => `<div class="dj-ligne"><div><b>${esc(g.name)}</b><small>Partagé par ${esc(g.author || "un joueur")}</small></div><div class="row"><a class="btn sm ghost" href="#${g.id}">Lire la fiche</a><button class="btn sm go" data-act="jeu-approuver" data-id="${esc(g.raw.id)}">Approuver</button></div></div>`).join("")}</section>` : ""}
+  ${miennes.length && !S.estAdmin ? `<section class="sec"><h2>Votre demande</h2>${miennes.map((d) => `<div class="dj-ligne"><div><b>${esc(d.data.nom)}</b><small>${etat(d)}</small></div>${d.statut === "propose" && d.data.proposeUid === moiUid ? `<button class="btn sm ghost" data-act="demande-effacer" data-id="${esc(d.id)}">${confirmer === "demande-effacer" + d.id ? "Effacer ?" : "Effacer"}</button>` : ""}</div>`).join("")}</section>` : ""}
   <div class="tools"><input id="q" type="search" placeholder="Chercher un jeu" value="${esc(F.q)}" aria-label="Chercher un jeu">
-  ${["Tous", ...KINDS].map((k) => `<button class="chip${F.kind === k ? " on" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
+  ${["Tous", ...KINDS].map((k) => `<button class="chip${F.kind === k ? " on" : ""}" data-k="${k}">${famille(k)}</button>`).join("")}</div>
   <div class="jc-grille" id="grid">${l.map(carteJeu).join("") || '<p class="soft">Aucun jeu ne correspond.</p>'}</div>
   </div></div>`;
   $("#q").addEventListener("input", (e) => { F.q = e.target.value; $("#grid").innerHTML = liste().map(carteJeu).join("") || '<p class="soft">Aucun jeu ne correspond.</p>'; });
@@ -664,7 +666,7 @@ async function envoyerDemandeJeu() {
 }
 function ecranJoueurs() {
   const locaux = [...new Set(parties().flatMap((x) => x.d.p))].sort((x, y) => x.localeCompare(y, "fr"));
-  const carnets = `<section class="sec"><h2>Dans tes carnets de points</h2>${locaux.length ? `<div class="names">${locaux.map((p) => `<span style="padding-right:12px">${esc(p)}</span>`).join("")}</div>` : `<p class="soft">Aucun joueur pour l’instant. Commence une partie : les prénoms apparaîtront ici.</p>`}</section>`;
+  const carnets = `<section class="sec"><h2>Carnet de points</h2>${locaux.length ? `<div class="names">${locaux.map((p) => `<span style="padding-right:12px">${esc(p)}</span>`).join("")}</div>` : `<p class="soft">Aucun joueur pour l’instant. Commence une partie : les prénoms apparaîtront ici.</p>`}</section>`;
   if (S.session && !S.pret) return attendre();
   // Groupe sans groupe : on le crée ici (plus de « Créer mon groupe » qui ramène au même écran)
   if (location.hash.slice(1) === "groupe") { if (!S.session) return ecranConnexion("Votre groupe de jeu", "Ajoutez vos amis avec leur cellulaire : ils reçoivent un texto et arrivent directement dans le groupe."); if (!S.lien || !S.groupe) return ecranSansGroupe(); }
@@ -693,7 +695,7 @@ function ecranJoueurs() {
   const ouvert = orga && (S.ajoutJ || imp || S.joueurs.length < 2);
   const autres = S.cands.filter((c) => c.group_id !== S.lien.group_id);
   app.innerHTML = `<div class="band"><div class="in large">
-  <div class="mj-tete"><div><h1>Mes joueurs</h1><p class="soft">Seuls les joueurs du groupe reçoivent tes invitations. <span class="sans-compte">En rouge</span> : le joueur n’a pas encore créé son compte.</p></div>${orga ? `<button class="btn go mj-ajout" data-act="ajout-j" aria-expanded="${ouvert ? "true" : "false"}">+ Ajouter un joueur</button>` : ""}</div>
+  <div class="mj-tete"><div><h1>Joueur</h1><p class="soft">Seuls les joueurs du groupe reçoivent tes invitations. <span class="sans-compte">En rouge</span> : le joueur n’a pas encore créé son compte.</p></div>${orga ? `<button class="btn go mj-ajout" data-act="ajout-j" aria-expanded="${ouvert ? "true" : "false"}">+ Ajouter un joueur</button>` : ""}</div>
   ${bandeMoi(S.groupe.data.nom || "Mon groupe", "Mon groupe", [[`${S.joueurs.length} / 64`, `joueur${S.joueurs.length > 1 ? "s" : ""}`], [hors.length, `ancien${hors.length > 1 ? "s" : ""}`], [sansCompte.length, "sans compte", sansCompte.length > 0]])}
   ${nouveau ? `<div class="msg"><b>${esc(nouveau.data.nom)}</b> est ajouté. Envoie-lui l’invitation : il se connectera avec son numéro et arrivera dans le groupe.<div class="row" style="margin-top:10px"><a class="btn sm go" href="${esc(smsLien("+1" + S.tels[nouveau.id], texteInvitationGroupe(nouveau)))}">Envoyer le texto</a></div></div>` : ""}
   ${!orga ? `<p class="note">Seuls les organisateurs du groupe ajoutent des joueurs.</p>` : !ouvert ? "" : imp ? importHtml(imp) : `<form class="sec form edit pl-ajout" id="fjoueur"><h2>Ajouter un joueur</h2><p class="soft">Entre le nom et le cellulaire : un texto d’invitation est prêt à envoyer. Une fois son compte créé, le joueur est confirmé et arrive dans le groupe.</p>
@@ -704,23 +706,23 @@ function ecranJoueurs() {
   ${d.size ? `<div class="msg">${d.size} joueurs semblent en double. Vérifie les noms marqués « Doublon ? » et retire celui de trop.</div>` : ""}
   ${orga && sansCompte.length ? `<h2 class="pl-sec">À relancer <small>${sansCompte.length}</small></h2><p class="soft">Invités, sans compte créé. « Relancer » prépare le texto d’invitation ; c’est toi qui l’envoies.</p>
     <div class="pl-liste">${sansCompte.map((j) => `<div class="pl-carte"><div class="pl-id"><b class="pl-nom">${esc(j.data.nom || "Sans nom")}</b> <span class="soft">Invité · ☎ ${esc(telAffiche(S.tels[j.id]))}</span></div><div class="pl-act"><a class="btn sm go" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationGroupe(j)))}">Relancer</a></div></div>`).join("")}</div>` : ""}
-  <div class="row pl-head"><h2 class="pl-sec">Joueurs <small>${S.joueurs.length} / 64</small></h2>${orga && S.joueurs.some(retirable) ? `<button class="btn sm ghost" data-act="sel-mode">${sel ? "Terminer" : "Sélectionner"}</button>` : ""}</div>
+  <div class="row pl-head"><h2 class="pl-sec">Joueur <small>${S.joueurs.length} / 64</small></h2>${orga && S.joueurs.some(retirable) ? `<button class="btn sm ghost" data-act="sel-mode">${sel ? "Terminer" : "Sélectionner"}</button>` : ""}</div>
   ${sel ? `<div class="sel-bar"><button class="btn sm ghost" data-act="sel-tout">${sel.size && sel.size === S.joueurs.filter(retirable).length ? "Tout désélectionner" : "Tout sélectionner"}</button><span class="soft">${sel.size} sélectionné${sel.size > 1 ? "s" : ""}</span>${sel.size ? `<button class="btn sm danger" data-act="sel-retirer">${confirmer === "sel-retirer" ? `Vraiment retirer ${sel.size} ?` : `Retirer (${sel.size})`}</button>` : ""}</div>` : ""}
   <div class="pl-liste">${S.joueurs.map(ligne).join("")}</div>
-  ${proprio ? `<h2 class="pl-sec">Anciens joueurs <small>${hors.length}</small></h2>
+  ${proprio ? `<h2 class="pl-sec">Ancien joueur <small>${hors.length}</small></h2>
     <p class="soft"><b>Banque : ${banque} / 64 joueurs.</b> ${hors.length ? "Ils ne font plus partie du groupe. Leur nom et leur cellulaire restent ici pour les remettre en un geste." : ""}</p>
     ${hors.length ? `<div class="pl-liste">${hors.map((x, i) => `<div class="pl-carte"><div class="pl-id"><b class="pl-nom">${esc(x.nom)}</b> <span class="pl-st none">Retiré le ${esc(new Date(x.le).toLocaleDateString("fr-CA", { day: "numeric", month: "long" }))}</span></div>
       <div class="pl-act">${x.tel ? `<span class="soft">☎ ${esc(telAffiche(x.tel))}</span>` : ""}<button class="btn sm go" data-act="remettre" data-id="${i}">Remettre</button><button class="btn sm ghost" data-act="oublier" data-id="${i}" aria-label="Enlever ${esc(x.nom)} de la banque">${confirmer === "oublier" + i ? "Enlever ?" : "✕"}</button></div></div>`).join("")}</div>` : `<p class="soft">Aucun ancien joueur.</p>`}` : ""}
   ${carnets}
   <form class="sec form edit" id="fmoi"><h2>Ton nom dans le groupe</h2><div class="row"><input id="mn" maxlength="30" value="${esc((moiJoueur() || { data: {} }).data.nom || "")}" aria-label="Ton prénom"><button>Enregistrer</button></div></form>
-  ${autres.length ? `<section class="sec"><h2>Tes autres groupes</h2><div class="people">${autres.map((c) => `<div class="person"><span class="ini">${esc(initiales((c.groupe || {}).nom))}</span><span class="nm"><b>${esc((c.groupe || {}).nom || "Groupe")}</b></span><span class="act"><button class="btn sm go" data-act="relier" data-id="${esc(c.player_id)}">Ouvrir</button></span></div>`).join("")}</div></section>` : ""}
+  ${autres.length ? `<section class="sec"><h2>Autre groupe</h2><div class="people">${autres.map((c) => `<div class="person"><span class="ini">${esc(initiales((c.groupe || {}).nom))}</span><span class="nm"><b>${esc((c.groupe || {}).nom || "Groupe")}</b></span><span class="act"><button class="btn sm go" data-act="relier" data-id="${esc(c.player_id)}">Ouvrir</button></span></div>`).join("")}</div></section>` : ""}
   <p><button class="btn ghost" data-act="nouveau-groupe">Créer un autre groupe</button> <button class="btn ghost" type="button" data-hai-inviter>Inviter quelqu'un</button></p>
   <p class="note">Connecté avec le ${esc(telAffiche(S.session.phone))}. Pour changer de compte, touche le rond en haut à droite.</p></div></div>`;
   S.nouveauJoueur = null;
 }
 function importHtml(imp) {
   const n = imp.items.filter((x) => x.on).length, place = 64 - S.joueurs.length;
-  return `<section class="sec"><h2>Importer des joueurs</h2><p class="soft" style="margin-top:0">${imp.items.length} ligne${imp.items.length > 1 ? "s" : ""} lue${imp.items.length > 1 ? "s" : ""} dans « ${esc(imp.fichier)} ». Décoche ceux à ne pas ajouter.</p>
+  return `<section class="sec"><h2>Importer un contact</h2><p class="soft" style="margin-top:0">${imp.items.length} ligne${imp.items.length > 1 ? "s" : ""} lue${imp.items.length > 1 ? "s" : ""} dans « ${esc(imp.fichier)} ». Décoche ceux à ne pas ajouter.</p>
   <div class="imp-list">${imp.items.map((x, i) => `<label class="imp-row${x.dup || x.bad ? " warnrow" : ""}"><input type="checkbox" data-imp="${i}" ${x.on ? "checked" : ""} ${x.dup || x.bad ? "disabled" : ""}><span><b>${esc(x.nom)}</b><small>${x.tel ? esc(telAffiche(x.tel)) : "Pas de numéro"}${x.dup ? " · déjà dans le groupe" : x.bad ? " · numéro à vérifier (10 chiffres)" : ""}</small></span></label>`).join("")}</div>
   ${n > place ? `<div class="msg err">Le groupe peut compter 64 joueurs : il reste ${Math.max(0, place)} place${place > 1 ? "s" : ""}. Décoches-en ${n - Math.max(0, place)}.</div>` : ""}
   <p class="soft">Les invitations par texto s’envoient ensuite depuis la liste, avec le bouton « Texto » de chaque joueur.</p>
@@ -808,8 +810,8 @@ function accueilSansGroupe() {
   app.innerHTML = `<div class="band"><div class="in large">
   ${bandeMoi(nom, "Pas encore de groupe", [[0, "à répondre"], [0, "soirées à venir"], [enCours.length, "en cours"]])}
   <div class="acc-grille"><div class="acc-col acc-gauche"><section class="sec mp-action"><div class="mp-action-h"><small>Pour commencer</small></div><h2>Créer ton groupe de jeu</h2>
-  <p class="soft">Ajoute tes amis avec leur cellulaire, puis propose une soirée : chacun répond en un geste.</p><div class="mp-action-btns"><a class="btn go" href="#groupe">Créer mon groupe</a><a class="btn ghost" href="#jeux">Voir les jeux</a></div></section></div>
-  <div class="acc-col acc-droite"><section class="sec acc-carte acc-sorties"><h2>Autres sorties</h2>${enCours.length ? `<div class="mp-liste">${enCours.map(({ g, d }) => `<a class="mp-partie" href="#partie-${encodeURIComponent(d.id)}"><span class="mp-quand">Partie en cours</span><b>${esc(g.name)}</b><small>${esc(d.p.join(", "))}</small><span class="mp-aller" aria-hidden="true">›</span></a>`).join("")}</div>` : `<p class="soft">Aucune soirée de prévue.</p>`}</section></div></div>
+  <p class="soft">Ajoute tes amis avec leur cellulaire, puis propose une soirée : chacun répond en un geste.</p><div class="mp-action-btns"><a class="btn go" href="#groupe">Créer mon groupe</a><a class="btn ghost" href="#jeux">Choisir un jeu</a></div></section></div>
+  <div class="acc-col acc-droite"><section class="sec acc-carte acc-sorties"><h2>Autre sortie</h2>${enCours.length ? `<div class="mp-liste">${enCours.map(({ g, d }) => `<a class="mp-partie" href="#partie-${encodeURIComponent(d.id)}"><span class="mp-quand">Partie en cours</span><b>${esc(g.name)}</b><small>${esc(d.p.join(", "))}</small><span class="mp-aller" aria-hidden="true">›</span></a>`).join("")}</div>` : `<p class="soft">Aucune soirée de prévue.</p>`}</section></div></div>
   </div></div>`;
 }
 function accueilConnecte() {
@@ -852,12 +854,12 @@ function accueilConnecte() {
   // Réponses manquantes (organisateur) : ceux qui n'ont pas répondu pour la prochaine soirée, avec « Relancer » (texto préparé)
   const manquantes = (() => { const s = orga ? avenir[0] : null; if (!s) return "";
     const d = dateSoiree(s), sans = S.joueurs.filter((j) => j.id !== moi && !(s.data["rep_" + j.id] || {})[d]);
-    return `<section class="sec acc-carte acc-manquantes"><h2>Réponses manquantes</h2><p class="soft">${esc(fmtDate(d, true))} · ${esc(titre(s))}</p>
+    return `<section class="sec acc-carte acc-manquantes"><h2>Réponse manquante</h2><p class="soft">${esc(fmtDate(d, true))} · ${esc(titre(s))}</p>
       ${sans.length ? `<ul class="acc-noms">${sans.map((j) => `<li><span class="acc-av" aria-hidden="true">${esc(initiales(j.data.nom))}</span><b>${esc(j.data.nom || "Sans nom")}</b>${S.tels[j.id] ? `<a class="lien-act" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationSoiree(s)))}">Relancer</a>` : "<small>Pas de cellulaire</small>"}</li>`).join("")}</ul>` : `<p class="soft">Tout le monde a répondu.</p>`}</section>`; })();
   const ligneSoiree = (s, urgent) => `<a class="mp-partie${urgent ? " mp-urgent" : ""}" href="#soiree-${s.id}"><span class="mp-quand">${urgent && s.data.limite ? "Réponds avant le " + esc(limiteCourte(s)) : esc(fmtDate(dateSoiree(s), true))}</span><b>${esc(titre(s))}</b><small>${urgent ? (s.data.fixee ? "Réponds Oui ou Non" : `${datesDe(s).filter((d) => !passee(d)).length} date${datesDe(s).filter((d) => !passee(d)).length > 1 ? "s" : ""} : réponds Oui, Peut-être ou Non`) : `${repsDe(s, dateSoiree(s)).oui.length} oui${s.data.lieu ? " · " + esc(s.data.lieu) : ""}${jeOui(s) ? " · tu viens" : ""}`}</small><span class="mp-aller" aria-hidden="true">›</span></a>`;
   const attente = aRepondre.length ? `<section class="sec acc-carte acc-repondre"><h2>Les soirées qui attendent ta réponse</h2><div class="mp-liste">${aRepondre.map((s) => ligneSoiree(s, true)).join("")}</div></section>` : "";
   const autresS = avenir.filter((s) => !aRepondre.includes(s));
-  const sorties = `<section class="sec acc-carte acc-sorties"><h2>Autres sorties</h2>${autresS.length || enCours.length ? `<div class="mp-liste">${autresS.map((s) => ligneSoiree(s)).join("")}${enCours.map(({ g, d }) => `<a class="mp-partie" href="#partie-${encodeURIComponent(d.id)}"><span class="mp-quand">Partie en cours</span><b>${esc(g.name)}${d.table ? " · " + esc(d.table) : ""}</b><small>${esc(d.p.join(", "))} · ${d.r.length} manche${d.r.length > 1 ? "s" : ""}</small><span class="mp-aller" aria-hidden="true">›</span></a>`).join("")}</div>` : `<p class="soft">Aucune soirée de prévue.</p>`}</section>`;
+  const sorties = `<section class="sec acc-carte acc-sorties"><h2>Autre sortie</h2>${autresS.length || enCours.length ? `<div class="mp-liste">${autresS.map((s) => ligneSoiree(s)).join("")}${enCours.map(({ g, d }) => `<a class="mp-partie" href="#partie-${encodeURIComponent(d.id)}"><span class="mp-quand">Partie en cours</span><b>${esc(g.name)}${d.table ? " · " + esc(d.table) : ""}</b><small>${esc(d.p.join(", "))} · ${d.r.length} manche${d.r.length > 1 ? "s" : ""}</small><span class="mp-aller" aria-hidden="true">›</span></a>`).join("")}</div>` : `<p class="soft">Aucune soirée de prévue.</p>`}</section>`;
   const nom = (moiJoueur() || { data: {} }).data.nom || (S.session && S.session.nom) || "Moi";
   app.innerHTML = `<div class="band"><div class="in large">
   ${bandeMoi(nom, S.groupe.data.nom || "Mon groupe", [[nbDatesARepondre, "à répondre", nbDatesARepondre > 0], [avenir.length, `soirée${avenir.length > 1 ? "s" : ""} à venir`], [enCours.length, "en cours"]])}
@@ -882,7 +884,7 @@ function accueil() {
   <div class="band"><div class="in">
   ${prochaine && !banque ? `<a class="item" href="#soiree-${prochaine.id}" style="margin-bottom:18px"><span class="when">Prochaine soirée</span><h3>${esc(prochaine.data.titre || "Soirée de jeux")}</h3><div class="meta">${esc(fmtDate(prochaineDate(prochaine)))}${prochaine.data.lieu ? " · " + esc(prochaine.data.lieu) : ""}</div></a>` : ""}
   <div class="tools"><input id="q" type="search" placeholder="Chercher un jeu" value="${esc(F.q)}" aria-label="Chercher un jeu">
-  ${["Tous", ...KINDS].map((k) => `<button class="chip${F.kind === k ? " on" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
+  ${["Tous", ...KINDS].map((k) => `<button class="chip${F.kind === k ? " on" : ""}" data-k="${k}">${famille(k)}</button>`).join("")}</div>
   <div class="tools"><span class="soft">Joueurs :</span>${[0, 1, 2, 3, 4, 5, 6, 7].map((n) => `<button class="chip${F.n === n ? " on" : ""}" data-n="${n}">${n ? n + (n === 7 ? "+" : "") : "Peu importe"}</button>`).join("")}</div>
   <div class="grid" id="grid">${cartes()}</div></div></div>`;
   $("#q").addEventListener("input", (e) => { F.q = e.target.value; $("#grid").innerHTML = cartes(); });
@@ -894,7 +896,7 @@ let corrige = null;
 function pad(g, d) { if (!g.score) return ""; d = d || { p: [], r: [] }; const tot = totaux(d);
   const best = tot.length && d.r.length ? (g.score === "low" ? Math.min(...tot) : Math.max(...tot)) : null;
   const lead = best == null ? "" : d.p.filter((_, j) => tot[j] === best);
-  const suggestion = !d.p.length && S.joueurs.length ? `<p class="soft" style="margin-top:8px"><button class="btn sm ghost" data-act="pad-groupe">Ajouter les joueurs du groupe</button></p>` : "";
+  const suggestion = !d.p.length && S.joueurs.length ? `<p class="soft" style="margin-top:8px"><button class="btn sm ghost" data-act="pad-groupe">Ajouter le groupe</button></p>` : "";
   const enCorr = corrige != null && d.r[corrige] ? corrige : null;
   const ligne = (r, i) => i === enCorr
     ? `<tr class="entry corr"><td>${i + 1}</td>${d.p.map((_, j) => `<td><input inputmode="numeric" type="number" data-c="${j}" value="${+r[j] || 0}" aria-label="Points de ${esc(d.p[j])}, manche ${i + 1}"></td>`).join("")}</tr>`
@@ -914,7 +916,7 @@ function tranche(g) { if (!g.tranche || g.user) return "";
   return `<section class="sec tranche" id="tranche" hidden><h2>Mireille tranche</h2><p class="soft">Touchez la question qui fait débat à la table.</p>
   ${g.tranche.map((t) => `<details class="qr"><summary>${esc(t.q)}</summary><div class="bulle"><span class="ini mireille" aria-hidden="true">M<img src="img/mireille.webp" alt="" loading="lazy" onerror="this.remove()"></span><div><b class="qui">Mireille</b><p>${esc(t.r)}</p>${t.variante ? `<p class="var">${esc(t.variante)}</p>` : ""}<p class="src">Source : ${esc(t.source)}</p></div></div></details>`).join("")}</section>`; }
 function fiche(g) { const secs = g.s.map(([t]) => t);
-  app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="#jeux">← Tous les jeux</a><h1 style="margin-top:6px">${esc(g.name)}</h1>
+  app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="#jeux">← Banque de jeux</a><h1 style="margin-top:6px">${esc(g.name)}</h1>
   <div class="facts"><div><span>Joueurs</span>${g.min === g.max ? g.min : g.min + " à " + g.max}</div><div><span>Durée</span>${g.time}</div><div><span>Matériel</span>${esc(g.gear)}</div></div>
   <p class="quick">${esc(g.quick)}</p>${g.tranche && !g.user ? `<button class="tranche-btn" data-act="tranche" aria-expanded="false" aria-controls="tranche">Mireille, tranche ça</button>` : ""}${g.user ? `<p class="by">Ajouté par ${esc(g.author || "un joueur")}</p>` : ""}<div id="coteJeu">${coteJeu(g)}</div></div></div>
   <nav class="nav scroll" aria-label="Sections">${SCN[g.id] ? `<a href="#${g.id}" data-go="animation">Animation</a>` : ""}${secs.map((t) => `<a href="#${g.id}" data-go="${slug(t)}">${esc(t)}</a>`).join("")}${g.score ? `<a href="#${g.id}" data-go="points">Points</a>` : ""}</nav>
@@ -931,13 +933,13 @@ function formJeu(g) { const dm = !g && demandeCourante(); const r = g ? g.raw : 
   if (!S.session) { ecranConnexion("Ajouter un jeu", "Connectez-vous pour partager les règles d'un jeu avec tous les joueurs de La Donne."); return; }
   const f = (id, lab, v, ph, req, n) => `<label for="${id}">${lab}${req ? " *" : ""}</label><input id="${id}" value="${esc(v || "")}" placeholder="${ph}" maxlength="${n}"${req ? " required" : ""}>`;
   const a = (id, lab, v, ph) => `<label for="${id}">${lab}</label><textarea id="${id}" rows="5" placeholder="${ph}" maxlength="4000">${esc(v || "")}</textarea>`;
-  app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="${g ? "#" + g.id : "#"}">← ${g ? "Retour au jeu" : "Tous les jeux"}</a><h1 style="margin-top:6px">${g ? "Modifier le jeu" : "Ajouter un jeu"}</h1><p class="quick">Partagez les règles d'un jeu que vous connaissez. Chaque retour à la ligne devient un paragraphe.</p></div></div>
+  app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="${g ? "#" + g.id : "#"}">← ${g ? "Retour au jeu" : "Banque de jeux"}</a><h1 style="margin-top:6px">${g ? "Modifier le jeu" : "Ajouter un jeu"}</h1><p class="quick">Partagez les règles d'un jeu que vous connaissez. Chaque retour à la ligne devient un paragraphe.</p></div></div>
   <div class="band"><div class="in">
   ${dm ? `<section class="sec"><h2>La demande</h2><p class="soft">Proposé par ${esc(dm.data.proposePar || "un joueur")}${dm.data.groupeNom ? " (" + esc(dm.data.groupeNom) + ")" : ""}. Écris les règles dans tes mots à partir du livret : ne recopie pas le texte de l’éditeur.</p>${photosDemande(dm)}</section>` : ""}
   <form class="sec form edit" id="gform">
   ${f("fn", "Nom du jeu", r.name, "Ex. : Skyjo", 1, 60)}
   ${f("fsite", "Site de l’éditeur (facultatif)", r.site, "Ex. : editeur.com/le-jeu", 0, 300)}
-  <label for="fk">Type</label><select id="fk">${KINDS.map((k) => `<option${(r.kind || "Cartes") === k ? " selected" : ""}>${k}</option>`).join("")}</select>
+  <label for="fk">Type</label><select id="fk">${KINDS.map((k) => `<option value="${k}"${(r.kind || "Cartes") === k ? " selected" : ""}>${famille(k)}</option>`).join("")}</select>
   <div class="two"><div>${f("fmin", "Joueurs minimum", r.min || 2, "2", 0, 2)}</div><div>${f("fmax", "Joueurs maximum", r.max || 6, "6", 0, 2)}</div></div>
   ${f("ft", "Durée", r.time, "Ex. : 30 min", 0, 30)}${f("fg", "Matériel", r.gear, "Ex. : 1 jeu de 52 cartes", 0, 140)}
   ${f("fq", "Le jeu en une phrase", r.quick, "Le but du jeu, en une phrase", 1, 220)}
@@ -973,7 +975,7 @@ function ecranSansGroupe() {
   <div class="band"><div class="in">
   ${S.erreurGroupe ? `<div class="msg err">${esc(S.erreurGroupe)}</div>` : ""}
   ${S.inviteRatee ? `<div class="msg">Cette invitation ne correspond pas à votre cellulaire (${esc(telAffiche(S.session.phone))}). Demandez à votre ami de vérifier le numéro qu'il a inscrit.</div>` : ""}
-  ${S.cands.length ? `<div class="sec"><h2>Vos groupes</h2><div class="people">${S.cands.map((c) => `<div class="person"><span class="ini">${esc(initiales((c.groupe || {}).nom))}</span><span class="nm"><b>${esc((c.groupe || {}).nom || "Groupe")}</b><small>Vous : ${esc((c.joueur || {}).nom || "")}</small></span><span class="act"><button class="btn sm go" data-act="relier" data-id="${esc(c.player_id)}">Ouvrir</button></span></div>`).join("")}</div></div>` : ""}
+  ${S.cands.length ? `<div class="sec"><h2>Groupe</h2><div class="people">${S.cands.map((c) => `<div class="person"><span class="ini">${esc(initiales((c.groupe || {}).nom))}</span><span class="nm"><b>${esc((c.groupe || {}).nom || "Groupe")}</b><small>Vous : ${esc((c.joueur || {}).nom || "")}</small></span><span class="act"><button class="btn sm go" data-act="relier" data-id="${esc(c.player_id)}">Ouvrir</button></span></div>`).join("")}</div></div>` : ""}
   <form class="sec form edit" id="fgroupe"><h2>Créer un groupe</h2>
   <label for="gnom">Nom du groupe *</label><input id="gnom" required maxlength="40" placeholder="Ex. : Les jeudis de cartes">
   <label for="gmoi">Votre prénom *</label><input id="gmoi" required maxlength="30" value="${esc(nom)}" placeholder="Comme vos amis vous appellent">
@@ -982,7 +984,7 @@ function ecranSansGroupe() {
 }
 function ecranSoirees() {
   if (!S.pret) return attendre();
-  if (!S.session) return ecranConnexion("Les soirées de jeux", "Proposez une date, les amis répondent oui, non ou peut-être, et tout le monde sait qui vient et à quoi on joue.");
+  if (!S.session) return ecranConnexion("Soirée de jeux", "Proposez une date, les amis répondent oui, non ou peut-être, et tout le monde sait qui vient et à quoi on joue.");
   if (!S.pret) return attendre();
   if (!S.lien) return ecranSansGroupe();
   const avenir = S.soirees.filter(aVenir).sort((a, b) => prochaineDate(a).localeCompare(prochaineDate(b)));
@@ -991,12 +993,12 @@ function ecranSoirees() {
     const r = d ? repsDe(s, d) : { oui: [], pe: [] };
     return `<a class="item" href="#soiree-${s.id}"><span class="when${aVenir(s) ? "" : " past"}">${s.data.annulee ? "Annulée" : choix ? (s.data.dates.length + " dates proposées") : esc(fmtDate(d, true))}</span><h3>${esc(s.data.titre || "Soirée de jeux")}</h3>
     <div class="meta">${s.data.lieu ? esc(s.data.lieu) + " · " : ""}${r.oui.length} oui${r.pe.length ? ", " + r.pe.length + " peut-être" : ""}${s.data.places ? " sur " + s.data.places + " places" : ""}${sansReponse(s) ? ' · <b style="color:var(--redT)">À vous de répondre</b>' : ""}</div></a>`; };
-  app.innerHTML = `<div class="felt band"><div class="in"><h1>Soirées</h1><p class="lede">${esc(S.groupe.data.nom || "")} · ${S.joueurs.length} joueur${S.joueurs.length > 1 ? "s" : ""}</p></div></div>
+  app.innerHTML = `<div class="felt band"><div class="in"><h1>Soirée</h1><p class="lede">${esc(S.groupe.data.nom || "")} · ${S.joueurs.length} joueur${S.joueurs.length > 1 ? "s" : ""}</p></div></div>
   <div class="band"><div class="in">
   ${S.bienvenue ? `<div class="msg">Bienvenue dans le groupe ${esc(S.groupe.data.nom || "")} ! Répondez aux soirées proposées ci-dessous.</div>` : ""}
   <a class="btn go wide" href="#nouvelle-soiree" style="margin-bottom:18px">Proposer une soirée</a>
   ${avenir.length ? `<div class="list">${avenir.map(carte).join("")}</div>` : `<div class="sec center"><p>Aucune soirée prévue.</p><p class="soft">Proposez une ou plusieurs dates : le groupe répond, et vous choisissez la meilleure.</p></div>`}
-  ${autres.length ? `<h2 style="margin:28px 0 12px">Passées et annulées</h2><div class="list">${autres.map(carte).join("")}</div>` : ""}
+  ${autres.length ? `<h2 style="margin:28px 0 12px">Passée ou annulée</h2><div class="list">${autres.map(carte).join("")}</div>` : ""}
   </div></div>`;
   S.bienvenue = false;
 }
@@ -1049,7 +1051,7 @@ function ecranSoiree(id) {
   if (!S.pret) return attendre();
   if (!S.lien) return ecranSansGroupe();
   const s = S.soirees.find((x) => x.id === id);
-  if (!s) { app.innerHTML = `<div class="band"><div class="in"><div class="sec center"><p>Cette soirée n'existe plus ou appartient à un autre groupe.</p><a class="btn go" href="#soirees">Voir les soirées</a></div></div></div>`; return; }
+  if (!s) { app.innerHTML = `<div class="band"><div class="in"><div class="sec center"><p>Cette soirée n'existe plus ou appartient à un autre groupe.</p><a class="btn go" href="#soirees">Voir la liste</a></div></div></div>`; return; }
   const d = s.data, moi = S.lien.player_id, mesRep = d["rep_" + moi] || {};
   const peutGerer = estOrga() || d.par === moi;
   const dates = datesDe(s);
@@ -1070,8 +1072,8 @@ function ecranSoiree(id) {
   const possibles = nbOui >= 2 ? all().filter((g) => nbOui >= g.min && nbOui <= g.max && !(d.jeux || []).includes(g.id)).slice(0, 8) : [];
   const repondus = new Set(S.joueurs.filter((j) => Object.keys(d["rep_" + j.id] || {}).length).map((j) => j.id));
   const aRelancer = S.joueurs.filter((j) => j.id !== moi && !repondus.has(j.id));
-  app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="#soirees">← Soirées</a><h1 style="margin-top:6px">${esc(d.titre || "Soirée de jeux")}</h1>
-  <div class="facts">${dates.length === 1 ? `<div><span>Quand</span>${esc(fmtDate(dates[0]))}</div>` : `<div><span>Quand</span>${dates.length} dates proposées</div>`}${d.lieu ? `<div><span>Où</span>${esc(d.lieu)}</div>` : ""}<div><span>Proposée par</span>${esc(nomJoueur(d.par))}</div>${d.limite ? `<div><span>Réponses</span>${fermee ? "fermées" : "avant le " + esc(limiteTexte)}</div>` : ""}</div>
+  app.innerHTML = `<div class="felt band"><div class="in"><a class="back" href="#soirees">← Soirée</a><h1 style="margin-top:6px">${esc(d.titre || "Soirée de jeux")}</h1>
+  <div class="facts">${dates.length === 1 ? `<div><span>Quand</span>${esc(fmtDate(dates[0]))}</div>` : `<div><span>Quand</span>${dates.length} dates proposées</div>`}${d.lieu ? `<div><span>Où</span>${esc(d.lieu)}</div>` : ""}<div><span>Proposée par</span>${esc(nomJoueur(d.par))}</div>${d.limite ? `<div><span>Réponse</span>${fermee ? "fermées" : "avant le " + esc(limiteTexte)}</div>` : ""}</div>
   ${d.note ? `<p class="quick">${esc(d.note)}</p>` : ""}</div></div>
   <div class="band"><div class="in">
   ${d.annulee ? `<div class="msg err">Cette soirée est annulée.</div>` : ""}
@@ -1110,9 +1112,9 @@ function tablesHtml(s, dRef, peutGerer) {
   const table = (tb, i) => `<div class="t-table"><div class="t-tete"><b>Table ${i + 1}${jeuT ? " · " + esc(jeuT.name) : ""}</b><small>${nb(tb)}${jeuT && (tb.length < jeuT.min || tb.length > jeuT.max) ? " · pas le bon nombre pour ce jeu" : ""}</small>${tb.length && (peutGerer || tb.includes(moi)) ? `<button class="btn sm go" data-act="jouer" data-t="${i}">Jouer</button>` : ""}</div>
     <div class="t-joueurs">${tb.map((id) => `<span class="t-j">${esc(nomJoueur(id))}${deplacer(id, i)}</span>`).join("") || '<span class="soft">Personne</span>'}</div></div>`;
   const attente = t && t.attente.length ? `<div class="t-table attente"><div class="t-tete"><b>En attente</b><small>${nb(t.attente)}</small></div><div class="t-joueurs">${t.attente.map((id) => `<span class="t-j">${esc(nomJoueur(id))}${deplacer(id, -1)}</span>`).join("")}</div></div>` : "";
-  return `<section class="sec tables"><h2>Les tables</h2>
+  return `<section class="sec tables"><h2>Plan de table</h2>
   <p class="soft" style="margin-top:0">${esc(fmtDate(dRef))} · ${oui.length} oui. ${t ? "Chaque table joue de son côté : touche « Jouer » pour ouvrir le carnet de points avec ses joueurs." : "Choisis le jeu : les « oui » sont répartis en tables, au hasard et le plus égal possible."}</p>
-  ${peutGerer && choix.length ? `<div class="row t-choix"><select id="tJeu" aria-label="Jeu des tables">${choix.map((g) => `<option value="${esc(g.id)}"${(t ? t.jeu : (d.jeux || [])[0]) === g.id ? " selected" : ""}>${esc(g.name)} · ${nbJoueurs(g)} j.</option>`).join("")}</select><button class="btn sm go" data-act="tables">${t ? "Refaire les tables" : "Former les tables"}</button></div>` : ""}
+  ${peutGerer && choix.length ? `<div class="row t-choix"><select id="tJeu" aria-label="Jeu du plan de table">${choix.map((g) => `<option value="${esc(g.id)}"${(t ? t.jeu : (d.jeux || [])[0]) === g.id ? " selected" : ""}>${esc(g.name)} · ${nbJoueurs(g)} j.</option>`).join("")}</select><button class="btn sm go" data-act="tables">${t ? "Refaire le plan de table" : "Faire le plan de table"}</button></div>` : ""}
   ${t ? t.tables.map(table).join("") + attente : ""}</section>`;
 }
 async function deplacerJoueur(id, ou) {
@@ -1256,7 +1258,7 @@ async function ecranClassement() {
   const cadre = (corps) => { app.innerHTML = `<div class="band"><div class="in"><h1>Classement</h1><p class="soft">Donne une cote de 1 à 5 aux jeux, sur la fiche de chaque jeu.</p>${onglets}<div id="clCorps">${corps}</div></div></div>`; };
   if (!S.session) return cadre(`<div class="sec"><p>Connecte-toi pour coter les jeux et voir les classements de ta gang et de tout le monde.</p><button class="btn go" data-act="connecter">Continuer</button></div>`);
   const ligne = (i, id, droite, sous) => `<a class="item cl-ligne" href="#${esc(id)}"><span class="cl-rang">${i + 1}</span><span class="cl-nom"><b>${esc(nomJeu(id))}</b>${sous ? `<small>${sous}</small>` : ""}</span><span class="cl-note">${droite}</span></a>`;
-  const vide = (t) => `<div class="sec"><p>${t}</p><p><a class="btn ghost" href="#jeux">Voir les jeux</a></p></div>`;
+  const vide = (t) => `<div class="sec"><p>${t}</p><p><a class="btn ghost" href="#jeux">Choisir un jeu</a></p></div>`;
   if (v === "moi") {
     const l = Object.entries(S.cotes || {}).filter(([id]) => jeuParId(id)).sort((a, b) => b[1] - a[1] || nomJeu(a[0]).localeCompare(nomJeu(b[0]), "fr"));
     return cadre(l.length ? `<div class="liste-cartes">${l.map(([id, n], i) => ligne(i, id, etoiles(n))).join("")}</div>` : vide("Tu n’as encore coté aucun jeu. Ouvre un jeu et touche les étoiles de « Ta cote »."));
@@ -1347,17 +1349,17 @@ function presenceMireille() {
 }
 function aideMireille() {
   const h = location.hash.slice(1), g = jeuParId(h);
-  if (g && g.tranche) return { titre: "Une dispute à la table ?", texte: `Touche « Mireille, tranche ça » : je te donne la règle officielle du ${g.name}, avec sa source.`, bouton: "Voir les questions", action: () => { const b = $(".tranche-btn"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); else $("#tranche")?.scrollIntoView(); } };
+  if (g && g.tranche) return { titre: "Une dispute à la table ?", texte: `Touche « Mireille, tranche ça » : je te donne la règle officielle du ${g.name}, avec sa source.`, bouton: "Voir la réponse", action: () => { const b = $(".tranche-btn"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); else $("#tranche")?.scrollIntoView(); } };
   if (g) return { titre: "Besoin d’un rappel ?", texte: `Regarde l’animation : le ${g.name} y est expliqué étape par étape.`, bouton: "Voir l’animation", action: () => $("#animation")?.scrollIntoView() };
   if (/^partie/.test(h)) return { titre: "Je fais les additions.", texte: "Inscris les points de chacun, puis touche « Ajouter une manche ». Tu joues, je compte." };
-  return { titre: "Salut, c’est Mireille !", texte: "Choisis un jeu : je t’explique les règles en deux minutes. Et s’il y a une dispute, je tranche.", bouton: "Voir les jeux", lien: "#jeux" };
+  return { titre: "Salut, c’est Mireille !", texte: "Choisis un jeu : je t’explique les règles en deux minutes. Et s’il y a une dispute, je tranche.", bouton: "Choisir un jeu", lien: "#jeux" };
 }
 function salutMireille() {
   const heure = new Date().getHours(), salut = heure < 12 ? "Bonjour" : heure < 18 ? "Bon après-midi" : "Bonsoir";
   const enCours = parties()[0], aRepondre = S.soirees.filter(sansReponse)[0];
   if (aRepondre) return { titre: `${salut} !`, texte: "Une soirée attend ta réponse.", bouton: "Répondre", lien: `#soiree-${aRepondre.id}`, duree: 9000 };
   if (enCours) return { titre: `${salut} !`, texte: `Ta partie de ${enCours.g.name} t’attend.`, bouton: "Reprendre la partie", lien: `#partie-${enCours.d.id}`, duree: 9000 };
-  return { titre: `${salut} !`, texte: "Quel jeu ce soir ?", bouton: "Voir les jeux", lien: "#jeux", duree: 9000 };
+  return { titre: `${salut} !`, texte: "Quel jeu ce soir ?", bouton: "Choisir un jeu", lien: "#jeux", duree: 9000 };
 }
 function majMireille() {
   const p = presenceMireille();

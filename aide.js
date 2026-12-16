@@ -1,5 +1,5 @@
 // aide.js — commun à toutes les apps de L'Établi (garder ce fichier identique partout ; seul Aide.regler change d'une app à l'autre).
-// La petite fenêtre « Une idée? » (ampoule) et « Questions et problèmes » (point d'interrogation) : on écrit, on envoie,
+// La petite fenêtre « Une idée? » (ampoule) et « Question ou problème » (point d'interrogation) : on écrit, on envoie,
 // et on reste dans l'app. Les messages vont dans la table « idees » du compte commun (dépôt seulement, aucune lecture publique).
 // Depuis le 7 décembre 2026 (décision de Francois) : il faut être connecté. Plus de prénom ni de courriel à écrire : le message est
 // envoyé avec le jeton du compte (HoldingAI.jeton()), il se retrouve dans « Votre compte » (onglet de l'app, Mes idées et questions),
