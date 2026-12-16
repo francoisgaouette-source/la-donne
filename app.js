@@ -459,6 +459,8 @@ function ecranJoueurs() {
   const locaux = [...new Set(parties().flatMap((x) => x.d.p))].sort((x, y) => x.localeCompare(y, "fr"));
   const carnets = `<section class="sec"><h2>Dans tes carnets de points</h2>${locaux.length ? `<div class="names">${locaux.map((p) => `<span style="padding-right:12px">${esc(p)}</span>`).join("")}</div>` : `<p class="soft">Aucun joueur pour l’instant. Commence une partie : les prénoms apparaîtront ici.</p>`}</section>`;
   if (S.session && !S.pret) return attendre();
+  // Groupe sans groupe : on le crée ici (plus de « Créer mon groupe » qui ramène au même écran)
+  if (location.hash.slice(1) === "groupe") { if (!S.session) return ecranConnexion("Votre groupe de jeu", "Ajoutez vos amis avec leur cellulaire : ils reçoivent un texto et arrivent directement dans le groupe."); if (!S.lien || !S.groupe) return ecranSansGroupe(); }
   if (!S.session || !S.lien || !S.groupe) {
     app.innerHTML = `<div class="band"><div class="in"><h1>Banque de joueurs</h1><p class="soft">Les joueurs de ton groupe et ceux de tes carnets de points.</p>
     <section class="sec"><h2>Ton groupe</h2><p>Ajoute tes amis par prénom et cellulaire : ils reçoivent l’invitation par texto et arrivent dans ton groupe.</p><p><a class="btn go" href="#groupe">${S.session ? "Créer mon groupe" : "Continuer"}</a></p></section>${carnets}</div></div>`;
@@ -593,6 +595,16 @@ const limiteCourte = (s) => s.data.limite ? new Date(s.data.limite + "T12:00").t
 // La bande à mon nom (même dessin que « mr-moi » du Fanion) : compteurs [nombre, texte, chaud]
 const bandeMoi = (nom, sous, cpts) => `<section class="mr-moi"><div class="mr-moi-tete"><span class="mr-av" aria-hidden="true">${esc(initiales(nom))}</span><div><h2>${esc(nom)}</h2><small>${esc(sous)}</small></div>
   <div class="mr-cpts">${cpts.map(([n, t, chaud]) => `<span class="mr-cpt${chaud ? " chaud" : ""}"><b>${n}</b> ${esc(t)}</span>`).join("")}</div></div></section>`;
+// Connecté, pas encore de groupe : la même page, vide, avec une seule chose à faire
+function accueilSansGroupe() {
+  const nom = (S.session && S.session.nom) || "Moi", enCours = parties();
+  app.innerHTML = `<div class="band"><div class="in large">
+  ${bandeMoi(nom, "Pas encore de groupe", [[0, "à répondre"], [0, "soirées à venir"], [enCours.length, "en cours"]])}
+  <div class="acc-grille"><div class="acc-col acc-gauche"><section class="sec mp-action"><div class="mp-action-h"><small>Pour commencer</small></div><h2>Créer ton groupe de jeu</h2>
+  <p class="soft">Ajoute tes amis avec leur cellulaire, puis propose une soirée : chacun répond en un geste.</p><div class="mp-action-btns"><a class="btn go" href="#groupe">Créer mon groupe</a><a class="btn ghost" href="#jeux">Voir les jeux</a></div></section></div>
+  <div class="acc-col acc-droite"><section class="sec acc-carte acc-sorties"><h2>Autres sorties</h2>${enCours.length ? `<div class="mp-liste">${enCours.map(({ g, d }) => `<a class="mp-partie" href="#partie-${encodeURIComponent(d.id)}"><span class="mp-quand">Partie en cours</span><b>${esc(g.name)}</b><small>${esc(d.p.join(", "))}</small><span class="mp-aller" aria-hidden="true">›</span></a>`).join("")}</div>` : `<p class="soft">Aucune soirée de prévue.</p>`}</section></div></div>
+  </div></div>`;
+}
 function accueilConnecte() {
   const moi = S.lien.player_id, orga = estOrga(), enCours = parties();
   const avenir = S.soirees.filter(aVenir).sort((a, b) => dateSoiree(a).localeCompare(dateSoiree(b)));
@@ -647,7 +659,7 @@ function accueilConnecte() {
 }
 function accueil() {
   const banque = location.hash.slice(1) === "jeux";
-  if (!banque && S.session && S.lien && S.groupe) return accueilConnecte();   // « Banque › Jeux » : le catalogue seul
+  if (!banque && S.session && S.pret) return S.lien && S.groupe ? accueilConnecte() : accueilSansGroupe();   // « Banque › Jeux » : le catalogue seul
   const prochaine = S.soirees.filter(aVenir).sort((a, b) => prochaineDate(a).localeCompare(prochaineDate(b)))[0];
   const enCours = parties();
   // Première visite (sans compte, sans partie) : la promesse, Mireille et le bouton d'essai d'abord, puis les jeux (règles ouvertes à tous).
