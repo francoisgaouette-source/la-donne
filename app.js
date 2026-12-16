@@ -191,7 +191,7 @@ const ICO = {
 // « L'app selon l'appareil » (gabarit commun de L'Établi) : les onglets du téléphone et de l'iPad, dans l'ordre. Compte toujours en dernier.
 if (window.Aide) Aide.regler({ app: "La Donne", slug: "la-donne", source: "app.ladonne.ai", marque: "#89111E", tu: true, portrait: "img/mireille.webp",
   exemples: { idee: "Au chalet, on ne s’entend jamais sur qui brasse les cartes et qui commence.", question: "Le pointage de ma partie de Rami a disparu quand j’ai fermé l’app." } });
-const ENTREES = [["accueil", "#", "Accueil"], ["compte", "#groupe", "Groupe"], ["soirees", "#soirees", "Soirée"], ["parties", "#parties", "Parties"], ["jeux", "#jeux", "Jeux"], ["reglages", "#reglages", "Réglages"]];   // Réglages : toujours en dernier (etabli-reglages, 6 décembre 2026)
+const ENTREES = [["accueil", "#", "Accueil"], ["compte", "#groupe", "Groupe"], ["soirees", "#soirees", "Soirée"], ["parties", "#parties", "Partie"], ["jeux", "#jeux", "Jeu"], ["reglages", "#reglages", "Réglage"]];   // Réglages : toujours en dernier (etabli-reglages, 6 décembre 2026)
 // Ordinateur : le menu de gauche comme celui du Fanion (Francois, 16 décembre 2026) : une entrée par section, icône et nom, Réglages en bas.
 // Accueil, Groupe, Soirée, Parties, Jeux. Plus d’accordéon « Banque » : les joueurs sont sous Groupe, les jeux ont leur entrée.
 const ICO_ENTREE = { compte: "groupe" };
@@ -408,7 +408,7 @@ function ecranBanqueJeux() {
   const recues = S.estAdmin ? S.demandesJ.filter((d) => d.statut === "propose") : [];
   const miennes = S.demandesJ.filter((d) => S.lien && d.groupe === S.lien.group_id && (d.statut === "propose" || Date.now() - (d.data.decideLe || 0) < 30 * 864e5));
   app.innerHTML = `<div class="band"><div class="in">
-  <section class="sec banque-tete"><div><h1 style="margin:0 0 4px">Banque de jeux</h1><p class="soft" style="margin:0">${all().length} jeux : les ${G.length} de La Donne et ceux que les joueurs ont partagés. Les règles sont ouvertes à tous.</p></div>
+  <section class="sec banque-tete"><div><h1 style="margin:0 0 4px">Jeu</h1><p class="soft" style="margin:0">${all().length} jeux : les ${G.length} de La Donne et ceux que les joueurs ont partagés. Les règles sont ouvertes à tous.</p></div>
     ${orga ? `<button class="btn go" data-act="demande-jeu">Demander l’ajout d’un nouveau jeu</button>` : S.session ? (S.lien ? `<p class="soft">Seul un organisateur du groupe demande un nouveau jeu.</p>` : `<a class="btn go" href="#groupe">Demander un nouveau jeu : crée d’abord ton groupe</a>`) : `<button class="btn ghost" data-act="connecter">Demander un jeu : continuer</button>`}</section>
   ${ouvert ? `<form class="sec form edit" id="fdemande"><h2>Demander l’ajout d’un nouveau jeu</h2><p class="soft" style="margin-top:0">Le nom, le site de l’éditeur et des photos du livret de règles : l’équipe de La Donne écrit les règles et ajoute le jeu à la banque.</p>
     <label for="djn">Nom du jeu *</label><input id="djn" required maxlength="80" placeholder="Ex. : Skyjo">
@@ -663,7 +663,7 @@ function accueil() {
   const prochaine = S.soirees.filter(aVenir).sort((a, b) => prochaineDate(a).localeCompare(prochaineDate(b)))[0];
   const enCours = parties();
   // Première visite (sans compte, sans partie) : la promesse, Mireille et le bouton d'essai d'abord, puis les jeux (règles ouvertes à tous).
-  const haut = banque ? `<div class="band haut-retour"><div class="in"><h1>Banque de jeux</h1><p class="soft">Les 27 jeux de La Donne et ceux que les joueurs ont partagés. Les règles sont ouvertes à tous.</p></div></div>` : premiereVisite() ? `<section class="essai band"><div class="in essai-haut">
+  const haut = banque ? `<div class="band haut-retour"><div class="in"><h1>Jeu</h1><p class="soft">Les 27 jeux de La Donne et ceux que les joueurs ont partagés. Les règles sont ouvertes à tous.</p></div></div>` : premiereVisite() ? `<section class="essai band"><div class="in essai-haut">
     <img class="essai-portrait" src="${MIREILLE}" alt="Mireille" width="260" height="260">
     <div class="essai-texte"><span class="essai-nom">Mireille</span><h1>Les règles en deux minutes, la soirée en prime.</h1>
       <p>Retrouve les règles de 27 jeux et garde le pointage de la partie au même endroit. Sans compte, sans rien installer.</p>
@@ -974,8 +974,8 @@ function texteInvitationGroupe(j) {
 // Réglages (compétence etabli-reglages, 6 décembre 2026) : le bloc commun de L’Établi (reglages.js), le même dans chaque app.
 // La Donne n'a pas de réglage propre pour l'instant : le groupe se règle dans Groupes.
 function ecranReglages() {
-  if (!S.session) return ecranConnexion("Réglages", "Connecte-toi pour voir ton forfait, tes factures et tes données.");
-  app.innerHTML = `<div class="felt band"><div class="in"><h1>Réglages</h1></div></div><div class="band"><div class="in"><div id="rg-communs"></div></div></div>`;
+  if (!S.session) return ecranConnexion("Réglage", "Connecte-toi pour voir ton forfait, tes factures et tes données.");
+  app.innerHTML = `<div class="felt band"><div class="in"><h1>Réglage</h1></div></div><div class="band"><div class="in"><div id="rg-communs"></div></div></div>`;
   if (window.Reglages) Reglages.monter($("#rg-communs"), { app: "la-donne", nom: "La Donne", feminin: true, tu: true,
     base: { url: APP_CONFIG.supabaseUrl, cle: APP_CONFIG.supabaseKey }, surDeconnexion: () => { location.hash = ""; location.reload(); } });
 }
