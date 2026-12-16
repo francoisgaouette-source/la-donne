@@ -475,26 +475,38 @@ function ecranJoueurs() {
   const sel = S.sel, hors = anciens(), banque = S.joueurs.length + hors.length;
   const tel = (j) => S.tels[j.id] ? (j.id !== moi && !j.acct ? `<a class="btn sm ghost pl-tel" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationGroupe(j)))}" title="Envoyer le texto d’invitation">☎ ${esc(telAffiche(S.tels[j.id]))}</a>` : `<a class="btn sm ghost pl-tel" href="tel:+1${esc(S.tels[j.id])}">☎ ${esc(telAffiche(S.tels[j.id]))}</a>`) : "";
   const ligne = (j, n) => `<div class="pl-carte${d.has(j.id) ? " doublon" : ""}">${sel ? (retirable(j) ? `<input type="checkbox" class="sel-j" data-selj="${esc(j.id)}" ${sel.has(j.id) ? "checked" : ""} aria-label="Choisir ${esc(j.data.nom)}">` : '<span class="sel-lock" title="Ne peut pas être retiré">—</span>') : ""}
-    <div class="pl-id"><span class="pl-n">${n + 1}.</span> <b class="pl-nom">${esc(j.data.nom || "Sans nom")}${j.id === moi ? " (vous)" : ""}</b> ${roleTag(j)}${statut(j)}${d.has(j.id) ? '<span class="pl-st dup">Doublon ?</span>' : ""}</div>
+    <div class="pl-id"><span class="pl-n">${n + 1}.</span> <b class="pl-nom${!j.acct && j.id !== S.groupe.owner ? " sans-compte" : ""}">${esc(j.data.nom || "Sans nom")}${j.id === moi ? " (toi)" : ""}</b> ${roleTag(j)}${statut(j)}${d.has(j.id) ? '<span class="pl-st dup">Doublon ?</span>' : ""}</div>
     ${sel ? "" : `<div class="pl-act">${tel(j)}${proprio && j.id !== moi ? `<button class="btn sm ghost" data-act="orga" data-id="${esc(j.id)}" title="Peut ajouter des joueurs et gérer les soirées">${(S.groupe.organizers || []).includes(j.id) ? "Retirer orga" : "Orga"}</button>` : ""}${retirable(j) ? `<button class="btn sm ghost danger" data-act="retirer" data-id="${esc(j.id)}" aria-label="Retirer ${esc(j.data.nom)}">Retirer</button>` : ""}</div>`}</div>`;
   const imp = S.importJ;
-  app.innerHTML = `<div class="band"><div class="in"><h1>Banque de joueurs</h1>
+  // Comme « Mes joueurs » du Fanion (Francois, 16 décembre 2026) : le titre et « Ajouter un joueur », la bande du groupe et ses
+  // compteurs, « À relancer » (ceux qui n'ont pas encore créé leur compte), les joueurs numérotés, puis les anciens joueurs.
+  const sansCompte = S.joueurs.filter((j) => !j.acct && j.id !== S.groupe.owner && S.tels[j.id]);
+  const ouvert = orga && (S.ajoutJ || imp || S.joueurs.length < 2);
+  const autres = S.cands.filter((c) => c.group_id !== S.lien.group_id);
+  app.innerHTML = `<div class="band"><div class="in large">
+  <div class="mj-tete"><div><h1>Mes joueurs</h1><p class="soft">Seuls les joueurs du groupe reçoivent tes invitations. <span class="sans-compte">En rouge</span> : le joueur n’a pas encore créé son compte.</p></div>${orga ? `<button class="btn go mj-ajout" data-act="ajout-j" aria-expanded="${ouvert ? "true" : "false"}">+ Ajouter un joueur</button>` : ""}</div>
+  ${bandeMoi(S.groupe.data.nom || "Mon groupe", "Mon groupe", [[`${S.joueurs.length} / 64`, `joueur${S.joueurs.length > 1 ? "s" : ""}`], [hors.length, `ancien${hors.length > 1 ? "s" : ""}`], [sansCompte.length, "sans compte", sansCompte.length > 0]])}
   ${nouveau ? `<div class="msg"><b>${esc(nouveau.data.nom)}</b> est ajouté. Envoie-lui l’invitation : il se connectera avec son numéro et arrivera dans le groupe.<div class="row" style="margin-top:10px"><a class="btn sm go" href="${esc(smsLien("+1" + S.tels[nouveau.id], texteInvitationGroupe(nouveau)))}">Envoyer le texto</a></div></div>` : ""}
-  ${orga ? (imp ? importHtml(imp) : `<form class="sec form edit pl-ajout" id="fjoueur"><h2>Ajouter un joueur à la banque</h2><p class="soft">Entre le nom et le cellulaire : un texto d’invitation est prêt à envoyer. Une fois son compte créé, le joueur est confirmé et arrive dans le groupe.</p>
+  ${!orga ? `<p class="note">Seuls les organisateurs du groupe ajoutent des joueurs.</p>` : !ouvert ? "" : imp ? importHtml(imp) : `<form class="sec form edit pl-ajout" id="fjoueur"><h2>Ajouter un joueur</h2><p class="soft">Entre le nom et le cellulaire : un texto d’invitation est prêt à envoyer. Une fois son compte créé, le joueur est confirmé et arrive dans le groupe.</p>
     <input id="jn" required maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Prénom et nom" aria-label="Prénom et nom">
     <div class="row pl-tel-ligne"><input id="jt" type="tel" required inputmode="tel" autocomplete="off" placeholder="Cellulaire" aria-label="Cellulaire"><button class="go">Ajouter</button></div>
     <p class="soft" id="jmsg" style="margin:8px 0 4px"></p>
-    <div class="import-row"><label class="btn sm ghost" for="xlsFichier">Importer un fichier Excel</label><input id="xlsFichier" type="file" accept=".xlsx,.xls,.csv,.ods" hidden><span class="soft">Deux colonnes : le nom et le cellulaire.</span></div></form>`) : `<p class="note">Seuls les organisateurs du groupe ajoutent des joueurs.</p>`}
+    <div class="import-row"><label class="btn sm ghost" for="xlsFichier">Importer un fichier Excel</label><input id="xlsFichier" type="file" accept=".xlsx,.xls,.csv,.ods" hidden><span class="soft">Deux colonnes : le nom et le cellulaire.</span></div></form>`}
   ${d.size ? `<div class="msg">${d.size} joueurs semblent en double. Vérifie les noms marqués « Doublon ? » et retire celui de trop.</div>` : ""}
-  <div class="row pl-head"><p class="pl-count"><b>${S.joueurs.length}</b> joueur${S.joueurs.length > 1 ? "s" : ""} dans le groupe</p>${orga && S.joueurs.some(retirable) ? `<button class="btn sm ghost" data-act="sel-mode">${sel ? "Terminer" : "Sélectionner"}</button>` : ""}</div>
+  ${orga && sansCompte.length ? `<h2 class="pl-sec">À relancer <small>${sansCompte.length}</small></h2><p class="soft">Invités, sans compte créé. « Relancer » prépare le texto d’invitation ; c’est toi qui l’envoies.</p>
+    <div class="pl-liste">${sansCompte.map((j) => `<div class="pl-carte"><div class="pl-id"><b class="pl-nom">${esc(j.data.nom || "Sans nom")}</b> <span class="soft">Invité · ☎ ${esc(telAffiche(S.tels[j.id]))}</span></div><div class="pl-act"><a class="btn sm go" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationGroupe(j)))}">Relancer</a></div></div>`).join("")}</div>` : ""}
+  <div class="row pl-head"><h2 class="pl-sec">Joueurs <small>${S.joueurs.length} / 64</small></h2>${orga && S.joueurs.some(retirable) ? `<button class="btn sm ghost" data-act="sel-mode">${sel ? "Terminer" : "Sélectionner"}</button>` : ""}</div>
   ${sel ? `<div class="sel-bar"><button class="btn sm ghost" data-act="sel-tout">${sel.size && sel.size === S.joueurs.filter(retirable).length ? "Tout désélectionner" : "Tout sélectionner"}</button><span class="soft">${sel.size} sélectionné${sel.size > 1 ? "s" : ""}</span>${sel.size ? `<button class="btn sm danger" data-act="sel-retirer">${confirmer === "sel-retirer" ? `Vraiment retirer ${sel.size} ?` : `Retirer (${sel.size})`}</button>` : ""}</div>` : ""}
   <div class="pl-liste">${S.joueurs.map(ligne).join("")}</div>
-  ${proprio ? `<h3 class="pl-hors">Banque de joueurs : hors du groupe (${hors.length})</h3>
-    <p class="soft"><b>Banque : ${banque} / 64 joueurs.</b> Le groupe compte ${S.joueurs.length} membre${S.joueurs.length > 1 ? "s" : ""}. ${hors.length ? "Ce sont les anciens joueurs : leur nom et leur cellulaire restent ici pour les remettre dans le groupe en un geste." : ""}</p>
+  ${proprio ? `<h2 class="pl-sec">Anciens joueurs <small>${hors.length}</small></h2>
+    <p class="soft"><b>Banque : ${banque} / 64 joueurs.</b> ${hors.length ? "Ils ne font plus partie du groupe. Leur nom et leur cellulaire restent ici pour les remettre en un geste." : ""}</p>
     ${hors.length ? `<div class="pl-liste">${hors.map((x, i) => `<div class="pl-carte"><div class="pl-id"><b class="pl-nom">${esc(x.nom)}</b> <span class="pl-st none">Retiré le ${esc(new Date(x.le).toLocaleDateString("fr-CA", { day: "numeric", month: "long" }))}</span></div>
-      <div class="pl-act">${x.tel ? `<span class="soft">☎ ${esc(telAffiche(x.tel))}</span>` : ""}<button class="btn sm go" data-act="remettre" data-id="${i}">Ajouter au groupe</button><button class="btn sm ghost" data-act="oublier" data-id="${i}" aria-label="Enlever ${esc(x.nom)} de la banque">${confirmer === "oublier" + i ? "Enlever ?" : "✕"}</button></div></div>`).join("")}</div>` : `<p class="soft">Aucun joueur hors du groupe.</p>`}` : ""}
+      <div class="pl-act">${x.tel ? `<span class="soft">☎ ${esc(telAffiche(x.tel))}</span>` : ""}<button class="btn sm go" data-act="remettre" data-id="${i}">Remettre</button><button class="btn sm ghost" data-act="oublier" data-id="${i}" aria-label="Enlever ${esc(x.nom)} de la banque">${confirmer === "oublier" + i ? "Enlever ?" : "✕"}</button></div></div>`).join("")}</div>` : `<p class="soft">Aucun ancien joueur.</p>`}` : ""}
   ${carnets}
-  <p><a class="btn ghost" href="#groupe">Réglages du groupe</a></p></div></div>`;
+  <form class="sec form edit" id="fmoi"><h2>Ton nom dans le groupe</h2><div class="row"><input id="mn" maxlength="30" value="${esc((moiJoueur() || { data: {} }).data.nom || "")}" aria-label="Ton prénom"><button>Enregistrer</button></div></form>
+  ${autres.length ? `<section class="sec"><h2>Tes autres groupes</h2><div class="people">${autres.map((c) => `<div class="person"><span class="ini">${esc(initiales((c.groupe || {}).nom))}</span><span class="nm"><b>${esc((c.groupe || {}).nom || "Groupe")}</b></span><span class="act"><button class="btn sm go" data-act="relier" data-id="${esc(c.player_id)}">Ouvrir</button></span></div>`).join("")}</div></section>` : ""}
+  <p><button class="btn ghost" data-act="nouveau-groupe">Créer un autre groupe</button> <button class="btn ghost" type="button" data-hai-inviter>Inviter quelqu'un</button></p>
+  <p class="note">Connecté avec le ${esc(telAffiche(S.session.phone))}. Pour changer de compte, touche le rond en haut à droite.</p></div></div>`;
   S.nouveauJoueur = null;
 }
 function importHtml(imp) {
@@ -537,7 +549,7 @@ async function lireFichierJoueurs(f) {
 }
 async function insererJoueur(nom, tel) {
   const id = nouvelId("p"), g = S.lien.group_id;
-  let r = await S.sb.from("joueurs").insert({ id, group_id: g, data: { nom, ajoute_par: S.lien.player_id } }); if (r.error) throw r.error;
+  let r = await S.sb.from("joueurs").insert({ id, group_id: g, data: { nom, ajoute_par: S.lien.player_id, ajoute_le: Date.now() } }); if (r.error) throw r.error;
   r = await S.sb.from("telephones").insert({ player_id: id, group_id: g, phone: tel, e164: "+1" + tel });
   if (r.error) { await S.sb.from("joueurs").delete().eq("id", id); throw r.error; }
   return id;
@@ -570,8 +582,72 @@ async function banqueAction(act, el) {
       S.importJ = null; await chargerDonneesGroupe(); toast(`${ok} joueur${ok > 1 ? "s ajoutés" : " ajouté"}${err ? ` · ${err} non ajouté${err > 1 ? "s" : ""}` : ""}.`); route(true); return; }
   } catch (e) { toast(erreurTexte(e)); route(true); }
 }
+/* ---------- Accueil d'un membre de groupe, comme celui du Fanion (Francois, 16 décembre 2026) ----------
+   La bande à mon nom et ses compteurs ; à gauche la prochaine chose à faire (un seul bouton principal) et les nouvelles
+   des N derniers jours ; à droite les réponses manquantes (organisateur), les soirées qui attendent ma réponse et les
+   autres soirées. Au téléphone, une seule colonne. Les jeux sont dans « Jeux ». */
+const joursNouvelles = () => Math.max(1, Math.min(90, Math.round(+store.get("donne.joursNouvelles", 7)) || 7));
+const ilYA = (t) => { const j = Math.floor((Date.now() - t) / 864e5); return j <= 0 ? "aujourd’hui" : j === 1 ? "hier" : `il y a ${j} jours`; };
+const dateSoiree = (s) => s.data.fixee || prochaineDate(s);
+const limiteCourte = (s) => s.data.limite ? new Date(s.data.limite + "T12:00").toLocaleDateString("fr-CA", { day: "numeric", month: "long" }) : "";
+// La bande à mon nom (même dessin que « mr-moi » du Fanion) : compteurs [nombre, texte, chaud]
+const bandeMoi = (nom, sous, cpts) => `<section class="mr-moi"><div class="mr-moi-tete"><span class="mr-av" aria-hidden="true">${esc(initiales(nom))}</span><div><h2>${esc(nom)}</h2><small>${esc(sous)}</small></div>
+  <div class="mr-cpts">${cpts.map(([n, t, chaud]) => `<span class="mr-cpt${chaud ? " chaud" : ""}"><b>${n}</b> ${esc(t)}</span>`).join("")}</div></div></section>`;
+function accueilConnecte() {
+  const moi = S.lien.player_id, orga = estOrga(), enCours = parties();
+  const avenir = S.soirees.filter(aVenir).sort((a, b) => dateSoiree(a).localeCompare(dateSoiree(b)));
+  const aRepondre = avenir.filter(sansReponse);
+  const nbDatesARepondre = aRepondre.reduce((t, s) => t + datesDe(s).filter((d) => !passee(d) && !(s.data["rep_" + moi] || {})[d]).length, 0);
+  const jeOui = (s) => { const r = s.data["rep_" + moi] || {}; return datesDe(s).some((d) => !passee(d) && r[d] === "oui"); };
+  const titre = (s) => s.data.titre || "Soirée de jeux";
+  // La prochaine action : une seule chose à faire
+  const carte = (petit, t, texte, bouton, href, etat, second) => `<section class="sec mp-action"><div class="mp-action-h"><small>${esc(petit)}</small>${etat ? `<span class="mp-etat">${esc(etat)}</span>` : ""}</div>
+    <h2>${esc(t)}</h2>${texte ? `<p class="soft">${esc(texte)}</p>` : ""}${bouton || second ? `<div class="mp-action-btns">${bouton ? `<a class="btn go" href="${href}">${esc(bouton)}</a>` : ""}${second || ""}</div>` : ""}</section>`;
+  const action = (() => {
+    const p = enCours[0];
+    if (p) return carte(`Partie en cours · ${p.g.name}`, "Reprendre la partie", p.d.p.join(", "), "Reprendre", `#partie-${encodeURIComponent(p.d.id)}`, "Partie en cours");
+    const r = aRepondre[0];
+    if (r) return carte(`Invitation · ${titre(r)}`, "Répondre à l’invitation", `${datesDe(r).filter((d) => !passee(d)).map((d) => fmtDate(d, true)).join(" · ")}${r.data.limite ? ` : réponds avant le ${limiteCourte(r)}` : ""}.`, "Répondre", `#soiree-${r.id}`, "En attente de ta réponse");
+    const s = orga ? avenir[0] : null;
+    if (s) { const d = dateSoiree(s), oui = repsDe(s, d).oui.length, tables = s.data.tables && (s.data.tables.tables || []).length;
+      const [t, b] = !s.data.fixee ? ((s.data.dates || []).length > 1 ? ["Choisir la date", "Voir les réponses"] : ["Les réponses arrivent", "Voir les réponses"]) : tables ? ["Les tables sont formées", "Voir les tables"] : ["Former les tables", "Former les tables"];
+      return carte(`${fmtDate(d, true)} · ${titre(s)}`, t, `${oui} oui${s.data.places ? " sur " + s.data.places + " places" : ""}.${s.data.lieu ? " " + s.data.lieu + "." : ""}`, b, `#soiree-${s.id}`, s.data.fixee ? "Date choisie" : "En préparation"); }
+    const a = avenir.find(jeOui);
+    if (a) return carte(`${fmtDate(dateSoiree(a), true)} · ${titre(a)}`, "Tu viens", a.data.lieu || "Ta table et les jeux sont dans la soirée.", "Voir ma soirée", `#soiree-${a.id}`, "");
+    return carte("Aucune soirée à venir", orga ? "Préparer la prochaine soirée" : "Pas de soirée pour l’instant", orga ? "Dans Soirée, touche « Proposer une soirée » : des dates, un lieu, et ta gang répond." : "L’organisateur propose les soirées : tu les verras ici.", orga ? "Proposer une soirée" : "", "#nouvelle-soiree", "");
+  })();
+  // Nouvelles des N derniers jours
+  const nJ = joursNouvelles(), depuis = Date.now() - nJ * 864e5;
+  const neuf = [
+    ...S.soirees.filter((s) => s.created_at).map((s) => ({ t: new Date(s.created_at).getTime(), quoi: s.data.annulee ? "Soirée annulée" : "Nouvelle soirée", nom: titre(s) + (dateSoiree(s) ? " · " + fmtDate(dateSoiree(s), true) : ""), href: `#soiree-${s.id}`, ic: "soirees" })),
+    ...S.joueurs.filter((j) => j.id !== moi && j.data.ajoute_le).map((j) => ({ t: +j.data.ajoute_le, quoi: "Nouveau joueur", nom: j.data.nom || "Sans nom", href: "#groupe", ic: "groupe" })),
+    ...terminees().map(({ g, d }) => { const m = meneurs(g, d); return { t: d.fin, quoi: "Partie terminée", nom: `${g.name}${m.length ? " · " + m.join(" et ") + (m.length > 1 ? " gagnent" : " gagne") : ""}`, href: `#partie-${encodeURIComponent(d.id)}`, ic: "parties" }; }),
+    // Les nouveautés de l'app elle-même
+    ...[["2026-12-14", "Nouveau", "Un carnet de points par partie : corriger une manche, revanche", "#parties", "parties"],
+      ["2026-12-16", "Nouveau", "Les tables de la soirée, puis « Jouer » ouvre le carnet de ta table", "#soirees", "soirees"]]
+      .map(([d, quoi, nom, href, ic]) => ({ t: new Date(d + "T08:00").getTime(), quoi, nom, href, ic })),
+  ].filter((x) => x.t > depuis && x.t <= Date.now() + 864e5 && x.nom).sort((a, b) => b.t - a.t).slice(0, 20);
+  const nouvelles = `<section class="sec acc-carte acc-nouvelles"><div class="mp-nouvelles-tete"><h2>Nouvelles des ${nJ} dernier${nJ > 1 ? "s" : ""} jour${nJ > 1 ? "s" : ""}</h2>
+    <label class="mp-jours">Nombre de jours <input id="joursNouvelles" type="number" inputmode="numeric" min="1" max="90" value="${nJ}"></label></div>
+    ${neuf.length ? `<div class="mp-neufs">${neuf.map((x) => `<a class="mp-neuf" href="${x.href}"><span class="mp-neuf-ic" aria-hidden="true">${ICO[x.ic] || ""}</span><span><small>${esc(x.quoi)}</small><b>${esc(x.nom)}</b><i class="mp-neuf-quand">${esc(ilYA(x.t))}</i></span></a>`).join("")}</div>` : `<p class="soft">Rien de neuf pendant cette période.</p>`}</section>`;
+  // Réponses manquantes (organisateur) : ceux qui n'ont pas répondu pour la prochaine soirée, avec « Relancer » (texto préparé)
+  const manquantes = (() => { const s = orga ? avenir[0] : null; if (!s) return "";
+    const d = dateSoiree(s), sans = S.joueurs.filter((j) => j.id !== moi && !(s.data["rep_" + j.id] || {})[d]);
+    return `<section class="sec acc-carte acc-manquantes"><h2>Réponses manquantes</h2><p class="soft">${esc(fmtDate(d, true))} · ${esc(titre(s))}</p>
+      ${sans.length ? `<ul class="acc-noms">${sans.map((j) => `<li><span class="acc-av" aria-hidden="true">${esc(initiales(j.data.nom))}</span><b>${esc(j.data.nom || "Sans nom")}</b>${S.tels[j.id] ? `<a class="lien-act" href="${esc(smsLien("+1" + S.tels[j.id], texteInvitationSoiree(s)))}">Relancer</a>` : "<small>Pas de cellulaire</small>"}</li>`).join("")}</ul>` : `<p class="soft">Tout le monde a répondu.</p>`}</section>`; })();
+  const ligneSoiree = (s, urgent) => `<a class="mp-partie${urgent ? " mp-urgent" : ""}" href="#soiree-${s.id}"><span class="mp-quand">${urgent && s.data.limite ? "Réponds avant le " + esc(limiteCourte(s)) : esc(fmtDate(dateSoiree(s), true))}</span><b>${esc(titre(s))}</b><small>${urgent ? (s.data.fixee ? "Réponds Oui ou Non" : `${datesDe(s).filter((d) => !passee(d)).length} date${datesDe(s).filter((d) => !passee(d)).length > 1 ? "s" : ""} : réponds Oui, Peut-être ou Non`) : `${repsDe(s, dateSoiree(s)).oui.length} oui${s.data.lieu ? " · " + esc(s.data.lieu) : ""}${jeOui(s) ? " · tu viens" : ""}`}</small><span class="mp-aller" aria-hidden="true">›</span></a>`;
+  const attente = aRepondre.length ? `<section class="sec acc-carte acc-repondre"><h2>Les soirées qui attendent ta réponse</h2><div class="mp-liste">${aRepondre.map((s) => ligneSoiree(s, true)).join("")}</div></section>` : "";
+  const autresS = avenir.filter((s) => !aRepondre.includes(s));
+  const sorties = `<section class="sec acc-carte acc-sorties"><h2>Autres sorties</h2>${autresS.length || enCours.length ? `<div class="mp-liste">${autresS.map((s) => ligneSoiree(s)).join("")}${enCours.map(({ g, d }) => `<a class="mp-partie" href="#partie-${encodeURIComponent(d.id)}"><span class="mp-quand">Partie en cours</span><b>${esc(g.name)}${d.table ? " · " + esc(d.table) : ""}</b><small>${esc(d.p.join(", "))} · ${d.r.length} manche${d.r.length > 1 ? "s" : ""}</small><span class="mp-aller" aria-hidden="true">›</span></a>`).join("")}</div>` : `<p class="soft">Aucune soirée de prévue.</p>`}</section>`;
+  const nom = (moiJoueur() || { data: {} }).data.nom || (S.session && S.session.nom) || "Moi";
+  app.innerHTML = `<div class="band"><div class="in large">
+  ${bandeMoi(nom, S.groupe.data.nom || "Mon groupe", [[nbDatesARepondre, "à répondre", nbDatesARepondre > 0], [avenir.length, `soirée${avenir.length > 1 ? "s" : ""} à venir`], [enCours.length, "en cours"]])}
+  <div class="acc-grille"><div class="acc-col acc-gauche">${action}${nouvelles}</div><div class="acc-col acc-droite">${manquantes}${attente}${sorties}</div></div>
+  </div></div>`;
+}
 function accueil() {
-  const banque = location.hash.slice(1) === "jeux";   // « Banque › Jeux » : le catalogue seul
+  const banque = location.hash.slice(1) === "jeux";
+  if (!banque && S.session && S.lien && S.groupe) return accueilConnecte();   // « Banque › Jeux » : le catalogue seul
   const prochaine = S.soirees.filter(aVenir).sort((a, b) => prochaineDate(a).localeCompare(prochaineDate(b)))[0];
   const enCours = parties();
   // Première visite (sans compte, sans partie) : la promesse, Mireille et le bouton d'essai d'abord, puis les jeux (règles ouvertes à tous).
@@ -883,26 +959,6 @@ function texteInvitationGroupe(j) {
   const moi = moiJoueur();
   return `${moi ? moi.data.nom + " t'invite" : "Tu es invité"} dans le groupe « ${S.groupe.data.nom || "de jeu"} » sur La Donne, pour organiser nos soirées de jeux. Connecte-toi avec ce numéro de cellulaire : ${ADRESSE}?joueur=${j.id}`;
 }
-function ecranGroupe() {
-  if (!S.pret) return attendre();
-  if (!S.session) return ecranConnexion("Votre groupe de jeu", "Ajoutez vos amis avec leur cellulaire : ils reçoivent un texto et arrivent directement dans le groupe.");
-  if (!S.pret) return attendre();
-  if (!S.lien) return ecranSansGroupe();
-  const moi = S.lien.player_id, orga = estOrga(), proprio = estProprio();
-  const role = (j) => j.id === S.groupe.owner ? "Organisateur principal" : (S.groupe.organizers || []).includes(j.id) ? "Organisateur" : "";
-  const autres = S.cands.filter((c) => c.group_id !== S.lien.group_id);
-  const nouveau = S.nouveauJoueur && S.joueurs.find((j) => j.id === S.nouveauJoueur);
-  app.innerHTML = `<div class="felt band"><div class="in"><h1>${esc(S.groupe.data.nom || "Mon groupe")}</h1><p class="lede">${S.joueurs.length} joueur${S.joueurs.length > 1 ? "s" : ""}. Chacun se connecte avec son cellulaire.</p></div></div>
-  <div class="band"><div class="in">
-  ${nouveau ? `<div class="msg"><b>${esc(nouveau.data.nom)}</b> est ajouté. Envoyez-lui l'invitation : il se connectera avec son numéro et arrivera dans le groupe.<div class="row" style="margin-top:10px"><a class="btn sm go" href="${esc(smsLien("+1" + S.tels[nouveau.id], texteInvitationGroupe(nouveau)))}">Envoyer le texto</a></div></div>` : ""}
-  <section class="sec"><h2>Les joueurs</h2><p>${S.joueurs.length} joueur${S.joueurs.length > 1 ? "s" : ""} dans le groupe, ${S.joueurs.filter((j) => j.acct).length} confirmé${S.joueurs.filter((j) => j.acct).length > 1 ? "s" : ""}.${orga ? " Ajoute, invite par texto, importe un fichier Excel ou retire des joueurs dans la banque." : ""}</p><p><a class="btn go" href="#joueurs">Ouvrir la banque de joueurs</a></p></section>
-  <form class="sec form edit" id="fmoi"><h2>Votre nom dans le groupe</h2><div class="row"><input id="mn" maxlength="30" value="${esc((moiJoueur() || { data: {} }).data.nom || "")}" aria-label="Votre prénom"><button>Enregistrer</button></div><p></p></form>
-  ${autres.length ? `<section class="sec"><h2>Vos autres groupes</h2><div class="people">${autres.map((c) => `<div class="person"><span class="ini">${esc(initiales((c.groupe || {}).nom))}</span><span class="nm"><b>${esc((c.groupe || {}).nom || "Groupe")}</b></span><span class="act"><button class="btn sm go" data-act="relier" data-id="${esc(c.player_id)}">Ouvrir</button></span></div>`).join("")}</div></section>` : ""}
-  <p><button class="btn ghost" data-act="nouveau-groupe">Créer un autre groupe</button> <button class="btn ghost" type="button" data-hai-inviter>Inviter quelqu'un</button></p>
-  <p class="note">Connecté avec le ${esc(telAffiche(S.session.phone))}. Pour changer de compte, touchez « Mon compte » en haut à droite.</p>
-  </div></div>`;
-  S.nouveauJoueur = null;
-}
 // Réglages (compétence etabli-reglages, 6 décembre 2026) : le bloc commun de L’Établi (reglages.js), le même dans chaque app.
 // La Donne n'a pas de réglage propre pour l'instant : le groupe se règle dans Groupes.
 function ecranReglages() {
@@ -973,7 +1029,7 @@ function route(garder) {
   else if (base === "nouvelle-soiree") formSoiree(null);
   else if (base.startsWith("modifier-soiree-")) { const s = S.soirees.find((x) => x.id === base.slice(16)); s ? formSoiree(s) : ecranSoirees(); }
   else if (base.startsWith("soiree-")) ecranSoiree(base.slice(7));
-  else if (base === "groupe") ecranGroupe();
+  else if (base === "groupe") ecranJoueurs();
   else if (base === "reglages") ecranReglages();
   else if (base === "ajouter") formJeu(null);
   else if (base.startsWith("modifier-")) { const g = jeuParId(base.slice(9)); g && mine(g) ? formJeu(g) : accueil(); }
@@ -1061,6 +1117,7 @@ app.addEventListener("click", (e) => {
     if (["demande-jeu", "demande-annuler", "demande-refuser", "demande-effacer", "fiche-prep", "fiche-ok", "fiche-non", "jeu-approuver"].includes(act)) { e.preventDefault(); banqueJeuxAction(act, actEl); return; }
     if (act === "ajout-date") { const w = $("#dates"); if (w.children.length < 5) w.insertAdjacentHTML("beforeend", `<div class="row" style="margin-bottom:8px"><input type="datetime-local" class="sd" aria-label="Autre date"><button type="button" data-act="retirer-date" aria-label="Retirer cette date">×</button></div>`); w.lastElementChild.querySelector("input").focus(); return; }
     if (act === "retirer-date") { actEl.parentElement.remove(); return; }
+    if (act === "ajout-j") { S.ajoutJ = !S.ajoutJ; route(true); if (S.ajoutJ) { const f = $("#fjoueur"); if (f) { f.scrollIntoView({ block: "center" }); $("#jn")?.focus(); } } return; }
     if (act === "tranche") { const p = $("#tranche"); if (!p) return; const ouvrir = p.hidden; p.hidden = !ouvrir; actEl.setAttribute("aria-expanded", ouvrir); if (ouvrir) p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
     if (act === "essai") { const r = jeuParId("rami"); if (!r) return;
       const ex = lesParties().find((x) => x.ex && !x.fin) || nouvellePartie(r, EXEMPLE.p.slice(), { r: EXEMPLE.r.map((x) => x.slice()), ex: true });
@@ -1117,6 +1174,7 @@ app.addEventListener("keydown", (e) => { if (e.key !== "Enter" || !e.target.data
   else if (e.target.dataset.c != null) { e.preventDefault(); document.querySelector('[data-act="corr-ok"]')?.click(); } });
 app.addEventListener("change", (e) => {
   const t = e.target;
+  if (t.id === "joursNouvelles") { store.set("donne.joursNouvelles", Math.max(1, Math.min(90, Math.round(+t.value) || 7))); route(true); return; }
   if (t.id === "djp" && t.files) { const fs = [...t.files].slice(0, 3); Promise.all(fs.map(reduirePhoto)).then((ph) => { S.photosDJ = ph; const ap = $("#djApercus"); if (ap) ap.innerHTML = ph.map((p, i) => `<img src="${p}" alt="Photo ${i + 1}">`).join(""); }).catch(() => toast("Photo illisible.")); return; }
   if (t.dataset && t.dataset.place) { deplacerJoueur(t.dataset.place, +t.value); return; }
   if (t.id === "xlsFichier" && t.files && t.files[0]) { lireFichierJoueurs(t.files[0]); t.value = ""; return; }

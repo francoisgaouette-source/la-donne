@@ -70,7 +70,7 @@
       organisateur: [
         { id: "date", titre: "Choisis la date de la soirée", premier: true,
           resultat: "La date de ta soirée de cartes est choisie, et toute la gang la voit.",
-          indice: "Ouvre Soirées, puis « Soirée de cartes ». Regarde qui a dit oui à chaque date, puis touche « Choisir cette date ».",
+          indice: "Ouvre Soirée, puis « Soirée de cartes ». Regarde qui a dit oui à chaque date, puis touche « Choisir cette date ».",
           valeur: "meaningful_action", bravo: "La date est choisie : ta gang la voit. C’est ton premier succès !",
           async reussie(ctx) { const s = await soiree(ctx); return !!(s && s.data.fixee); } },
         { id: "tables", titre: "Forme les tables",
