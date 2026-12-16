@@ -80,7 +80,7 @@
           async reussie(ctx) { const s = await soiree(ctx); return !!(s && s.data.tables && (s.data.tables.tables || []).length); } },
         { id: "points", titre: "Compte la première manche",
           resultat: "La partie de ta table est ouverte et sa première manche est inscrite.",
-          indice: "Dans « Les tables », touche « Jouer » à ta table. Inscris les points de chacun, puis « Ajouter la manche ».",
+          indice: "Dans « Les tables », touche « Jouer » à ta table. Inscris les points de chacun, puis « Ajouter une manche ».",
           valeur: "meaningful_action", bravo: "Première manche comptée : je fais les additions pour la suite.",
           // Le carnet est gardé sur l'appareil : la partie de cette soirée, commencée pendant le parcours, avec au moins une manche
           async reussie(ctx) {

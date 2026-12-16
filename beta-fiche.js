@@ -6,6 +6,8 @@ window.BETA_FICHE = {
   app: "la-donne", nom: "La Donne", tu: true,
   guide: { nom: "Mireille", portrait: "img/mireille.webp" },
   couleurs: { principale: "#89111E", fond: "#FAF3E6", guide: "#38010B", action: "#C4511B", titre: "Rubik,system-ui,sans-serif" },
+  // Au téléphone, la pastille BÊTA cachait le nom de l'app dans l'en-tête : elle va en bas à gauche, au-dessus des onglets (comme Le Fanion)
+  css: "@media(max-width:699px){#eb-pastille{top:auto!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;left:10px!important;padding:6px 12px!important;font-size:13px!important}}",
   exemples: ["Marc", "Luc", "Julie", "Simon", "Chantal", "Denis", "Sylvie"],
   // Adresses (worker-beta.js répète la base d'essai). La vraie app est fermée jusqu'à la fin du bêta : pas de sortie vers elle.
   adresse: "beta.ladonne.ai", vraie: "", base: "yeunemayvjikivhykzjg",
