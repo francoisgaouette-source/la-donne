@@ -33,7 +33,7 @@
       titre: "La Donne en une minute",
       titreResume: "La Donne en une minute",
       resume: [
-        "<b>Les règles en deux minutes</b> : 27 jeux expliqués en animation, et « Mireille, tranche ça » pour les chicanes.",
+        "<b>Les règles en deux minutes</b> : 27 jeux expliqués en animation, et le bouton « Trancher » pour les chicanes.",
         "<b>La soirée</b> : tu proposes des dates, ta gang répond au même endroit, tu choisis la date.",
         "<b>Les tables</b> : je répartis les « oui » selon le jeu.",
         "<b>Les points</b> : chaque table a son carnet, je fais les additions.",
@@ -80,7 +80,7 @@
           async reussie(ctx) { const s = await soiree(ctx); return !!(s && s.data.tables && (s.data.tables.tables || []).length); } },
         { id: "points", titre: "Compte la première manche",
           resultat: "La partie de ta table est ouverte et sa première manche est inscrite.",
-          indice: "Dans « Plan de table », touche « Jouer » à ta table. Inscris les points de chacun, puis « Ajouter une manche ».",
+          indice: "Dans « Plan de table », touche « Jouer » à ta table. Inscris les points de chacun, puis « ＋ Manche ».",
           valeur: "meaningful_action", bravo: "Première manche comptée : je fais les additions pour la suite.",
           // Le carnet est gardé sur l'appareil : la partie de cette soirée, commencée pendant le parcours, avec au moins une manche
           async reussie(ctx) {
