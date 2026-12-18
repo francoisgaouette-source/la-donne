@@ -72,5 +72,6 @@ Un joueur est reconnu par le cellulaire de son compte HoldingAI : `mes_groupes()
 
 ## À faire ensuite
 
+- **Après l'essai du 19 décembre : l'annulation efface vraiment les données** (décision de Francois, 18 décembre ; charte U4). Fonction serveur d'effacement (security definer, limitée à `auth.jwt()->>'sub'`), tout de suite au gratuit, à la fin de la période payée au payant (pg_cron ou vérification au retour), branchée dans `o.effacer({ apres })` du Réglage commun (référence : `maquettes-letabli/commun/reglages.js`). À trancher avec Francois avant : ce qui reste dans la gang (soirées, parties, paris, cotes) quand une personne s'en va. Essai dans une transaction annulée, puis le oui de Francois avant la mise en ligne.
 - Notifications quand une soirée est proposée ou qu'une date est choisie.
 - « Mireille, tranche ça » : ajouter des questions pour d'autres jeux (Rami, 5 Crowns, Skip-Bo…).
