@@ -1185,7 +1185,7 @@ function texteInvitationGroupe(j) {
 function ecranReglages() {
   if (!S.session) return ecranConnexion("Réglage", "Connecte-toi pour voir ton forfait, tes factures et tes données.");
   app.innerHTML = `<div class="felt band"><div class="in"><h1>Réglage</h1></div></div><div class="band"><div class="in"><div id="rg-communs"></div></div></div>`;
-  if (window.Reglages) Reglages.monter($("#rg-communs"), { app: "la-donne", nom: "La Donne", feminin: true, tu: true,
+  if (window.Reglages) Reglages.monter($("#rg-communs"), { effacement: true, app: "la-donne", nom: "La Donne", feminin: true, tu: true,
     base: { url: APP_CONFIG.supabaseUrl, cle: APP_CONFIG.supabaseKey }, surDeconnexion: () => { location.hash = ""; location.reload(); } });
 }
 async function ajouterJoueur() {
