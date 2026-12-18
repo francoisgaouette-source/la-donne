@@ -1,4 +1,4 @@
-// Le programme bêta de La Donne (pilote du samedi 19 décembre 2026) : le concept dit par Mireille, les bénéfices, les 3 missions,
+// Le programme bêta de La Donne (essai des proches, du samedi 2 au samedi 9 janvier 2027) : le concept dit par Mireille, les bénéfices, les 3 missions,
 // les questions de sortie. Le déroulement commun (accueil, missions une à une, questions, départ dans une app vide) est dans
 // l'enveloppe commune (enveloppe.letabli.ai, dépôt letabli-enveloppe). Chargé seulement par le serveur du bêta, jamais par app.ladonne.ai.
 // Une mission est réussie seulement quand c'est vrai : la soirée relue dans la base d'essai, ou la partie dans le carnet de l'appareil
