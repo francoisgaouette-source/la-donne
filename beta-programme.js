@@ -55,6 +55,25 @@
         { texte: "À toi d’essayer : ta gang est fictive et rien ne part.", image: "/img/mireille.webp", effet: "apparait", duree: 4000 },
       ],
     },
+    // Le parcours d'arrivée en 7 étapes (charte, section 5 ; plan approuvé par Francois le 16 décembre 2026, « on fait ça ») :
+    // l'enveloppe ajoute ces étapes à l'accueil. Préparé pour l'essai des proches (2 au 9 janvier 2027) ; en ligne seulement après le « publie » de Francois.
+    parcours: {
+      objectifs: "Organiser une soirée de jeux, c’est souvent vingt textos, un livret de règles perdu et une feuille de points pleine de ratures. La Donne met tout ça au même endroit : la gang, la date, les règles et les points.",
+      concepts: [
+        ["Groupe", "Ta gang de jeu : les amis que tu invites, avec leur cellulaire."],
+        ["Soirée", "Une date proposée au groupe ; chacun répond oui, non ou peut-être."],
+        ["Partie", "Une table qui joue à un jeu ; son carnet compte les points de chaque manche."],
+        ["Pari", "Une mise amicale sur une partie, une soirée ou la saison. La Donne ne touche jamais à l’argent."],
+        ["Jeu", "La fiche d’un jeu : les règles en animation, et le bouton « Trancher » pour les chicanes."],
+        ["Classement", "Ta cote de 1 à 5 pour chaque jeu, comparée à celle de ta gang et de tout le monde."],
+      ],
+      fonctions: [
+        ["Proposer une soirée", "Tu offres deux ou trois dates, la gang répond au même endroit, puis tu choisis la date."],
+        ["Former les tables", "Je répartis les « oui » selon le jeu choisi, en quelques secondes."],
+        ["Compter les points", "Chaque table inscrit ses points ; je fais les additions et je nomme le gagnant."],
+        ["Apprendre un jeu", "Les règles de 27 jeux, en animation, en deux minutes."],
+      ],
+    },
     benefices: [
       { titre: "Les règles sans le livret", texte: "27 jeux expliqués en animation, en deux minutes, et Mireille tranche les chicanes." },
       { titre: "Fini la chaîne de textos", texte: "Une soirée proposée, et toute la gang répond au même endroit." },
