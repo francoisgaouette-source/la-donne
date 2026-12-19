@@ -36,7 +36,7 @@ language sql stable security definer set search_path = public as $$
   from joueurs j join cotes c on c.qui = case when coalesce(j.acct, '') <> '' then j.acct else j.id end
   where j.group_id = p_group and public.dans_groupe(p_group)
   group by c.jeu
-  order by 2 desc, 3 desc
+  order by (count(*) >= 2) desc, 2 desc, 3 desc   -- un jeu coté par une seule personne passe après les autres (Francois, 19 décembre)
 $$;
 
 -- Tout le monde : la moyenne de toutes les vraies cotes (jamais les amis fictifs du bêta), sans aucun nom
