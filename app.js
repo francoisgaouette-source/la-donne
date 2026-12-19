@@ -1349,23 +1349,25 @@ function presenceMireille() {
 }
 function aideMireille() {
   const h = location.hash.slice(1), g = jeuParId(h);
-  if (g && g.tranche) return { titre: "Une dispute à la table ?", texte: `Touche « Trancher » : je te donne la règle officielle du ${g.name}, avec sa source.`, bouton: "Voir la réponse", action: () => { const b = $(".tranche-btn"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); else $("#tranche")?.scrollIntoView(); } };
-  if (g) return { titre: "Besoin d’un rappel ?", texte: `Regarde l’animation : le ${g.name} y est expliqué étape par étape.`, bouton: "Voir l’animation", action: () => $("#animation")?.scrollIntoView() };
+  if (g && g.tranche) return { titre: "Une dispute à la table ?", texte: `Touche « Trancher » : je te donne la règle officielle du ${g.name}, avec sa source.`, bouton: "Voir", action: () => { const b = $(".tranche-btn"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); else $("#tranche")?.scrollIntoView(); } };
+  if (g) return { titre: "Besoin d’un rappel ?", texte: `Regarde l’animation : le ${g.name} y est expliqué étape par étape.`, bouton: "Regarder", action: () => $("#animation")?.scrollIntoView() };
   if (/^partie/.test(h)) return { titre: "Je fais les additions.", texte: "Inscris les points de chacun, puis touche « ＋ Manche ». Tu joues, je compte." };
-  return { titre: "Salut, c’est Mireille !", texte: "Choisis un jeu : je t’explique les règles en deux minutes. Et s’il y a une dispute, je tranche.", bouton: "Choisir un jeu", lien: "#jeux" };
+  return { titre: "Salut, c’est Mireille !", texte: "Choisis un jeu : je t’explique les règles en deux minutes. Et s’il y a une dispute, je tranche.", bouton: "Choisir", lien: "#jeux" };
 }
 function salutMireille() {
   const heure = new Date().getHours(), salut = heure < 12 ? "Bonjour" : heure < 18 ? "Bon après-midi" : "Bonsoir";
   const enCours = parties()[0], aRepondre = S.soirees.filter(sansReponse)[0];
   if (aRepondre) return { titre: `${salut} !`, texte: "Une soirée attend ta réponse.", bouton: "Répondre", lien: `#soiree-${aRepondre.id}`, duree: 9000 };
-  if (enCours) return { titre: `${salut} !`, texte: `Ta partie de ${enCours.g.name} t’attend.`, bouton: "Reprendre la partie", lien: `#partie-${enCours.d.id}`, duree: 9000 };
-  return { titre: `${salut} !`, texte: "Quel jeu ce soir ?", bouton: "Choisir un jeu", lien: "#jeux", duree: 9000 };
+  if (enCours) return { titre: `${salut} !`, texte: `Ta partie de ${enCours.g.name} t’attend.`, bouton: "Reprendre", lien: `#partie-${enCours.d.id}`, duree: 9000 };
+  return { titre: `${salut} !`, texte: "Quel jeu ce soir ?", bouton: "Choisir", lien: "#jeux", duree: 9000 };
 }
 function majMireille() {
   const p = presenceMireille();
   // À la première visite, Mireille est déjà en grand au centre : pas de deuxième visage dans le coin
   const cacher = document.body.dataset.vue === "essai";
   p.box.hidden = cacher; if (cacher) { p.taire(); return; }
+  // Une bulle ne vaut que pour son écran : on la ferme dès qu'on change d'écran, sinon au téléphone il couvre les boutons (constat D1 du Banc d'essai, 19 décembre)
+  if (location.hash !== majMireille.vue) { if (majMireille.vue !== undefined) p.taire(); majMireille.vue = location.hash; }   // seulement quand l'écran change, pas quand il se redessine
   if (!location.hash.slice(1) && S.pret) {
     let deja = false; try { deja = !!sessionStorage.getItem("donne.mireille.salut"); sessionStorage.setItem("donne.mireille.salut", "1"); } catch (e) { deja = true; }
     if (!deja) setTimeout(() => { if (!location.hash.slice(1) && !document.getElementById("inst") && !document.querySelector(".eb-accueil")) p.dire(salutMireille()); }, 1200);
