@@ -61,12 +61,12 @@
       accueil: { titre: "Bienvenue à La Donne", texte: "Salut, moi c’est Mireille. En quelques étapes, je te montre comment La Donne organise ta soirée de jeux, des règles jusqu’aux points." },
       objectifs: "Organiser une soirée de jeux, c’est souvent vingt textos, un livret de règles perdu et une feuille de points pleine de ratures. La Donne met tout ça au même endroit : la gang, la date, les règles et les points.",
       concepts: [
-        ["Groupe", "Ta gang de jeu : les amis que tu invites, avec leur cellulaire."],
-        ["Soirée", "Une date proposée au groupe ; chacun répond oui, non ou peut-être."],
-        ["Partie", "Une table qui joue à un jeu ; son carnet compte les points de chaque manche."],
-        ["Pari", "Une mise amicale sur une partie, une soirée ou la saison. La Donne ne touche jamais à l’argent."],
-        ["Jeu", "La fiche d’un jeu : les règles en animation, et le bouton « Trancher » pour les chicanes."],
-        ["Classement", "Ta cote de 1 à 5 pour chaque jeu, comparée à celle de ta gang et de tout le monde."],
+        ["Groupe", "Ta gang : les amis que tu invites."],
+        ["Soirée", "Une date proposée ; chacun répond oui, non ou peut-être."],
+        ["Partie", "Une table qui joue ; son carnet compte les points."],
+        ["Pari", "Une mise amicale. La Donne ne touche jamais à l’argent."],
+        ["Jeu", "Les règles en animation, et « Trancher » pour les chicanes."],
+        ["Classement", "Ta cote de 1 à 5, comparée à ta gang et à tout le monde."],
       ],
       fonctions: [
         ["Proposer une soirée", "Tu offres deux ou trois dates, la gang répond au même endroit, puis tu choisis la date."],
