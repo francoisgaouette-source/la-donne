@@ -58,6 +58,7 @@
     // Le parcours d'arrivée en 7 étapes (charte, section 5 ; plan approuvé par Francois le 16 décembre 2026, « on fait ça ») :
     // l'enveloppe ajoute ces étapes à l'accueil. Préparé pour l'essai des proches (2 au 9 janvier 2027) ; en ligne seulement après le « publie » de Francois.
     parcours: {
+      accueil: { titre: "Bienvenue à La Donne", texte: "Salut, moi c’est Mireille. En quelques étapes, je te montre comment La Donne organise ta soirée de jeux, des règles jusqu’aux points." },
       objectifs: "Organiser une soirée de jeux, c’est souvent vingt textos, un livret de règles perdu et une feuille de points pleine de ratures. La Donne met tout ça au même endroit : la gang, la date, les règles et les points.",
       concepts: [
         ["Groupe", "Ta gang de jeu : les amis que tu invites, avec leur cellulaire."],
